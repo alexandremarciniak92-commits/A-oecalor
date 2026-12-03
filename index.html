@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aço &amp; Calor — Cristal Pulsarium Isolado</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#0d1115;
+  --panel:#151c23;
+  --panel2:#1b242e;
+  --ink:#e6ebe8;
+  --mut:#94a3ad;
+  --line:#384654;
+  --rivet:#68798a;
+  --acc:#e5a922;
+  --acc-dim:#9e7112;
+  --acc2:#4ea8de;
+  --energy:#28d778;
+  --pulsarium:#39d5ff;
+  --bad:#e05a4f;
+  --good:#3ec47d;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  font:16px/1.45 Barlow,system-ui,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(180deg, rgba(10,14,18,.78) 0%, rgba(12,16,22,.86) 55%, rgba(9,12,16,.94) 100%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 10px),
+    url("./assets/bg-warzone.jpg");
+  background-attachment:fixed;
+  background-size:cover;
+  background-position:center center;
+  min-height:100vh;
+}
+h1,h2,h3,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter-spacing:.02em}
+.wrap{
+  max-width:1020px;
+  margin:14px auto 48px;
+  padding:16px 18px 42px;
+  background:rgba(15,20,26,.88);
+  border:2px solid #455464;
+  box-shadow:0 0 0 1px #090c10, inset 0 0 28px rgba(0,0,0,.75), 0 18px 48px rgba(0,0,0,.85);
+  border-radius:6px;
+  backdrop-filter:blur(4px);
+}
+.hazard-strip{
+  height:10px;
+  border-radius:3px;
+  margin-bottom:12px;
+  border:1px solid #2b2310;
+  background:repeating-linear-gradient(-45deg,#d89b18 0 10px,#171a1e 10px 20px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:2rem;text-transform:uppercase;color:#f3f6f4;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.sub-tag{font-family:"Chakra Petch",sans-serif;font-size:.82rem;text-transform:uppercase;color:var(--acc);letter-spacing:.08em}
+#hd{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{
+  border:1px solid #475869;
+  background:linear-gradient(180deg,#202a35,#151c23);
+  border-radius:4px;
+  padding:4px 10px;
+  font-family:"Chakra Petch",sans-serif;
+  font-size:.88rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.chip.en{border-color:#266b46;color:#7cf2b0}
+.chip.pul{border-color:#1e7496;color:#7ee8ff}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px;
+  margin-bottom:12px;
+  border-radius:5px;
+  border:1px solid #3f4e5e;
+  background:
+    radial-gradient(circle at 8px 8px, var(--rivet) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 8px) 8px, var(--rivet) 1.5px, transparent 2px),
+    linear-gradient(180deg,#1e2731,#131920);
+}
+button{
+  font-family:"Chakra Petch",sans-serif;
+  font-size:.9rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  cursor:pointer;
+  color:var(--ink);
+  padding:7px 13px;
+  border-radius:4px;
+  border:1px solid #536475;
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px),
+    linear-gradient(180deg,#293440,#1a222b);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 2px 4px rgba(0,0,0,.5);
+  transition:transform .08s,border-color .15s,box-shadow .15s;
+}
+button:hover:not(:disabled){border-color:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 10px rgba(229,169,34,.25)}
+button:active:not(:disabled){transform:translateY(1px)}
+nav button[aria-pressed=true]{
+  background:linear-gradient(180deg,#e8ae28,#b57f0d);
+  border-color:#ffd066;
+  color:#140e00;
+  font-weight:700;
+  box-shadow:0 0 12px rgba(229,169,34,.35);
+}
+button.p{
+  background:linear-gradient(180deg,#e8ae28,#ba830e);
+  border-color:#ffd066;
+  color:#140e00;
+  font-weight:700;
+}
+button.en-btn{
+  border-color:#2c8a57;
+  background:linear-gradient(180deg,#1f4d36,#143323);
+  color:#8ff7be;
+}
+button.pul-btn{
+  border-color:#2385ad;
+  background:linear-gradient(180deg,#173f54,#102938);
+  color:#8ceaff;
+}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.card{
+  position:relative;
+  background:
+    radial-gradient(circle at 9px 9px, var(--rivet) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 9px) 9px, var(--rivet) 1.5px, transparent 2px),
+    radial-gradient(circle at 9px calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
+    linear-gradient(180deg, rgba(28,37,47,.95), rgba(19,25,32,.97));
+  border:1px solid #435364;
+  border-left:5px solid var(--acc);
+  border-radius:6px;
+  padding:14px 16px;
+  margin:12px 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.55);
+}
+.card.energy-box{border-left-color:var(--energy)}
+.card.pulsarium-box{border-left-color:var(--pulsarium)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid .card{margin:0}
+.hero{
+  position:relative;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid #4e6073;
+  background:#11171d;
+  margin:10px 0 14px;
+  min-height:250px;
+  display:flex;
+  align-items:flex-end;
+  box-shadow:0 8px 24px rgba(0,0,0,.65);
+}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
+.hero-body{position:relative;z-index:1;width:100%;padding:20px;background:linear-gradient(to top,rgba(10,14,18,.95),rgba(10,14,18,.45) 68%,transparent);color:#f2f5f0}
+.hero-body p{margin:6px 0 12px;max-width:64ch;color:#d6dde0}
+.mech-thumb{width:100%;aspect-ratio:3/4;max-height:260px;object-fit:cover;border-radius:5px;border:1px solid #475869;background:#12181f;display:block;margin-bottom:8px}
+.item-row{display:flex;align-items:center;gap:12px}
+.item-thumb{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:5px;border:1px solid #475869;background:#12181f;flex-shrink:0}
+.item-thumb.sm{width:46px;height:46px}
+.item-info{flex:1;min-width:180px}
+.loading-box{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--acc);border-radius:6px;background:rgba(20,27,34,.9);margin:8px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem;color:var(--acc)}
+.bar{height:10px;background:#0d1217;border:1px solid #354352;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+.bar.h i{background:var(--acc)}
+.bar.e i{background:var(--energy)}
+.log{max-height:280px;overflow:auto;font-size:.92rem;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.log p{margin:4px 0}
+.mut{color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(71,88,105,.45);flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius:4px;background:#0f141a;color:var(--ink)}
+.win{color:var(--good)}.lose{color:var(--bad)}.en-txt{color:var(--energy)}.pul-txt{color:var(--pulsarium)}
+.faction-badge{display:inline-block;padding:2px 8px;border-radius:3px;font-family:"Chakra Petch",sans-serif;font-size:.78rem;text-transform:uppercase;border:1px solid #4f6275;background:#1c2630;margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hazard-strip"></div>
+  <div class="topbar">
+    <div>
+      <div class="sub-tag">Conflito Global · Ordem da Hegemonia vs. Irmandade Rebelde</div>
+      <h1>Aço &amp; Calor</h1>
+    </div>
+    <div id="factionTag"></div>
+  </div>
+  <div id="hd"></div>
+  <nav id="nv"></nav>
+  <main id="mn"></main>
+  <div class="hazard-strip" style="margin-top:18px;margin-bottom:6px"></div>
+  <p class="mut" style="font-size:.85rem">Protótipo v6 · Salve suas artes em <code>./assets/</code>: <code>bg-warzone.jpg</code>, <code>banner-home.jpg</code>, <code>mech-leve.jpg</code>, <code>mech-medio.jpg</code>, <code>mech-pesado.jpg</code>, <code>mech-pesado-evo.jpg</code>, <code>item-pulsarium.jpg</code> (Cristal Pulsarium), <code>item-cell-1.jpg</code>, <code>item-cell-2.jpg</code>, <code>item-laser.jpg</code>, <code>item-canhao-pesado.jpg</code>, <code>item-dissipador.jpg</code>, <code>item-chapa-leve.jpg</code>.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+
+function svgPlaceholder(label,accent,w=300,h=400){
+  const isSq=w===h;
+  const body=isSq
+    ?`<rect x="14" y="14" width="172" height="172" rx="10" fill="#18212b" stroke="${accent}" stroke-width="4"/><circle cx="100" cy="92" r="34" fill="#222e3b" stroke="#7d8c96" stroke-width="3"/><rect x="52" y="138" width="96" height="12" fill="${accent}"/><text x="100" y="176" text-anchor="middle" fill="#d7dfe3" font-family="monospace" font-size="13">${label}</text>`
+    :`<rect x="18" y="18" width="264" height="364" fill="none" stroke="#3b4957" stroke-width="2"/><polygon points="150,75 210,125 190,260 110,260 90,125" fill="#222e3b" stroke="${accent}" stroke-width="4"/><rect x="122" y="110" width="56" height="24" fill="${accent}"/><rect x="65" y="150" width="32" height="90" fill="#1a232c" stroke="#7d8c96" stroke-width="2"/><rect x="203" y="150" width="32" height="90" fill="#1a232c" stroke="#7d8c96" stroke-width="2"/><rect x="105" y="260" width="32" height="95" fill="#1d2731" stroke="#7d8c96" stroke-width="2"/><rect x="163" y="260" width="32" height="95" fill="#1d2731" stroke="#7d8c96" stroke-width="2"/><text x="150" y="372" text-anchor="middle" fill="#d7dfe3" font-family="monospace" font-size="15">${label}</text>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#121820"/>${body}</svg>`;
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+
+const ART={
+  banner:"./assets/banner-home.jpg",
+  pulsarium:{img:"./assets/item-pulsarium.jpg",svg:svgPlaceholder("PULSARIUM","#39d5ff",200,200)},
+  ch:{
+    leve:{img:"./assets/mech-leve.jpg",svg:svgPlaceholder("LEVE · FL-02","#8c7c65")},
+    medio:{img:"./assets/mech-medio.jpg",svg:svgPlaceholder("MÉDIO · MC-04","#556d82")},
+    pesado:{img:"./assets/mech-pesado.jpg",svg:svgPlaceholder("PESADO · L-03","#5e6b54")},
+    assalto:{img:"./assets/mech-pesado-evo.jpg",svg:svgPlaceholder("ASSALTO · EVO","#6e5b43")}
+  },
+  it:{
+    e1:{img:"./assets/item-cell-1.jpg",svg:svgPlaceholder("CÉLULA NV1","#28d778",200,200)},
+    e2:{img:"./assets/item-cell-2.jpg",svg:svgPlaceholder("CÉLULA NV2","#3ce8b5",200,200)},
+    laser:{img:"./assets/item-laser.jpg",svg:svgPlaceholder("LASER","#e5a922",200,200)},
+    auto:{img:"./assets/item-auto.jpg",svg:svgPlaceholder("AUTO","#4ea8de",200,200)},
+    missil:{img:"./assets/item-missil.jpg",svg:svgPlaceholder("MÍSSIL","#e05a4f",200,200)},
+    pesado:{img:"./assets/item-canhao-pesado.jpg",svg:svgPlaceholder("CANHÃO","#e5a922",200,200)},
+    a1:{img:"./assets/item-chapa-leve.jpg",svg:svgPlaceholder("CHAPA 1","#6c7c63",200,200)},
+    a2:{img:"./assets/item-chapa-media.jpg",svg:svgPlaceholder("CHAPA 2","#556d82",200,200)},
+    a3:{img:"./assets/item-chapa-pesada.jpg",svg:svgPlaceholder("CHAPA 3","#8c7c65",200,200)},
+    k1:{img:"./assets/item-dissipador.jpg",svg:svgPlaceholder("DISSIP. 1","#c87d4b",200,200)},
+    k2:{img:"./assets/item-dissipador-duplo.jpg",svg:svgPlaceholder("DISSIP. 2","#e5a922",200,200)}
+  }
+};
+
+const CH={
+  leve:{n:"Falcão",cls:"Leve",reqLv:1,w:38,s:2,es:1,hp:85,sp:8,c:0},
+  medio:{n:"Lobo",cls:"Médio",reqLv:2,w:56,s:3,es:1,hp:125,sp:6,c:800},
+  pesado:{n:"Búfalo",cls:"Pesado",reqLv:4,w:80,s:4,es:2,hp:175,sp:4,c:2500},
+  assalto:{n:"Titã",cls:"Assalto",reqLv:6,w:105,s:5,es:2,hp:235,sp:2,c:6000}
+};
+
+const IT={
+  e1:{t:"e",n:"Célula de Energia Nv.1",reqLv:1,en:45,w:4,c:250,up:35,pulUp:2},
+  e2:{t:"e",n:"Célula de Energia Nv.2",reqLv:6,en:95,w:8,c:1400,up:85,pulUp:4},
+  laser:{t:"w",n:"Laser médio (Leve)",s:"Laser",d:8,a:10,h:3,ec:4,w:5,c:150,up:25,pulUp:0},
+  auto:{t:"w",n:"Canhão automático",s:"Auto",d:12,a:0,h:4,ec:7,w:8,c:400,up:40,pulUp:0},
+  missil:{t:"w",n:"Lançador de mísseis",s:"Míssil",d:17,a:-8,h:6,ec:11,w:10,c:700,up:60,pulUp:0},
+  pesado:{t:"w",n:"Canhão pesado",s:"Pesado",d:26,a:-12,h:9,ec:16,w:16,c:1500,up:90,pulUp:0},
+  a1:{t:"a",n:"Chapa leve",r:1,w:5,c:200,up:25,pulUp:0},
+  a2:{t:"a",n:"Chapa média",r:2,w:10,c:600,up:50,pulUp:0},
+  a3:{t:"a",n:"Chapa pesada",r:4,w:18,c:1600,up:85,pulUp:0},
+  k1:{t:"k",n:"Dissipador",k:4,w:4,c:300,up:30,pulUp:0},
+  k2:{t:"k",n:"Dissipador duplo",k:8,w:7,c:900,up:70,pulUp:0}
+};
+
+const MISSIONS=[
+  {id:"m1",title:"Varredura nas Ruínas do Setor 04",type:"Exploração",apCost:1,crReward:90,scReward:12,pulReward:2,desc:"Patrulhe antenas abandonadas sob fogo de patrulha."},
+  {id:"m2",title:"Escolta de Comboio de Núcleos",type:"Combate",apCost:2,crReward:160,scReward:18,pulReward:3,desc:"Proteja contêineres de energia contra batedores inimigos."},
+  {id:"m3",title:"Incursão ao Poço Cristalino",type:"Exploração",apCost:3,crReward:240,scReward:26,pulReward:5,desc:"Extraia fragmentos instáveis de Pulsarium em zona de alto risco."}
+];
+
+const AT={
+  aim:["Pontaria","Aumenta a chance de acerto dos disparos"],
+  ref:["Reflexos","Melhora esquiva e iniciativa no turno"],
+  eng:["Engenharia","Reduz custo de reparo, melhora resfriamento e eficiência energética"],
+  res:["Resistência","+4 de integridade estrutural e maior limite térmico"],
+  luck:["Sorte","Aumenta a chance de acerto crítico"]
+};
+const NM=["Corvo","Ferrão","Brasa","Cinzel","Vulcão","Lasca","Trovão","Mastro","Zarpa","Ciclope"];
+
+const fresh=()=>({
+  name:"Piloto",
+  faction:"Irmandade Rebelde",
+  lv:1,xp:0,cr:650,sc:30,pul:3,pts:5,
+  at:{aim:3,ref:3,eng:3,res:3,luck:2},
+  own:{ch:["leve"],it:{e1:2,laser:2,a1:1,k1:1}},
+  lvlIt:{},
+  eq:{ch:"leve",e:["e1"],w:["laser"],a:"a1",k:"k1"},
+  ap:10,apT:Date.now(),W:0,L:0,
+  wager:1
+});
+
+function load(){
+  try{
+    const j=localStorage.getItem("acocalor_v6");
+    if(j){
+      const parsed=Object.assign(fresh(),JSON.parse(j));
+      if(!Array.isArray(parsed.eq.e))parsed.eq.e=["e1"];
+      if(typeof parsed.pul!=="number")parsed.pul=3;
+      if(typeof parsed.wager!=="number")parsed.wager=1;
+      return parsed;
+    }
+  }catch(e){}
+  return fresh();
+}
+function save(){try{localStorage.setItem("acocalor_v6",JSON.stringify(S))}catch(e){}}
+let S=load(),tab="inicio",msg="",opp=[],busy=false,rep=null,sure=false;
+
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const itLv=id=>S.lvlIt[id]||1;
+
+const scaledEnergy=(id,lvlOverride=null)=>{
+  const base=IT[id],lv=lvlOverride||itLv(id);
+  return{...base,en:base.en+(lv-1)*15};
+};
+const scaledWeapon=(id,lvlOverride=null)=>{
+  const base=IT[id],lv=lvlOverride||itLv(id);
+  return{...base,d:base.d+(lv-1)*3,h:Math.max(1,base.h-(lv-1>=3?1:0))};
+};
+const scaledArmor=(id,lvlOverride=null)=>{
+  const base=IT[id],lv=lvlOverride||itLv(id);
+  return{...base,r:base.r+(lv-1)};
+};
+const scaledCool=(id,lvlOverride=null)=>{
+  const base=IT[id],lv=lvlOverride||itLv(id);
+  return{...base,k:base.k+(lv-1)*2};
+};
+
+const totalEnergyCap=(eq,lvlMap=null)=>{
+  const list=eq.e||[];
+  return list.reduce((sum,id)=>sum+scaledEnergy(id,lvlMap?lvlMap[id]:null).en,0);
+};
+const turnEnergyDrain=(eq,eng=0)=>{
+  const raw=(eq.w||[]).reduce((sum,id)=>sum+IT[id].ec,0);
+  const weightPenalty=Math.floor(wt(eq)/25);
+  const effDiscount=Math.floor(eng/4);
+  return Math.max(1,raw+weightPenalty-effDiscount);
+};
+
+const wt=e=>(e.w||[]).reduce((s,i)=>s+IT[i].w,0)+(e.e||[]).reduce((s,i)=>s+IT[i].w,0)+(e.a?IT[e.a].w:0)+(e.k?IT[e.k].w:0);
+const used=id=>(S.eq.w||[]).filter(x=>x===id).length+(S.eq.e||[]).filter(x=>x===id).length+(S.eq.a===id?1:0)+(S.eq.k===id?1:0);
+const repairCost=(lv,eng)=>Math.max(15,Math.round((35+lv*18)*(1-Math.min(0.45,eng*0.03))));
+
+function mk(name,at,eq,lvlMap=null){
+  const c=CH[eq.ch],hp=c.hp+at.res*4;
+  const maxEn=Math.max(10,totalEnergyCap(eq,lvlMap));
+  return{
+    name,hp,max:hp,
+    en:maxEn,maxEn,
+    sp:c.sp,at,
+    ws:(eq.w||[]).map(i=>scaledWeapon(i,lvlMap?lvlMap[i]:null)),
+    ar:eq.a?scaledArmor(eq.a,lvlMap?lvlMap[eq.a]:null).r:0,
+    kk:eq.k?scaledCool(eq.k,lvlMap?lvlMap[eq.k]:null).k:0,
+    wPenalty:Math.floor(wt(eq)/25),
+    heat:0,cool:false
+  };
+}
+
+function sim(a,b,seed){
+  const R=mul(seed),log=[];let r=0;
+  const act=(f,t,ev)=>{
+    if(f.en<=0){
+      ev.push(`${f.name} está sem energia no reator e não pode agir`);
+      return;
+    }
+    if(f.cool){
+      f.cool=false;
+      f.heat=Math.max(0,f.heat-10);
+      const idleDrain=Math.min(f.en,1);
+      f.en-=idleDrain;
+      ev.push(`${f.name} superaquece e reinicia sistemas (−${idleDrain} energia)`);
+      return;
+    }
+    const sh=[];let h=0,spent=0;
+    if(f.wPenalty>0){
+      const moveCost=Math.min(f.en,f.wPenalty);
+      f.en-=moveCost;
+      spent+=moveCost;
+    }
+    for(const w of f.ws){
+      if(f.en<w.ec){
+        sh.push(`${w.s} sem energia (${w.ec} nec.)`);
+        continue;
+      }
+      f.en-=w.ec;
+      spent+=w.ec;
+      h+=w.h;
+      const p=Math.max(10,Math.min(95,60+w.a+2*f.at.aim-2*t.at.ref-2*t.sp));
+      if(R()*100<p){
+        let d=Math.max(1,w.d+Math.floor(f.at.aim/3)-t.ar);
+        const cr=R()*100<f.at.luck*1.5;
+        if(cr)d=Math.round(d*1.5);
+        t.hp=Math.max(0,t.hp-d);
+        sh.push(`${w.s} −${d}${cr?" crítico":""}`);
+      }else{
+        sh.push(`${w.s} erra`);
+      }
+      if(t.hp<=0)break;
+    }
+    f.heat=Math.max(0,f.heat+h-(6+f.kk+Math.floor(f.at.eng/2)));
+    if(f.heat>20+f.at.res)f.cool=true;
+    ev.push(`${f.name} [−${spent} en]: ${sh.length?sh.join(", "):"sem disparos"}`);
+  };
+
+  while(r<20 && a.hp>0 && b.hp>0 && (a.en>0 || b.en>0)){
+    r++;
+    const ev=[],ia=a.sp+a.at.ref+R()*3,ib=b.sp+b.at.ref+R()*3,o=ia>=ib?[a,b]:[b,a];
+    act(o[0],o[1],ev);
+    if(o[1].hp>0)act(o[1],o[0],ev);
+    log.push({r,ev,a:a.hp,b:b.hp,ea:a.en,eb:b.en,ha:a.heat,hb:b.heat});
+  }
+
+  let endReason="";
+  let win=false;
+  if(a.hp<=0 || b.hp<=0){
+    win=a.hp>b.hp;
+    endReason=win?"Alvo destruído em combate.":"Seu mech teve a integridade zerada.";
+  }else if(a.en<=0 && b.en<=0){
+    const dmgTakenA=a.max-a.hp, dmgTakenB=b.max-b.hp;
+    if(dmgTakenA!==dmgTakenB){
+      win=dmgTakenA<dmgTakenB;
+    }else{
+      win=(a.hp/a.max)>=(b.hp/b.max);
+    }
+    endReason=`Ambos ficaram sem energia! Decisão por menor dano sofrido (${a.name}: −${dmgTakenA} vs. ${b.name}: −${dmgTakenB}).`;
+  }else{
+    win=(a.hp/a.max)>=(b.hp/b.max);
+    endReason="Limite de rodadas atingido. Vitória por integridade restante.";
+  }
+  return{win,endReason,seed,log};
+}
+
+function gen(){
+  const R=Math.random;
+  opp=[-1,0,1].map(d=>{
+    const lv=Math.max(1,S.lv+d),at={aim:1,ref:1,eng:1,res:1,luck:1},k=Object.keys(at);
+    for(let i=0;i<9+lv*3;i++)at[k[Math.floor(R()*5)]]++;
+    const ck=lv<2?"leve":lv<4?"medio":lv<6?"pesado":"assalto",c=CH[ck];
+    const cellId=lv>=6?"e2":"e1";
+    const eq={ch:ck,e:[],w:[],a:lv<4?"a1":lv<8?"a2":"a3",k:lv<5?"k1":"k2"};
+    for(let i=0;i<c.es;i++)eq.e.push(cellId);
+    let w0=IT[eq.a].w+IT[eq.k].w+eq.e.reduce((s,id)=>s+IT[id].w,0);
+    const pool=lv<3?["laser"]:lv<6?["laser","auto"]:["auto","missil","pesado"];
+    for(let i=0;i<c.s;i++){
+      const w=pool[Math.floor(R()*pool.length)];
+      if(w0+IT[w].w<=c.w){eq.w.push(w);w0+=IT[w].w;}
+    }
+    if(!eq.w.length)eq.w=["laser"];
+    const fac=S.faction==="Ordem da Hegemonia"?"Irmandade Rebelde":"Ordem da Hegemonia";
+    return{name:NM[Math.floor(R()*NM.length)]+" "+(100+Math.floor(R()*900)),faction:fac,lv,at,eq};
+  });
+}
+
+function tickAp(){const n=Math.floor((Date.now()-S.apT)/120000);if(n>0){S.ap=Math.min(10,S.ap+n);S.apT=S.ap>=10?Date.now():S.apT+n*120000}}
+function head(){
+  tickAp();const n=S.ap<10?Math.max(0,120-Math.floor((Date.now()-S.apT)/1000)):0;
+  const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng);
+  $("#factionTag").innerHTML=`<span class="faction-badge">${S.faction}</span>`;
+  $("#hd").innerHTML=`
+    <span class="chip">${S.name} · Nv.${S.lv}</span>
+    <span class="chip">${S.cr} créditos</span>
+    <span class="chip">${S.sc} sucata</span>
+    <span class="chip pul">Pulsarium ${S.pul}</span>
+    <span class="chip en">Energia ${cap} (−${drain}/turno)</span>
+    <span class="chip">Ação ${S.ap}/10${S.ap<10?" · +1 em "+Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""}</span>`;
+}
+function gain(x){S.xp+=x;let up=0;while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;S.pts+=3;up++}return up}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function renderRep(){
+  const el=$("#rp");if(!el||!rep)return;
+  const p=(v,m)=>Math.max(0,Math.round(v/Math.max(1,m)*100));
+  const side=(n,h,m,en,men,ht,lm)=>`
+    <div>
+      <b>${n}</b> <span class="num">${h}/${m} INT</span>
+      <div class="bar"><i style="width:${p(h,m)}%"></i></div>
+      <small class="en-txt num">Energia ${en}/${men}</small>
+      <div class="bar e"><i style="width:${p(en,men)}%"></i></div>
+      <small class="mut num">Calor ${ht}/${lm}</small>
+      <div class="bar h"><i style="width:${Math.min(100,p(ht,lm))}%"></i></div>
+    </div>`;
+  el.innerHTML=`
+    <div class="card">
+      <h2>${rep.na} contra ${rep.nb} <small class="mut">· Seed #${rep.seed}</small></h2>
+      ${busy?`<div class="loading-box">Processando telemetria energética e balística...</div>`:""}
+      <div class="grid">
+        ${side(rep.na,rep.a,rep.ma,rep.ea,rep.mea,rep.ha,rep.la)}
+        ${side(rep.nb,rep.b,rep.mb,rep.eb,rep.meb,rep.hb,rep.lb)}
+      </div>
+      <div class="log">${rep.lines.map(l=>`<p>${l}</p>`).join("")}</div>
+      ${rep.res?`<p class="mut" style="margin-top:8px">${rep.endReason}</p><p><b class="${rep.win?"win":"lose"}">${rep.res}</b></p>`:""}
+    </div>`;
+  const l=el.querySelector(".log");if(l)l.scrollTop=l.scrollHeight;
+}
+
+async function fight(i){
+  tickAp();if(busy)return;
+  if(!(S.eq.e&&S.eq.e.length)){msg="Equipe ao menos 1 Célula de Energia no Hangar antes de combater.";render();return;}
+  if(S.ap<1){msg="Sem pontos de ação. Aguarde a recarga.";render();return;}
+  const wager=Math.max(0,Math.min(S.pul,S.wager||0));
+  if(wager>S.pul){msg="Fragmentos de Pulsarium insuficientes para a aposta.";render();return;}
+  const repCost=repairCost(S.lv,S.at.eng);
+  if(S.cr<repCost){msg=`Créditos insuficientes para cobrir o reparo pós-luta (${repCost} cr).`;render();return;}
+  busy=true;const o=opp[i];if(S.ap>=10)S.apT=Date.now();S.ap--;S.cr-=repCost;S.pul-=wager;msg="";
+  const seed=Math.floor(Math.random()*1e9);
+  const a=mk(S.name,S.at,S.eq),b=mk(o.name,o.at,o.eq),res=sim(a,b,seed);
+  let txt;
+  if(res.win){
+    const cr=110+45*o.lv,xp=45+10*o.lv;
+    const pulGain=wager>0?wager*2:1;
+    S.cr+=cr;S.pul+=pulGain;S.W++;const up=gain(xp);
+    txt=`Vitória (+${cr} cr, reparo −${repCost} cr, +${pulGain} Pulsarium${wager>0?" pela aposta":""}, +${xp} XP).`+(up?` Subiu para o nível ${S.lv} (+${up*3} pontos).`:"");
+  }else{
+    const sc=14+3*o.lv,xp=15;S.sc+=sc;S.L++;const up=gain(xp);
+    txt=`Derrota (+${sc} sucata${wager>0?`, aposta −${wager} Pulsarium`:""}, reparo −${repCost} cr, +${xp} XP).`+(up?` Subiu para o nível ${S.lv}.`:"");
+  }
+  save();gen();
+  rep={
+    na:a.name,nb:b.name,seed:res.seed,
+    a:a.max,b:b.max,ma:a.max,mb:b.max,
+    ea:a.maxEn,eb:b.maxEn,mea:a.maxEn,meb:b.maxEn,
+    ha:0,hb:0,la:20+a.at.res,lb:20+b.at.res,
+    lines:[],res:"",endReason:res.endReason,win:res.win
+  };
+  tab="arena";render();
+  for(const r of res.log){
+    rep.a=r.a;rep.b=r.b;rep.ea=r.ea;rep.eb=r.eb;rep.ha=r.ha;rep.hb=r.hb;
+    rep.lines.push(`<b>Rodada ${r.r}</b>`,...r.ev);
+    renderRep();await sleep(420);
+  }
+  rep.res=txt;busy=false;renderRep();head();render();
+}
+
+function runMission(id){
+  tickAp();if(busy)return;
+  const m=MISSIONS.find(x=>x.id===id);if(!m)return;
+  if(S.ap<m.apCost){msg=`Pontos de ação insuficientes (${m.apCost} necessários).`;return;}
+  if(S.ap>=10)S.apT=Date.now();
+  S.ap-=m.apCost;
+  const seed=Math.floor(Math.random()*1e9);
+  const rng=mul(seed);
+  const success=rng()>0.22;
+  if(success){
+    S.cr+=m.crReward;
+    S.sc+=m.scReward;
+    S.pul+=m.pulReward;
+    const up=gain(25+m.apCost*10);
+    msg=`Missão concluída (${m.title}): +${m.crReward} cr, +${m.scReward} sucata e +${m.pulReward} Pulsarium.`+(up?` Subiu para o nível ${S.lv}!`:"");
+  }else{
+    const partialPul=Math.max(1,Math.floor(m.pulReward/2));
+    S.sc+=Math.ceil(m.scReward/2);
+    S.pul+=partialPul;
+    msg=`Missão sob emboscada (${m.title}): retorno parcial com +${Math.ceil(m.scReward/2)} sucata e +${partialPul} Pulsarium.`;
+  }
+}
+
+function buyBlackMarket(pkg){
+  if(pkg==="pul1"){
+    if(S.cr<280){msg="Créditos insuficientes no Mercado Negro (280 cr).";return;}
+    S.cr-=280;S.pul+=1;msg="Negociação concluída no Mercado Negro: +1 Pulsarium.";
+  }else if(pkg==="pul3"){
+    if(S.cr<760 || S.sc<15){msg="Mercado Negro exige 760 créditos e 15 sucatas para 3 Pulsarium.";return;}
+    S.cr-=760;S.sc-=15;S.pul+=3;msg="Contrabando assegurado: +3 Pulsarium adicionados ao estoque.";
+  }
+}
+
+function eqp(id){
+  const it=IT[id],c=CH[S.eq.ch],e=S.eq;
+  if(used(id)>=(S.own.it[id]||0))return;
+  if(it.reqLv && S.lv<it.reqLv){msg=`Exige nível ${it.reqLv} do piloto.`;return;}
+  const old=it.t==="w"||it.t==="e"?0:it.t==="a"?(e.a?IT[e.a].w:0):(e.k?IT[e.k].w:0);
+  if(wt(e)-old+it.w>c.w){msg="Peso acima do limite do chassi.";return;}
+  if(it.t==="w"){
+    if(e.w.length>=c.s){msg="Sem slots de arma livres neste chassi.";return;}
+    e.w.push(id);
+  }else if(it.t==="e"){
+    if(!e.e)e.e=[];
+    if(e.e.length>=c.es){msg=`Sem slots de energia livres (máx. ${c.es} neste chassi).`;return;}
+    e.e.push(id);
+  }else if(it.t==="a")e.a=id;
+  else e.k=id;
+  msg="";
+}
+function upg(id){
+  const lv=itLv(id);
+  const cost=IT[id].up*lv;
+  const pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
+  if(S.sc<cost){msg=`Sucata insuficiente (${cost} necessária).`;return;}
+  if(pulCost>0 && S.pul<pulCost){msg=`Fragmentos de Pulsarium insuficientes (${pulCost} necessários para evoluir célula de energia).`;return;}
+  S.sc-=cost;
+  if(pulCost>0)S.pul-=pulCost;
+  S.lvlIt[id]=lv+1;
+  msg=`${IT[id].n} evoluída para o nível ${itLv(id)}${pulCost>0?` (−${pulCost} Pulsarium)`:""}!`;
+}
+function setCh(id){
+  const e=S.eq,c=CH[id];e.ch=id;
+  if(!e.e)e.e=[];
+  while(e.w.length>c.s)e.w.pop();
+  while(e.e.length>c.es)e.e.pop();
+  while(wt(e)>c.w){
+    if(e.w.length)e.w.pop();
+    else if(e.e.length>1)e.e.pop();
+    else if(e.k)e.k=null;
+    else if(e.a)e.a=null;
+    else break;
+  }
+  msg="";
+}
+function mechImg(k){
+  const m=ART.ch[k];
+  return `<img class="mech-thumb" src="${m.img}" alt="${CH[k].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
+}
+function itemImg(id,sm=false){
+  const m=ART.it[id];
+  return `<img class="item-thumb${sm?" sm":""}" src="${m.img}" alt="${IT[id].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
+}
+function pulImg(sm=false){
+  return `<img class="item-thumb${sm?" sm":""}" src="${ART.pulsarium.img}" alt="Cristal Pulsarium" onerror="this.onerror=null;this.src='${ART.pulsarium.svg}'">`;
+}
+
+const V={
+  inicio:()=>`
+    <div class="hero">
+      <img src="${ART.banner}" alt="Aço & Calor — Conflito de Mechs" onerror="this.style.display='none'">
+      <div class="hero-body">
+        <h2>Ordem da Hegemonia vs. Irmandade Rebelde</h2>
+        <p>Gerencie células de energia, peso, calor e <b class="pul-txt">cristais Pulsarium</b> para evoluir suas células no Mercado Negro, Missões ou Apostas na Arena.</p>
+        <div class="acts">
+          <button class="p" data-a="tab:arena">Entrar na Arena</button>
+          <button data-a="tab:hangar">Configurar Hangar</button>
+          <button class="pul-btn" data-a="tab:missoes">Missões &amp; Mercado Negro</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      ${Object.keys(CH).map(k=>{
+        const c=CH[k];
+        return `<div class="card">${mechImg(k)}<h3>${c.n} · ${c.cls}</h3><p class="mut">Nv.${c.reqLv}+ · ${c.s} slots armas · <span class="en-txt">${c.es} slot${c.es>1?"s":""} energia</span> · Peso ${c.w}</p></div>`;
+      }).join("")}
+    </div>`,
+  arena:()=>{
+    const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng);
+    const estTurns=drain>0?Math.ceil(cap/drain):0;
+    const maxWager=Math.max(0,Math.min(10,S.pul));
+    return `
+      <div class="card energy-box">
+        <b>Prontidão do Reator:</b> <span class="en-txt num">${cap} energia</span> · Consumo: <span class="num">${drain}/turno</span> (~${estTurns} turnos) · Reparo: <b>${repairCost(S.lv,S.at.eng)} cr</b> · Estoque: <b class="pul-txt">${S.pul} Pulsarium</b>.
+      </div>
+      <div class="card pulsarium-box">
+        <div class="row">
+          <div class="item-row">
+            ${pulImg(true)}
+            <div class="item-info">
+              <b class="pul-txt">Aposta de Cristais Pulsarium na Arena</b><br>
+              <span class="mut">Se vencer, recebe o dobro da aposta em Pulsarium; se perder, perde os cristais apostados.</span>
+            </div>
+          </div>
+          <label>Apostar:
+            <select id="wg">
+              ${Array.from({length:maxWager+1},(_,n)=>`<option value="${n}" ${(S.wager||0)===n?"selected":""}>${n} Pulsarium</option>`).join("")}
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="grid">${opp.map((o,i)=>{
+        const oCap=totalEnergyCap(o.eq);
+        return `<div class="card">
+          <h3>${o.name}</h3>
+          <p class="mut">${o.faction} · Nível ${o.lv}</p>
+          <p><b>${CH[o.eq.ch].n}</b> (${CH[o.eq.ch].cls}) · <span class="en-txt">${oCap} energia</span><br><span class="mut">${o.eq.w.map(w=>IT[w].n).join(", ")}</span></p>
+          <button class="p" data-a="fight:${i}" ${busy||S.ap<1?"disabled":""}>Atacar (1 ação)</button>
+        </div>`;
+      }).join("")}</div>
+      <p><button data-a="renew" ${busy?"disabled":""}>Buscar outros alvos</button></p>
+      <div id="rp"></div>`;
+  },
+  hangar:()=>{
+    const c=CH[S.eq.ch],e=S.eq,w=wt(e),cap=totalEnergyCap(e),drain=turnEnergyDrain(e,S.at.eng);
+    const estTurns=drain>0?Math.ceil(cap/drain):0;
+    return `
+      <div class="grid">
+        <div class="card">${mechImg(e.ch)}</div>
+        <div class="card">
+          <h3>${c.n} (${c.cls})</h3>
+          <p>Integridade <b>${c.hp+S.at.res*4}</b> · Velocidade <b>${c.sp}</b></p>
+          <p>Slots de Armas: <b>${e.w.length}/${c.s}</b> · Slots de Energia: <b class="en-txt">${(e.e||[]).length}/${c.es}</b></p>
+          <p class="en-txt">Repositório de Energia: <b>${cap}</b> (~${drain}/turno · ~${estTurns} turnos)</p>
+          <small class="mut">Carga &amp; Peso: ${w}/${c.w} ${Math.floor(w/25)>0?`(+${Math.floor(w/25)} gasto de energia/turno por peso)`:""}</small>
+          <div class="bar"><i style="width:${Math.min(100,w/c.w*100)}%"></i></div>
+          <p>${S.own.ch.map(k=>`<button data-a="ch:${k}" aria-pressed="${k===e.ch}" ${k===e.ch?"disabled":""}>${CH[k].n}</button>`).join(" ")}</p>
+        </div>
+      </div>
+      <div class="card energy-box">
+        <h3>Repositório de Energia &amp; Sistemas Equipados</h3>
+        ${(e.e||[]).map((id,i)=>{
+          const se=scaledEnergy(id);
+          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b class="en-txt">${IT[id].n}</b> <small class="chip en">Nv.${itLv(id)}</small><br><span class="mut">+${se.en} energia fixa · peso ${IT[id].w}</span></div></div><button data-a="un:e:${i}">Remover</button></div>`;
+        }).join("")||'<p class="lose">Nenhuma célula de energia equipada! Seu mech não poderá agir na arena.</p>'}
+        ${e.w.map((id,i)=>{
+          const sw=scaledWeapon(id);
+          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b>${IT[id].n}</b> <small class="chip">Nv.${itLv(id)}</small><br><span class="mut">dano ${sw.d} · calor ${sw.h} · <span class="en-txt">gasta ${IT[id].ec} energia/turno</span></span></div></div><button data-a="un:w:${i}">Remover</button></div>`;
+        }).join("")}
+        ${e.a?`<div class="row"><div class="item-row">${itemImg(e.a,true)}<div class="item-info"><b>${IT[e.a].n}</b> <small class="chip">Nv.${itLv(e.a)}</small><br><span class="mut">−${scaledArmor(e.a).r} dano por tiro</span></div></div><button data-a="un:a:0">Remover</button></div>`:""}
+        ${e.k?`<div class="row"><div class="item-row">${itemImg(e.k,true)}<div class="item-info"><b>${IT[e.k].n}</b> <small class="chip">Nv.${itLv(e.k)}</small><br><span class="mut">+${scaledCool(e.k).k} resfriamento</span></div></div><button data-a="un:k:0">Remover</button></div>`:""}
+      </div>
+      <div class="card">
+        <h3>Inventário &amp; Evolução de Peças <span class="mut">(Células exigem Sucata + <span class="pul-txt">Pulsarium</span>)</span></h3>
+        ${Object.keys(S.own.it).filter(id=>S.own.it[id]>0).map(id=>{
+          const free=S.own.it[id]-used(id),lv=itLv(id),upCost=IT[id].up*lv;
+          const pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
+          const canUp=S.sc>=upCost && S.pul>=pulCost;
+          const bonusTxt=IT[id].t==="e"?`+${scaledEnergy(id).en} energia`:IT[id].t==="w"?`dano ${scaledWeapon(id).d}`:IT[id].t==="a"?`blind. ${scaledArmor(id).r}`:`dissip. ${scaledCool(id).k}`;
+          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b>${IT[id].n}</b> ×${free} livre <small class="chip">Nv.${lv}</small><br><span class="mut">${bonusTxt} · peso ${IT[id].w}</span></div></div><div class="acts"><button data-a="eq:${id}" ${free<1?"disabled":""}>Equipar</button><button class="${pulCost>0?"pul-btn":"en-btn"}" data-a="upg:${id}" ${!canUp?"disabled":""}>Evoluir (${upCost} suc${pulCost>0?` + ${pulCost} pul`:""})</button></div></div>`;
+        }).join("")||'<p class="mut">Sem peças no inventário.</p>'}
+      </div>`;
+  },
+  missoes:()=>`
+    <div class="card pulsarium-box">
+      <div class="item-row">
+        ${pulImg()}
+        <div class="item-info">
+          <h3 class="pul-txt">Fragmentos de Cristal Pulsarium</h3>
+          <p class="mut" style="margin:4px 0 0">Exigidos junto com sucata para evoluir Células de Energia. Obtidos em <b>Missões de Exploração e Combate</b>, no <b>Mercado Negro</b> ou por <b>Apostas na Arena</b>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Missões de Exploração e Combate</h3>
+      ${MISSIONS.map(m=>`
+        <div class="row">
+          <div>
+            <b>${m.title}</b> <small class="chip">${m.type}</small><br>
+            <span class="mut">${m.desc}</span><br>
+            <span class="mut">Recompensa: +${m.crReward} cr · +${m.scReward} sucata · <b class="pul-txt">+${m.pulReward} Pulsarium</b></span>
+          </div>
+          <button class="p" data-a="mis:${m.id}" ${busy||S.ap<m.apCost?"disabled":""}>Executar (${m.apCost} ação)</button>
+        </div>
+      `).join("")}
+    </div>
+    <div class="card pulsarium-box">
+      <h3>Mercado Negro (Contrabando de Pulsarium)</h3>
+      <div class="row">
+        <div>
+          <b class="pul-txt">+1 Fragmento de Pulsarium</b><br>
+          <span class="mut">Custo direto em créditos no mercado clandestino.</span>
+        </div>
+        <button class="pul-btn" data-a="bm:pul1" ${S.cr<280?"disabled":""}>Comprar (280 cr)</button>
+      </div>
+      <div class="row">
+        <div>
+          <b class="pul-txt">+3 Fragmentos de Pulsarium (Lote Estabilizado)</b><br>
+          <span class="mut">Exige créditos e sucata refinada para troca.</span>
+        </div>
+        <button class="pul-btn" data-a="bm:pul3" ${S.cr<760||S.sc<15?"disabled":""}>Negociar (760 cr + 15 suc)</button>
+      </div>
+    </div>`,
+  loja:()=>`
+    <div class="card energy-box">
+      <h3>Células de Energia (Repositório do Reator)</h3>
+      ${["e1","e2"].map(k=>{
+        const t=IT[k],locked=S.lv<t.reqLv;
+        return `<div class="row"><div class="item-row">${itemImg(k)}<div class="item-info"><b class="en-txt">${t.n}</b> <small class="chip en">Nv.${t.reqLv}+</small><br><span class="mut">Fornece <b>+${t.en} energia fixa</b> (+15/evolução · exige <span class="pul-txt">Pulsarium</span> para evoluir) · peso ${t.w}</span></div></div><button class="en-btn" data-a="buyit:${k}" ${locked||S.cr<t.c?"disabled":""}>${locked?`Libera no Nv.${t.reqLv}`:t.c+" créditos"}</button></div>`;
+      }).join("")}
+    </div>
+    <div class="card">
+      <h3>Chassis de Combate</h3>
+      ${Object.keys(CH).map(k=>{
+        const c=CH[k],own=S.own.ch.includes(k),lockedLv=S.lv<c.reqLv;
+        return `<div class="row"><div class="item-row">${itemImg(k==="leve"?"a1":k==="medio"?"laser":k==="pesado"?"k1":"pesado",true)}<div class="item-info"><b>${c.n} (${c.cls})</b> <small class="chip">Nv.${c.reqLv}+</small><br><span class="mut">${c.hp} int · vel ${c.sp} · ${c.s} armas · <span class="en-txt">${c.es} slot${c.es>1?"s":""} energia</span> · peso ${c.w}</span></div></div><button data-a="buych:${k}" ${own||lockedLv||S.cr<c.c?"disabled":""}>${own?"Comprado":lockedLv?`Exige Nv.${c.reqLv}`:c.c+" créditos"}</button></div>`;
+      }).join("")}
+    </div>
+    <div class="card">
+      <h3>Armamentos, Blindagem &amp; Dissipadores</h3>
+      ${Object.keys(IT).filter(k=>IT[k].t!=="e").map(k=>{
+        const t=IT[k],d=t.t==="w"?`dano ${t.d} · mira ${t.a>0?"+":""}${t.a} · calor ${t.h} · <span class="en-txt">gasta ${t.ec} energia</span>`:t.t==="a"?`−${t.r} dano por tiro`:`+${t.k} resfriamento`;
+        return `<div class="row"><div class="item-row">${itemImg(k)}<div class="item-info"><b>${t.n}</b><br><span class="mut">${d} · peso ${t.w}</span></div></div><button data-a="buyit:${k}" ${S.cr<t.c?"disabled":""}>${t.c} créditos</button></div>`;
+      }).join("")}
+    </div>`,
+  piloto:()=>`
+    <div class="card">
+      <p><label>Codinome do piloto <input id="nm" value="${S.name}" maxlength="16"></label></p>
+      <p><label>Facção em conflito
+        <select id="fc">
+          <option value="Irmandade Rebelde" ${S.faction==="Irmandade Rebelde"?"selected":""}>Irmandade Rebelde</option>
+          <option value="Ordem da Hegemonia" ${S.faction==="Ordem da Hegemonia"?"selected":""}>Ordem da Hegemonia</option>
+        </select>
+      </label></p>
+      <p>Nível <b>${S.lv}</b> · XP ${S.xp}/${S.lv*100}</p>
+      <div class="bar"><i style="width:${S.xp/(S.lv*100)*100}%"></i></div>
+      <p>Vitórias <b class="win">${S.W}</b> · Derrotas <b class="lose">${S.L}</b></p>
+    </div>
+    <div class="card">
+      <h3>Atributos do Piloto <span class="mut">(${S.pts} pontos disponíveis)</span></h3>
+      ${Object.keys(AT).map(k=>`<div class="row"><span><b>${AT[k][0]}</b> ${S.at[k]} <span class="mut">${AT[k][1]}</span></span><button data-a="at:${k}" ${S.pts<1?"disabled":""}>+1</button></div>`).join("")}
+    </div>
+    <p><button data-a="reset">${sure?"Confirmar: apagar progresso":"Recomeçar do zero"}</button></p>`
+};
+
+function render(){
+  const T=[["inicio","Início"],["arena","Arena"],["hangar","Hangar"],["missoes","Missões & Mercado Negro"],["loja","Loja"],["piloto","Piloto"]];
+  $("#nv").innerHTML=T.map(([k,n])=>`<button data-a="tab:${k}" aria-pressed="${k===tab}">${n}</button>`).join("");
+  $("#mn").innerHTML=(msg?`<p class="lose" role="status">${msg}</p>`:"")+V[tab]();
+  const nm=$("#nm");if(nm)nm.oninput=()=>{S.name=nm.value.replace(/[<>"&]/g,"")||"Piloto";save();head()};
+  const fc=$("#fc");if(fc)fc.onchange=()=>{S.faction=fc.value;save();gen();head()};
+  const wg=$("#wg");if(wg)wg.onchange=()=>{S.wager=+wg.value;save()};
+  renderRep();head();
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;
+  const[a,x,y]=b.dataset.a.split(":");
+  if(a==="tab"){tab=x;msg="";sure=false}
+  else if(a==="fight"){fight(+x);return}
+  else if(a==="mis"){runMission(x)}
+  else if(a==="bm"){buyBlackMarket(x)}
+  else if(a==="renew"){gen()}
+  else if(a==="eq")eqp(x);
+  else if(a==="upg")upg(x);
+  else if(a==="un"){
+    const e=S.eq;
+    if(x==="w")e.w.splice(+y,1);
+    else if(x==="e")e.e.splice(+y,1);
+    else e[x]=null;
+    msg="";
+  }
+  else if(a==="ch")setCh(x);
+  else if(a==="buych"){const c=CH[x];if(S.lv>=c.reqLv&&S.cr>=c.c&&!S.own.ch.includes(x)){S.cr-=c.c;S.own.ch.push(x)}}
+  else if(a==="buyit"){const t=IT[x];if((!t.reqLv||S.lv>=t.reqLv)&&S.cr>=t.c){S.cr-=t.c;S.own.it[x]=(S.own.it[x]||0)+1}}
+  else if(a==="at"){if(S.pts>0){S.pts--;S.at[x]++}}
+  else if(a==="reset"){if(!sure){sure=true;render();return}S=fresh();rep=null;sure=false;tab="inicio";gen()}
+  save();render();
+});
+setInterval(head,1000);
+gen();render();
+</script>
+</body>
+</html>
