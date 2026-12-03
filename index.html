@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aço &amp; Calor — GitHub Pages / Teste Online</title>
+<title>Aço &amp; Calor — Ficha do Piloto &amp; Telemetria Dinâmica</title>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -14,11 +14,10 @@
   --panel:#151c23;
   --panel2:#1b242e;
   --ink:#e6ebe8;
-  --mut:#94a3ad;
+  --mut:#9aa8b2;
   --line:#384654;
   --rivet:#68798a;
   --acc:#e5a922;
-  --acc-dim:#9e7112;
   --acc2:#4ea8de;
   --energy:#28d778;
   --pulsarium:#39d5ff;
@@ -33,10 +32,9 @@ body{
   font:16px/1.45 Barlow,system-ui,sans-serif;
   background-color:var(--bg);
   background-image:
-    linear-gradient(180deg, rgba(10,14,18,.78) 0%, rgba(12,16,22,.86) 55%, rgba(9,12,16,.94) 100%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 10px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 10px),
-    url("https://github.com/user-attachments/assets/919c1124-b03b-47a1-a751-0f41543702ac");
+    repeating-linear-gradient(45deg, rgba(255,255,255,.014) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.014) 0 2px, transparent 2px 10px),
+    url("./assets/bg-battlefield.jpg");
   background-attachment:fixed;
   background-size:cover;
   background-position:center center;
@@ -44,14 +42,14 @@ body{
 }
 h1,h2,h3,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter-spacing:.02em}
 .wrap{
-  max-width:1020px;
+  max-width:1060px;
   margin:14px auto 48px;
   padding:16px 18px 42px;
-  background:rgba(15,20,26,.88);
+  background:rgba(15,20,26,.78);
   border:2px solid #455464;
-  box-shadow:0 0 0 1px #090c10, inset 0 0 28px rgba(0,0,0,.75), 0 18px 48px rgba(0,0,0,.85);
+  box-shadow:0 0 0 1px #090c10, inset 0 0 24px rgba(0,0,0,.6), 0 18px 44px rgba(0,0,0,.75);
   border-radius:6px;
-  backdrop-filter:blur(4px);
+  backdrop-filter:blur(2px);
 }
 .hazard-strip{
   height:10px;
@@ -62,7 +60,7 @@ h1,h2,h3,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
 }
 .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-h1{font-size:2rem;text-transform:uppercase;color:#f3f6f4;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+h1{font-size:2rem;text-transform:uppercase;color:#f3f6f4;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .sub-tag{font-family:"Chakra Petch",sans-serif;font-size:.82rem;text-transform:uppercase;color:var(--acc);letter-spacing:.08em}
 #hd{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip{
@@ -91,7 +89,7 @@ nav{
 }
 button{
   font-family:"Chakra Petch",sans-serif;
-  font-size:.9rem;
+  font-size:.88rem;
   text-transform:uppercase;
   letter-spacing:.04em;
   cursor:pointer;
@@ -139,41 +137,53 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     radial-gradient(circle at calc(100% - 9px) 9px, var(--rivet) 1.5px, transparent 2px),
     radial-gradient(circle at 9px calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
     radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
-    linear-gradient(180deg, rgba(28,37,47,.95), rgba(19,25,32,.97));
+    linear-gradient(180deg, rgba(28,37,47,.9), rgba(19,25,32,.93));
   border:1px solid #435364;
   border-left:5px solid var(--acc);
   border-radius:6px;
   padding:14px 16px;
   margin:12px 0;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.5);
 }
 .card.energy-box{border-left-color:var(--energy)}
 .card.pulsarium-box{border-left-color:var(--pulsarium)}
+.dossier-grid{
+  display:grid;
+  gap:14px;
+  grid-template-columns:minmax(220px, 280px) minmax(240px, 1fr) minmax(280px, 1.15fr);
+  align-items:start;
+}
+@media (max-width:860px){.dossier-grid{grid-template-columns:1fr}}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .grid .card{margin:0}
-.hero{
-  position:relative;
-  border-radius:6px;
-  overflow:hidden;
-  border:1px solid #4e6073;
-  background:#11171d;
-  margin:10px 0 14px;
-  min-height:250px;
-  display:flex;
-  align-items:flex-end;
-  box-shadow:0 8px 24px rgba(0,0,0,.65);
+.pilot-photo{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:5px;
+  border:2px solid #526477;
+  background:#11171e;
+  display:block;
+  margin-bottom:10px;
 }
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
-.hero-body{position:relative;z-index:1;width:100%;padding:20px;background:linear-gradient(to top,rgba(10,14,18,.95),rgba(10,14,18,.45) 68%,transparent);color:#f2f5f0}
-.hero-body p{margin:6px 0 12px;max-width:64ch;color:#d6dde0}
-.mech-thumb{width:100%;aspect-ratio:3/4;max-height:260px;object-fit:cover;border-radius:5px;border:1px solid #475869;background:#12181f;display:block;margin-bottom:8px}
+.mech-thumb{
+  width:100%;
+  aspect-ratio:3/4;
+  max-height:220px;
+  object-fit:cover;
+  border-radius:5px;
+  border:1px solid #475869;
+  background:#12181f;
+  display:block;
+  margin:8px 0;
+}
 .item-row{display:flex;align-items:center;gap:12px}
 .item-thumb{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:5px;border:1px solid #475869;background:#12181f;flex-shrink:0}
 .item-thumb.sm{width:46px;height:46px}
 .item-info{flex:1;min-width:180px}
 .loading-box{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--acc);border-radius:6px;background:rgba(20,27,34,.9);margin:8px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem;color:var(--acc)}
-.bar{height:10px;background:#0d1217;border:1px solid #354352;border-radius:4px;overflow:hidden;margin:4px 0 8px}
-.bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+.bar{height:12px;background:#0c1116;border:1px solid #354352;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--good);transition:width .25s}
 .bar.h i{background:var(--acc)}
 .bar.e i{background:var(--energy)}
 .log{max-height:280px;overflow:auto;font-size:.92rem;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
@@ -183,8 +193,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .row:last-child{border-bottom:none}
 .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius:4px;background:#0f141a;color:var(--ink)}
-.win{color:var(--good)}.lose{color:var(--bad)}.en-txt{color:var(--energy)}.pul-txt{color:var(--pulsarium)}
-.faction-badge{display:inline-block;padding:2px 8px;border-radius:3px;font-family:"Chakra Petch",sans-serif;font-size:.78rem;text-transform:uppercase;border:1px solid #4f6275;background:#1c2630;margin-left:6px}
+.win{color:var(--good)}.lose{color:var(--bad)}.en-txt{color:var(--energy)}.pul-txt{color:var(--pulsarium)}.warn-txt{color:var(--acc)}
+.faction-badge{display:inline-block;padding:3px 10px;border-radius:3px;font-family:"Chakra Petch",sans-serif;font-size:.8rem;text-transform:uppercase;border:1px solid #4f6275;background:#1c2630}
+.status-msg{padding:8px 12px;border-radius:4px;border:1px solid #536475;background:rgba(22,30,39,.92);margin:10px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -202,7 +213,7 @@ input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius
   <nav id="nv"></nav>
   <main id="mn"></main>
   <div class="hazard-strip" style="margin-top:18px;margin-bottom:6px"></div>
-  <p class="mut" style="font-size:.85rem">Protótipo v7 (GitHub) · Artes conectadas aos links do repositório GitHub com fallback automático em SVG caso algum endereço falhe.</p>
+  <p class="mut" style="font-size:.85rem">Protótipo v8 · Salve <code>./assets/pilot-portrait.jpg</code> e <code>./assets/bg-battlefield.jpg</code> (ou ajuste para as URLs do repositório) para ver as artes sem filtro de escurecimento.</p>
 </div>
 <script>
 const $=s=>document.querySelector(s);
@@ -217,6 +228,7 @@ function svgPlaceholder(label,accent,w=300,h=400){
 }
 
 const ART={
+  pilot:{img:"./assets/pilot-portrait.jpg",svg:svgPlaceholder("PILOTO","#e5a922",240,240)},
   banner:"https://github.com/user-attachments/assets/c5237e88-4d29-4aa2-94e6-bf138ea068e5",
   pulsarium:{img:"https://github.com/user-attachments/assets/528aca26-96e7-4ddd-89f5-8be558325a9e",svg:svgPlaceholder("PULSARIUM","#39d5ff",200,200)},
   ch:{
@@ -268,41 +280,48 @@ const MISSIONS=[
 ];
 
 const AT={
-  aim:["Pontaria","Aumenta a chance de acerto dos disparos"],
-  ref:["Reflexos","Melhora esquiva e iniciativa no turno"],
-  eng:["Engenharia","Reduz custo de reparo, melhora resfriamento e eficiência energética"],
-  res:["Resistência","+4 de integridade estrutural e maior limite térmico"],
-  luck:["Sorte","Aumenta a chance de acerto crítico"]
+  aim:["Pontaria","Chance de acerto"],
+  ref:["Reflexos","Esquiva e iniciativa"],
+  eng:["Engenharia","Reparo, resfriamento e energia"],
+  res:["Resistência","+4 Int. e limite térmico"],
+  luck:["Sorte","Chance de crítico"]
 };
 const NM=["Corvo","Ferrão","Brasa","Cinzel","Vulcão","Lasca","Trovão","Mastro","Zarpa","Ciclope"];
 
 const fresh=()=>({
   name:"Piloto",
   faction:"Irmandade Rebelde",
-  lv:1,xp:0,cr:650,sc:30,pul:3,pts:5,
+  lv:1,xp:0,cr:750,sc:35,pul:4,pts:2,
   at:{aim:3,ref:3,eng:3,res:3,luck:2},
   own:{ch:["leve"],it:{e1:2,laser:2,a1:1,k1:1}},
   lvlIt:{},
   eq:{ch:"leve",e:["e1"],w:["laser"],a:"a1",k:"k1"},
+  // Estados dinâmicos na sessão (alteram ao disparar, resfriar ou recarregar na ficha)
+  liveEn:45,
+  liveHeat:0,
   ap:10,apT:Date.now(),W:0,L:0,
   wager:1
 });
 
 function load(){
   try{
-    const j=localStorage.getItem("acocalor_v7");
+    const j=localStorage.getItem("acocalor_v8");
     if(j){
       const parsed=Object.assign(fresh(),JSON.parse(j));
       if(!Array.isArray(parsed.eq.e))parsed.eq.e=["e1"];
-      if(typeof parsed.pul!=="number")parsed.pul=3;
+      if(typeof parsed.pul!=="number")parsed.pul=4;
       if(typeof parsed.wager!=="number")parsed.wager=1;
+      const maxCap=totalEnergyCap(parsed.eq,parsed.lvlIt);
+      if(typeof parsed.liveEn!=="number")parsed.liveEn=maxCap;
+      else parsed.liveEn=Math.max(0,Math.min(maxCap,parsed.liveEn));
+      if(typeof parsed.liveHeat!=="number")parsed.liveHeat=0;
       return parsed;
     }
   }catch(e){}
   return fresh();
 }
-function save(){try{localStorage.setItem("acocalor_v7",JSON.stringify(S))}catch(e){}}
-let S=load(),tab="inicio",msg="",opp=[],busy=false,rep=null,sure=false;
+function save(){try{localStorage.setItem("acocalor_v8",JSON.stringify(S))}catch(e){}}
+let S=load(),tab="ficha",msg="",opp=[],busy=false,rep=null,sure=false;
 
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const itLv=id=>S.lvlIt[id]||1;
@@ -328,16 +347,78 @@ const totalEnergyCap=(eq,lvlMap=null)=>{
   const list=eq.e||[];
   return list.reduce((sum,id)=>sum+scaledEnergy(id,lvlMap?lvlMap[id]:null).en,0);
 };
+const heatLimit=(at=S.at)=>20+(at.res||0)*2;
 const turnEnergyDrain=(eq,eng=0)=>{
   const raw=(eq.w||[]).reduce((sum,id)=>sum+IT[id].ec,0);
   const weightPenalty=Math.floor(wt(eq)/25);
   const effDiscount=Math.floor(eng/4);
   return Math.max(1,raw+weightPenalty-effDiscount);
 };
+const turnHeatGen=(eq,eng=0)=>{
+  const rawH=(eq.w||[]).reduce((sum,id)=>sum+IT[id].h,0);
+  const cool=eq.k?scaledCool(eq.k).k:0;
+  return Math.max(1,rawH-(5+cool+Math.floor(eng/2)));
+};
 
 const wt=e=>(e.w||[]).reduce((s,i)=>s+IT[i].w,0)+(e.e||[]).reduce((s,i)=>s+IT[i].w,0)+(e.a?IT[e.a].w:0)+(e.k?IT[e.k].w:0);
 const used=id=>(S.eq.w||[]).filter(x=>x===id).length+(S.eq.e||[]).filter(x=>x===id).length+(S.eq.a===id?1:0)+(S.eq.k===id?1:0);
 const repairCost=(lv,eng)=>Math.max(15,Math.round((35+lv*18)*(1-Math.min(0.45,eng*0.03))));
+const skillCreditCost=curVal=>120+Math.max(0,(curVal-1)*65);
+
+function syncSessionGauges(){
+  const cap=totalEnergyCap(S.eq);
+  if(typeof S.liveEn!=="number")S.liveEn=cap;
+  else S.liveEn=Math.max(0,Math.min(cap,S.liveEn));
+  const hLim=heatLimit(S.at);
+  if(typeof S.liveHeat!=="number")S.liveHeat=0;
+  else S.liveHeat=Math.max(0,Math.min(hLim+10,S.liveHeat));
+}
+
+function testCycleSession(){
+  syncSessionGauges();
+  const cap=totalEnergyCap(S.eq);
+  const drain=turnEnergyDrain(S.eq,S.at.eng);
+  const heatInc=turnHeatGen(S.eq,S.at.eng);
+  if(S.liveEn<drain){
+    msg="Sem energia suficiente na célula para disparar. Use 'Recarregar Célula' ou 'Resfriar'.";
+    return;
+  }
+  S.liveEn=Math.max(0,S.liveEn-drain);
+  S.liveHeat=S.liveHeat+heatInc;
+  const hLim=heatLimit(S.at);
+  if(S.liveHeat>=hLim){
+    S.liveHeat=Math.max(0,hLim-6);
+    msg=`Ciclo de disparo: −${drain} energia e +${heatInc} calor! Pico térmico atingido e dissipado para ${S.liveHeat}/${hLim}.`;
+  }else{
+    msg=`Ciclo de disparo: −${drain} energia (${S.liveEn}/${cap}) e +${heatInc} calor (${S.liveHeat}/${hLim}).`;
+  }
+}
+
+function rechargeSessionEnergy(){
+  const cap=totalEnergyCap(S.eq);
+  if(cap<=0){msg="Equipe uma Célula de Energia no Hangar primeiro.";return;}
+  if(S.cr<40){msg="Créditos insuficientes para recarregar a célula (40 cr).";return;}
+  S.cr-=40;
+  S.liveEn=cap;
+  msg=`Célula de energia recarregada para ${cap}/${cap} (−40 cr).`;
+}
+
+function ventSessionHeat(){
+  const hLim=heatLimit(S.at);
+  const coolAmt=8+(S.eq.k?scaledCool(S.eq.k).k:0);
+  S.liveHeat=Math.max(0,S.liveHeat-coolAmt);
+  msg=`Dissipadores ativados: calor reduzido para ${S.liveHeat}/${hLim}.`;
+}
+
+function upgradeSkillWithCredits(k){
+  const cur=S.at[k]||1;
+  const cost=skillCreditCost(cur);
+  if(S.cr<cost){msg=`Créditos insuficientes para subir ${AT[k][0]} (${cost} cr necessários).`;return;}
+  S.cr-=cost;
+  S.at[k]=cur+1;
+  syncSessionGauges();
+  msg=`${AT[k][0]} elevada para o nível ${S.at[k]} (−${cost} créditos).`;
+}
 
 function mk(name,at,eq,lvlMap=null){
   const c=CH[eq.ch],hp=c.hp+at.res*4;
@@ -451,15 +532,17 @@ function gen(){
 
 function tickAp(){const n=Math.floor((Date.now()-S.apT)/120000);if(n>0){S.ap=Math.min(10,S.ap+n);S.apT=S.ap>=10?Date.now():S.apT+n*120000}}
 function head(){
-  tickAp();const n=S.ap<10?Math.max(0,120-Math.floor((Date.now()-S.apT)/1000)):0;
-  const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng);
+  tickAp();syncSessionGauges();
+  const n=S.ap<10?Math.max(0,120-Math.floor((Date.now()-S.apT)/1000)):0;
+  const cap=totalEnergyCap(S.eq),hLim=heatLimit(S.at);
   $("#factionTag").innerHTML=`<span class="faction-badge">${S.faction}</span>`;
   $("#hd").innerHTML=`
     <span class="chip">${S.name} · Nv.${S.lv}</span>
     <span class="chip">${S.cr} créditos</span>
     <span class="chip">${S.sc} sucata</span>
     <span class="chip pul">Pulsarium ${S.pul}</span>
-    <span class="chip en">Energia ${cap} (−${drain}/turno)</span>
+    <span class="chip en">Energia ${S.liveEn}/${cap}</span>
+    <span class="chip">Calor ${S.liveHeat}/${hLim}</span>
     <span class="chip">Ação ${S.ap}/10${S.ap<10?" · +1 em "+Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""}</span>`;
 }
 function gain(x){S.xp+=x;let up=0;while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;S.pts+=3;up++}return up}
@@ -502,6 +585,11 @@ async function fight(i){
   busy=true;const o=opp[i];if(S.ap>=10)S.apT=Date.now();S.ap--;S.cr-=repCost;S.pul-=wager;msg="";
   const seed=Math.floor(Math.random()*1e9);
   const a=mk(S.name,S.at,S.eq),b=mk(o.name,o.at,o.eq),res=sim(a,b,seed);
+  const lastLog=res.log[res.log.length-1];
+  if(lastLog){
+    S.liveEn=Math.max(0,Math.min(totalEnergyCap(S.eq),lastLog.ea));
+    S.liveHeat=Math.max(0,lastLog.ha);
+  }
   let txt;
   if(res.win){
     const cr=110+45*o.lv,xp=45+10*o.lv;
@@ -575,6 +663,7 @@ function eqp(id){
     if(!e.e)e.e=[];
     if(e.e.length>=c.es){msg=`Sem slots de energia livres (máx. ${c.es} neste chassi).`;return;}
     e.e.push(id);
+    S.liveEn=totalEnergyCap(S.eq);
   }else if(it.t==="a")e.a=id;
   else e.k=id;
   msg="";
@@ -588,6 +677,9 @@ function upg(id){
   S.sc-=cost;
   if(pulCost>0)S.pul-=pulCost;
   S.lvlIt[id]=lv+1;
+  if(IT[id].t==="e"){
+    S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn+15);
+  }
   msg=`${IT[id].n} evoluída para o nível ${itLv(id)}${pulCost>0?` (−${pulCost} Pulsarium)`:""}!`;
 }
 function setCh(id){
@@ -602,7 +694,11 @@ function setCh(id){
     else if(e.a)e.a=null;
     else break;
   }
+  S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn);
   msg="";
+}
+function pilotImg(){
+  return `<img class="pilot-photo" src="${ART.pilot.img}" alt="Retrato do Piloto" onerror="this.onerror=null;this.src='${ART.pilot.svg}'">`;
 }
 function mechImg(k){
   const m=ART.ch[k];
@@ -617,32 +713,84 @@ function pulImg(sm=false){
 }
 
 const V={
-  inicio:()=>`
-    <div class="hero">
-      <img src="${ART.banner}" alt="Aço & Calor — Conflito de Mechs" onerror="this.style.display='none'">
-      <div class="hero-body">
-        <h2>Ordem da Hegemonia vs. Irmandade Rebelde</h2>
-        <p>Gerencie células de energia, peso, calor e <b class="pul-txt">cristais Pulsarium</b> para evoluir suas células no Mercado Negro, Missões ou Apostas na Arena.</p>
-        <div class="acts">
-          <button class="p" data-a="tab:arena">Entrar na Arena</button>
-          <button data-a="tab:hangar">Configurar Hangar</button>
-          <button class="pul-btn" data-a="tab:missoes">Missões &amp; Mercado Negro</button>
+  ficha:()=>{
+    syncSessionGauges();
+    const c=CH[S.eq.ch],e=S.eq,w=wt(e);
+    const cap=totalEnergyCap(e),drain=turnEnergyDrain(e,S.at.eng);
+    const hLim=heatLimit(S.at),heatGen=turnHeatGen(e,S.at.eng);
+    const enPct=cap>0?Math.max(0,Math.min(100,Math.round(S.liveEn/cap*100))):0;
+    const heatPct=hLim>0?Math.max(0,Math.min(100,Math.round(S.liveHeat/hLim*100))):0;
+    const xpPct=Math.max(0,Math.min(100,Math.round(S.xp/(S.lv*100)*100)));
+    return `
+      <div class="dossier-grid">
+        <div class="card">
+          ${pilotImg()}
+          <p><label>Codinome <input id="nm" value="${S.name}" maxlength="16" style="width:100%;margin-top:4px"></label></p>
+          <p><label>Facção
+            <select id="fc" style="width:100%;margin-top:4px">
+              <option value="Irmandade Rebelde" ${S.faction==="Irmandade Rebelde"?"selected":""}>Irmandade Rebelde</option>
+              <option value="Ordem da Hegemonia" ${S.faction==="Ordem da Hegemonia"?"selected":""}>Ordem da Hegemonia</option>
+            </select>
+          </label></p>
+          <p class="mut" style="margin:6px 0 2px">Nível <b>${S.lv}</b> · XP ${S.xp}/${S.lv*100}</p>
+          <div class="bar"><i style="width:${xpPct}%"></i></div>
+          <p class="mut" style="margin:4px 0 0">Vitórias <b class="win">${S.W}</b> · Derrotas <b class="lose">${S.L}</b></p>
         </div>
-      </div>
-    </div>
-    <div class="grid">
-      ${Object.keys(CH).map(k=>{
-        const c=CH[k];
-        return `<div class="card">${mechImg(k)}<h3>${c.n} · ${c.cls}</h3><p class="mut">Nv.${c.reqLv}+ · ${c.s} slots armas · <span class="en-txt">${c.es} slot${c.es>1?"s":""} energia</span> · Peso ${c.w}</p></div>`;
-      }).join("")}
-    </div>`,
+
+        <div class="card energy-box">
+          <h3>Mech &amp; Telemetria da Sessão</h3>
+          ${mechImg(e.ch)}
+          <p><b>${c.n}</b> (${c.cls}) · Int. <b>${c.hp+S.at.res*4}</b> · Vel. <b>${c.sp}</b></p>
+          <p class="mut" style="margin:4px 0">Peso ${w}/${c.w} · Armas ${e.w.length}/${c.s} · Células ${(e.e||[]).length}/${c.es}</p>
+
+          <div style="margin-top:8px">
+            <div class="row" style="padding:2px 0;border:none">
+              <span class="en-txt num"><b>Energia Atual</b></span>
+              <span class="en-txt num"><b>${S.liveEn}/${cap}</b> (−${drain}/ciclo)</span>
+            </div>
+            <div class="bar e"><i style="width:${enPct}%"></i></div>
+          </div>
+
+          <div style="margin-top:6px">
+            <div class="row" style="padding:2px 0;border:none">
+              <span class="warn-txt num"><b>Calor Atual</b></span>
+              <span class="warn-txt num"><b>${S.liveHeat}/${hLim}</b> (+${heatGen}/ciclo)</span>
+            </div>
+            <div class="bar h"><i style="width:${heatPct}%"></i></div>
+          </div>
+
+          <div class="acts" style="margin-top:10px">
+            <button class="p" data-a="simtick">Testar Disparo (−${drain} en / +${heatGen} calor)</button>
+            <button class="en-btn" data-a="rechargen" ${S.cr<40||S.liveEn>=cap?"disabled":""}>Recarregar (40 cr)</button>
+            <button data-a="ventheat" ${S.liveHeat<=0?"disabled":""}>Resfriar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Habilidades do Piloto</h3>
+          <p class="mut" style="margin:4px 0 8px">Clique para subir a habilidade gastando créditos:</p>
+          ${Object.keys(AT).map(k=>{
+            const val=S.at[k];
+            const cost=skillCreditCost(val);
+            return `<div class="row">
+              <div>
+                <b>${AT[k][0]}</b> <span class="chip num">Nv.${val}</span><br>
+                <span class="mut" style="font-size:.86rem">${AT[k][1]}</span>
+              </div>
+              <button class="p" data-a="skcr:${k}" ${S.cr<cost?"disabled":""}>+1 (${cost} cr)</button>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  },
   arena:()=>{
+    syncSessionGauges();
     const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng);
-    const estTurns=drain>0?Math.ceil(cap/drain):0;
+    const estTurns=drain>0?Math.ceil(S.liveEn/drain):0;
     const maxWager=Math.max(0,Math.min(10,S.pul));
     return `
       <div class="card energy-box">
-        <b>Prontidão do Reator:</b> <span class="en-txt num">${cap} energia</span> · Consumo: <span class="num">${drain}/turno</span> (~${estTurns} turnos) · Reparo: <b>${repairCost(S.lv,S.at.eng)} cr</b> · Estoque: <b class="pul-txt">${S.pul} Pulsarium</b>.
+        <b>Prontidão do Reator:</b> <span class="en-txt num">${S.liveEn}/${cap} energia</span> · Consumo: <span class="num">${drain}/turno</span> (~${estTurns} turnos) · Reparo: <b>${repairCost(S.lv,S.at.eng)} cr</b> · Estoque: <b class="pul-txt">${S.pul} Pulsarium</b>.
       </div>
       <div class="card pulsarium-box">
         <div class="row">
@@ -673,8 +821,9 @@ const V={
       <div id="rp"></div>`;
   },
   hangar:()=>{
+    syncSessionGauges();
     const c=CH[S.eq.ch],e=S.eq,w=wt(e),cap=totalEnergyCap(e),drain=turnEnergyDrain(e,S.at.eng);
-    const estTurns=drain>0?Math.ceil(cap/drain):0;
+    const estTurns=drain>0?Math.ceil(S.liveEn/drain):0;
     return `
       <div class="grid">
         <div class="card">${mechImg(e.ch)}</div>
@@ -682,7 +831,7 @@ const V={
           <h3>${c.n} (${c.cls})</h3>
           <p>Integridade <b>${c.hp+S.at.res*4}</b> · Velocidade <b>${c.sp}</b></p>
           <p>Slots de Armas: <b>${e.w.length}/${c.s}</b> · Slots de Energia: <b class="en-txt">${(e.e||[]).length}/${c.es}</b></p>
-          <p class="en-txt">Repositório de Energia: <b>${cap}</b> (~${drain}/turno · ~${estTurns} turnos)</p>
+          <p class="en-txt">Repositório de Energia: <b>${S.liveEn}/${cap}</b> (~${drain}/turno · ~${estTurns} turnos)</p>
           <small class="mut">Carga &amp; Peso: ${w}/${c.w} ${Math.floor(w/25)>0?`(+${Math.floor(w/25)} gasto de energia/turno por peso)`:""}</small>
           <div class="bar"><i style="width:${Math.min(100,w/c.w*100)}%"></i></div>
           <p>${S.own.ch.map(k=>`<button data-a="ch:${k}" aria-pressed="${k===e.ch}" ${k===e.ch?"disabled":""}>${CH[k].n}</button>`).join(" ")}</p>
@@ -773,31 +922,14 @@ const V={
         const t=IT[k],d=t.t==="w"?`dano ${t.d} · mira ${t.a>0?"+":""}${t.a} · calor ${t.h} · <span class="en-txt">gasta ${t.ec} energia</span>`:t.t==="a"?`−${t.r} dano por tiro`:`+${t.k} resfriamento`;
         return `<div class="row"><div class="item-row">${itemImg(k)}<div class="item-info"><b>${t.n}</b><br><span class="mut">${d} · peso ${t.w}</span></div></div><button data-a="buyit:${k}" ${S.cr<t.c?"disabled":""}>${t.c} créditos</button></div>`;
       }).join("")}
-    </div>`,
-  piloto:()=>`
-    <div class="card">
-      <p><label>Codinome do piloto <input id="nm" value="${S.name}" maxlength="16"></label></p>
-      <p><label>Facção em conflito
-        <select id="fc">
-          <option value="Irmandade Rebelde" ${S.faction==="Irmandade Rebelde"?"selected":""}>Irmandade Rebelde</option>
-          <option value="Ordem da Hegemonia" ${S.faction==="Ordem da Hegemonia"?"selected":""}>Ordem da Hegemonia</option>
-        </select>
-      </label></p>
-      <p>Nível <b>${S.lv}</b> · XP ${S.xp}/${S.lv*100}</p>
-      <div class="bar"><i style="width:${S.xp/(S.lv*100)*100}%"></i></div>
-      <p>Vitórias <b class="win">${S.W}</b> · Derrotas <b class="lose">${S.L}</b></p>
     </div>
-    <div class="card">
-      <h3>Atributos do Piloto <span class="mut">(${S.pts} pontos disponíveis)</span></h3>
-      ${Object.keys(AT).map(k=>`<div class="row"><span><b>${AT[k][0]}</b> ${S.at[k]} <span class="mut">${AT[k][1]}</span></span><button data-a="at:${k}" ${S.pts<1?"disabled":""}>+1</button></div>`).join("")}
-    </div>
-    <p><button data-a="reset">${sure?"Confirmar: apagar progresso":"Recomeçar do zero"}</button></p>`
+    <div style="margin-top:14px"><button data-a="reset">${sure?"Confirmar: apagar progresso":"Recomeçar do zero"}</button></div>`
 };
 
 function render(){
-  const T=[["inicio","Início"],["arena","Arena"],["hangar","Hangar"],["missoes","Missões & Mercado Negro"],["loja","Loja"],["piloto","Piloto"]];
+  const T=[["ficha","Ficha do Piloto"],["arena","Arena"],["hangar","Hangar"],["missoes","Missões & Mercado Negro"],["loja","Loja"]];
   $("#nv").innerHTML=T.map(([k,n])=>`<button data-a="tab:${k}" aria-pressed="${k===tab}">${n}</button>`).join("");
-  $("#mn").innerHTML=(msg?`<p class="lose" role="status">${msg}</p>`:"")+V[tab]();
+  $("#mn").innerHTML=(msg?`<div class="status-msg" role="status">${msg}</div>`:"")+V[tab]();
   const nm=$("#nm");if(nm)nm.oninput=()=>{S.name=nm.value.replace(/[<>"&]/g,"")||"Piloto";save();head()};
   const fc=$("#fc");if(fc)fc.onchange=()=>{S.faction=fc.value;save();gen();head()};
   const wg=$("#wg");if(wg)wg.onchange=()=>{S.wager=+wg.value;save()};
@@ -807,6 +939,10 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;
   const[a,x,y]=b.dataset.a.split(":");
   if(a==="tab"){tab=x;msg="";sure=false}
+  else if(a==="skcr"){upgradeSkillWithCredits(x)}
+  else if(a==="simtick"){testCycleSession()}
+  else if(a==="rechargen"){rechargeSessionEnergy()}
+  else if(a==="ventheat"){ventSessionHeat()}
   else if(a==="fight"){fight(+x);return}
   else if(a==="mis"){runMission(x)}
   else if(a==="bm"){buyBlackMarket(x)}
@@ -816,15 +952,14 @@ document.addEventListener("click",ev=>{
   else if(a==="un"){
     const e=S.eq;
     if(x==="w")e.w.splice(+y,1);
-    else if(x==="e")e.e.splice(+y,1);
+    else if(x==="e"){e.e.splice(+y,1);S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn);}
     else e[x]=null;
     msg="";
   }
   else if(a==="ch")setCh(x);
   else if(a==="buych"){const c=CH[x];if(S.lv>=c.reqLv&&S.cr>=c.c&&!S.own.ch.includes(x)){S.cr-=c.c;S.own.ch.push(x)}}
   else if(a==="buyit"){const t=IT[x];if((!t.reqLv||S.lv>=t.reqLv)&&S.cr>=t.c){S.cr-=t.c;S.own.it[x]=(S.own.it[x]||0)+1}}
-  else if(a==="at"){if(S.pts>0){S.pts--;S.at[x]++}}
-  else if(a==="reset"){if(!sure){sure=true;render();return}S=fresh();rep=null;sure=false;tab="inicio";gen()}
+  else if(a==="reset"){if(!sure){sure=true;render();return}S=fresh();rep=null;sure=false;tab="ficha";gen()}
   save();render();
 });
 setInterval(head,1000);
