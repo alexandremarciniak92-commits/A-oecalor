@@ -80,7 +80,7 @@
     .auth-backdrop {
       position: absolute; inset: 0;
       background: radial-gradient(circle at center, rgba(12,14,17,0.52), rgba(7,9,12,0.92)),
-                  url('https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4') center/cover no-repeat;
+                  url('https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02') center/cover no-repeat;
     }
     .auth-mech-left {
       position: absolute; left: 2%; bottom: 0; height: 82vh; max-height: 680px; opacity: 0.85; pointer-events: none;
@@ -111,14 +111,9 @@
 
     /* GAME HEADER BANNER (REQ 25) */
     .game-banner-wrap {
-      position: relative; width: 100%; height: 126px; border-radius: 10px; overflow: hidden;
+      position: relative; width: 100%; height: 320px; border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border); margin-bottom: 12px;
-      background: #10141a url('https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4') center/cover no-repeat;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
-    }
-    .game-banner-wrap::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(10,12,16,0.88) 0%, rgba(10,12,16,0.55) 50%, rgba(10,12,16,0.88) 100%);
+      background: #0d1015 url('https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02') center / 107% auto no-repeat;
     }
     .banner-emblem {
       position: relative; z-index: 2; display: flex; align-items: center; gap: 10px;
@@ -186,7 +181,7 @@
     .hangar-stage {
       position: relative; width: 100%; height: 430px; border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border);
-      background: #14181e url('https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02') center/cover no-repeat;
+      background: #14181e url('https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792') center/cover no-repeat;
       display: flex; align-items: center; justify-content: center;
     }
     .hangar-stage::before {
@@ -237,13 +232,27 @@
     /* SHOP BANNER (REQ 22) */
     .shop-mech-stage {
       position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
-      background: #11151b url('https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792') center/cover no-repeat;
+      background: url('https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3') center/cover no-repeat;
       padding: 18px; margin-bottom: 14px;
     }
-    .shop-mech-stage::before {
-      content: ""; position: absolute; inset: 0; background: rgba(11, 14, 19, 0.76);
-    }
     .shop-mech-inner { position: relative; z-index: 2; }
+    .shop-mech-frame {
+      position: relative; width: 100%; height: 420px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); display: block;
+      background: transparent;
+    }
+    .shop-mech-frame img {
+      position: absolute;
+      left: calc(50% + 180px);
+      top: 52%;
+      transform: translate(-50%, -52%);
+      height: 100%;
+      max-height: 100%;
+      width: auto;
+      max-width: 90%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0,0,0,0.75));
+    }
 
     /* MODALS / POPUPS (REQ 2, 3, 17, 20) */
     .modal-backdrop {
@@ -277,7 +286,7 @@
 
   <!-- TOP-LEVEL INTRO VIDEO OVERLAY (WORKS BOTH BEFORE LOGIN AND ON REPLAY) -->
   <div id="introVideoLayer" style="display:none; position:fixed; inset:0; z-index:1500; background:#05070a; align-items:center; justify-content:center;">
-    <video id="introVideo" muted playsinline autoplay preload="auto" poster="https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4" style="width:100%; height:100%; object-fit:cover;"></video>
+    <video id="introVideo" muted playsinline autoplay preload="auto" poster="https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02" style="width:100%; height:100%; object-fit:cover;"></video>
     <div id="introFallbackNotice" style="display:none; position:fixed; left:24px; bottom:24px; z-index:1505; max-width:520px; background:rgba(16,20,28,0.94); border:1px solid var(--accent); border-radius:8px; padding:10px 14px; font-size:12px; color:#e6edf3;">
       <strong style="color:var(--accent);">Aviso de Mídia:</strong> O link externo do vídeo expirou ou não forneceu fluxo MP4 direto ao navegador. Para rodar 100% no GitHub Pages, envie o arquivo como <code>intro-batalha.mp4</code> na raiz do repositório (<code>./intro-batalha.mp4</code>) ou atualize <code>INTRO_VIDEO_CANDIDATES</code>.
     </div>
@@ -295,7 +304,7 @@
     <img class="auth-mech-right" src="https://github.com/user-attachments/assets/2879abeb-6474-4acf-b8eb-efc46b682a21" alt="Mech Ordem da Hegemonia" />
 
     <div class="auth-card">
-      <img class="auth-header-img" src="https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4" alt="Aço & Calor" />
+      <img class="auth-header-img" src="https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02" alt="Aço & Calor" />
       <h2 style="text-align:center; letter-spacing:2px; margin-bottom:4px; color:#f4d58d;">AÇO &amp; CALOR</h2>
       <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:14px;">Terminal de Acesso de Pilotos — Setor Devastado</p>
 
@@ -341,36 +350,8 @@
 
   <!-- MAIN GAME CONTAINER -->
   <div id="appContainer">
-    <!-- REQ 25: HEADER ART WITH FACTION LOGOS AT ENDS -->
-    <div class="game-banner-wrap">
-      <div class="banner-emblem">
-        <svg width="28" height="28" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" fill="#2b0d0e" stroke="#e04848" stroke-width="2.5"/>
-          <path d="M13 24V15l5-4 5 4v9h-3v-6h-4v6z" fill="#e04848"/>
-        </svg>
-        <div>
-          <div style="font-size:11px; font-weight:800; color:#ff7b7b;">IRMANDADE</div>
-          <div style="font-size:10px; color:var(--text-muted);">REBELDE</div>
-        </div>
-      </div>
-
-      <div class="banner-center-title">
-        <h1>AÇO &amp; CALOR</h1>
-        <span>Fronteira Subterrânea • Guerra Fria &amp; Vermes Blindados</span>
-      </div>
-
-      <div class="banner-emblem">
-        <div style="text-align:right;">
-          <div style="font-size:11px; font-weight:800; color:#6cb2ff;">ORDEM DA</div>
-          <div style="font-size:10px; color:var(--text-muted);">HEGEMONIA</div>
-        </div>
-        <svg width="28" height="28" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" fill="#0d1b33" stroke="#3b82f6" stroke-width="2.5"/>
-          <polygon points="18,7 27,16 22,27 14,27 9,16" fill="none" stroke="#f4d58d" stroke-width="2.2"/>
-          <circle cx="18" cy="18" r="3.5" fill="#3b82f6"/>
-        </svg>
-      </div>
-    </div>
+    <!-- HEADER ART ONLY (NO TEXT OVERLAY) -->
+    <div class="game-banner-wrap" aria-label="Aço & Calor"></div>
 
     <!-- TOP BAR -->
     <div class="top-bar">
@@ -402,8 +383,7 @@
 
     <!-- NAVIGATION -->
     <div class="nav-tabs">
-      <button class="active" data-tab="tabHangar" onclick="openTab('tabHangar', this)">🏭 Hangar &amp; Oficina</button>
-      <button data-tab="tabPilot" onclick="openTab('tabPilot', this)">🎖 Ficha do Piloto</button>
+      <button class="active" data-tab="tabHangar" onclick="openTab('tabHangar', this)">🏭 Hangar, Piloto &amp; Oficina</button>
       <button data-tab="tabMissions" onclick="openTab('tabMissions', this)">🛰 Missões Diárias</button>
       <button data-tab="tabArena" onclick="openTab('tabArena', this)">⚔ Arena PVP</button>
       <button data-tab="tabShop" onclick="openTab('tabShop', this)">🛒 Loja &amp; MedMex</button>
@@ -414,6 +394,27 @@
 
     <!-- TAB 1: HANGAR & MECHANIC -->
     <div id="tabHangar" class="tab-section active">
+      <!-- INTEGRATED PILOT SHEET (MERGED INTO HANGAR TAB) -->
+      <div class="panel">
+        <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
+        <div style="display:grid; grid-template-columns: 200px 1fr; gap:16px; align-items:start;">
+          <div>
+            <img src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+            <div id="factionChoiceBox" style="margin-top:10px;"></div>
+          </div>
+
+          <div>
+            <div style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;">
+              <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px;">📊 Multiplicadores &amp; Bônus Ativos do Piloto</div>
+              <div id="pilotBonusSummaryGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;"></div>
+            </div>
+
+            <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:#fff;">Treinamento de Habilidades (Evolução com Créditos)</div>
+            <div id="pilotSkillsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
           <span>Baia Principal do Hangar — <span id="hangarMechTitle">Chassi Leve</span></span>
@@ -426,7 +427,7 @@
         <!-- REQ 16 + REQ 9: Extended Hangar Image + Side Technical Specs -->
         <div class="hangar-layout">
           <div class="hangar-stage">
-            <img id="hangarMechImg" class="hangar-mech-img" src="https://github.com/user-attachments/assets/7ad1b1ca-1539-42b7-8f64-28176412566e" alt="Mech Equipado" />
+            <img id="hangarMechImg" class="hangar-mech-img" src="https://github.com/user-attachments/assets/f2a5ba9c-07ce-410a-b747-4f0c52d00f24" alt="Mech Equipado" />
             <div class="hangar-hud-overlay">
               <div class="stat-bar-wrap">
                 <div class="stat-bar-label"><span>Integridade (Vida)</span><strong id="barHpText">100/100</strong></div>
@@ -472,7 +473,7 @@
         </div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" alt="Mecânico Chefe" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" alt="Mecânico Chefe" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#fff;">Mestre Garrick</strong><br/>Engenheiro Chefe de Hangar
             </div>
@@ -510,30 +511,6 @@
               </p>
               <div id="salvageList" class="inv-scroll" style="max-height:190px; margin-top:8px;"></div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: PILOT SHEET (REQ 15) -->
-    <div id="tabPilot" class="tab-section">
-      <div class="panel">
-        <div class="panel-title"><span>Registro Oficial do Piloto</span></div>
-        <div style="display:grid; grid-template-columns: 200px 1fr; gap:16px; align-items:start;">
-          <div>
-            <img src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
-            <div id="factionChoiceBox" style="margin-top:10px;"></div>
-          </div>
-
-          <div>
-            <!-- REQ 15: Summary Card between portrait and skill list -->
-            <div style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;">
-              <div style="font-size:13px; font-weight:700; color:var(--accent); margin-bottom:8px;">📊 Multiplicadores &amp; Bônus Ativos do Piloto</div>
-              <div id="pilotBonusSummaryGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;"></div>
-            </div>
-
-            <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:#fff;">Treinamento de Habilidades (Evolução com Créditos)</div>
-            <div id="pilotSkillsList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
       </div>
@@ -589,6 +566,9 @@
             </label>
           </div>
         </div>
+
+        <!-- Player Stats Comparison Bar -->
+        <div id="arenaPlayerComparisonBar" style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;"></div>
 
         <!-- REQ 6 & 7: Opponents hide credits, show Power & Skills -->
         <div id="arenaOpponentsGrid" class="grid-3"></div>
@@ -654,7 +634,7 @@
         <div class="panel-title"><span>🏦 Cofre Central &amp; Agiota do Subsolo</span></div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" id="bankerPortraitImg" alt="Banqueiro Agiota" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" id="bankerPortraitImg" alt="Banqueiro Agiota" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#f6c453;">Vesper "Dente-de-Ferro"</strong><br/>Corretor de Cofres &amp; Agiota
             </div>
@@ -727,20 +707,20 @@
       pilot: "https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6",
       lore: "https://github.com/user-attachments/assets/8977b4d8-ed00-45ef-ab46-833b3bcf849e",
       battlefield: "https://github.com/user-attachments/assets/5ced2b91-1b87-4fa2-a499-282870a04cb0",
-      hangarWide: "https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02",
-      shopMedmex: "https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792",
+      hangarWide: "https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792",
+      shopMedmex: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
       officeEvo: "https://github.com/user-attachments/assets/911ff66e-1006-4db3-adb8-01c5797bb36f",
       warzone: "https://github.com/user-attachments/assets/de53da21-5f39-402c-9ef2-3d9ddb43a810",
-      bannerHome: "https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4",
+      bannerHome: "https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02",
       headerAcoCalor: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
       pulsarium: "https://github.com/user-attachments/assets/6740cf64-d3ee-419e-8268-fae162727476",
-      mechanicNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
-      bankerNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
+      mechanicNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
+      bankerNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
       wormDefeated: "https://github.com/user-attachments/assets/f9873c72-9ae1-42d5-8dd9-2ef7679a7450",
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
         leve: {
-          neutral: "https://github.com/user-attachments/assets/7ad1b1ca-1539-42b7-8f64-28176412566e",
+          neutral: "https://github.com/user-attachments/assets/f2a5ba9c-07ce-410a-b747-4f0c52d00f24",
           rebel: "https://github.com/user-attachments/assets/1c94d50d-862c-41d7-af70-d61c6eeb4dfe",
           order: "https://github.com/user-attachments/assets/cd41a1f0-9b0a-4c6c-8e8d-4cc999d4f0bd"
         },
@@ -2247,9 +2227,28 @@
       }).join("");
     }
 
-    function renderArena() {
+    function renderArena(st) {
+      const stats = st || getComputedStats();
       document.getElementById("arenaBetEnabledChk").checked = !!state.arenaDefenseBet.enabled;
       document.getElementById("arenaBetMaxInput").value = state.arenaDefenseBet.maxPulsarium;
+
+      document.getElementById("arenaPlayerComparisonBar").innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:13px; color:var(--accent);">🎖 Suas Informações de Combate (Comparação com Adversários)</strong>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+              Piloto <strong>${state.username}</strong> (Nível ${state.level}) • Chassi <strong>${stats.mech.name}</strong> •
+              Habilidades: Artilharia Nv.${state.skills.gunnery} (+${Math.round((stats.gunMult - 1) * 100)}%) |
+              Blindagem Nv.${state.skills.armorMastery} (+${Math.round((stats.armMult - 1) * 100)}%) |
+              Térmica Nv.${state.skills.thermalControl} (+${Math.round((stats.thermMult - 1) * 100)}%) |
+              Tática Nv.${state.skills.tactics} (+${Math.round((stats.tacMult - 1) * 100)}%)
+            </div>
+          </div>
+          <div class="pill" style="border-color:var(--accent); font-size:13px;">
+            ⚡ Seu Poder: <strong style="color:var(--accent);">${stats.combatPower}</strong>
+          </div>
+        </div>
+      `;
 
       document.getElementById("arenaOpponentsGrid").innerHTML = arenaOpponentsCache.map(opp => `
         <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px;">
@@ -2280,20 +2279,24 @@
       const mechImg = ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral;
 
       document.getElementById("mechShopContent").innerHTML = `
-        <div style="display:grid; grid-template-columns: 1fr 300px; gap:14px; align-items:center;">
-          <div style="text-align:center;">
-            <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
-              <button onclick="stepMechShop(-1)">◀ Anterior</button>
-              <img src="${mechImg}" style="height:250px; border-radius:10px; border:1px solid var(--border);" />
-              <button onclick="stepMechShop(1)">Próximo ▶</button>
-            </div>
-            <h3 style="margin-top:8px; color:#fff;">${m.name}</h3>
-            <div style="font-size:13px; color:#f6c453; margin:4px 0 8px;">Preço de Tabela: <strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></div>
-            <button class="btn-primary" ${equipped ? "disabled" : ""} onclick="buyMech('${m.id}')">
-              ${equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
-            </button>
+        <div style="display:grid; grid-template-columns: 1fr 300px; gap:14px; align-items:stretch;">
+          <div class="shop-mech-frame">
+            <img src="${mechImg}" alt="${m.name}" />
           </div>
           <div class="specs-sidebar">${renderMechSpecsHtml(m.id, true)}</div>
+        </div>
+        <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button onclick="stepMechShop(-1)">◀ Trocar Mech (Anterior)</button>
+            <button onclick="stepMechShop(1)">Trocar Mech (Próximo) ▶</button>
+          </div>
+          <div>
+            <strong style="font-size:14px; color:#fff;">${m.name}</strong>
+            <span style="font-size:13px; color:#f6c453; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></span>
+          </div>
+          <button class="btn-primary" ${equipped ? "disabled" : ""} onclick="buyMech('${m.id}')">
+            ${equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
+          </button>
         </div>
       `;
 
@@ -2343,12 +2346,20 @@
           </div>
         `;
       } else {
-        box.innerHTML = `<div style="display:flex; flex-wrap:wrap; gap:8px;">` +
-          [1, 2, 4, 8, 12, 24].map(h => `
-            <button class="btn-primary" onclick="startWorkShift(${h})">
-              Trabalhar ${h}h (${h * 15 * state.level} cr + Regen ${Math.min(100, h * 10)}%)
+        const optionsHtml = Array.from({ length: 24 }, (_, i) => i + 1).map(h =>
+          `<option value="${h}">${h} hora${h > 1 ? "s" : ""} — Pagamento: ${h * 15 * state.level} cr (+${Math.min(100, h * 10)}% Regen)</option>`
+        ).join("");
+        box.innerHTML = `
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <label style="font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px; min-width:260px;">
+              <span>Selecione a duração do turno (1h a 24h):</span>
+              <select id="workHoursSelect">${optionsHtml}</select>
+            </label>
+            <button class="btn-primary" onclick="startWorkShift(parseInt(document.getElementById('workHoursSelect').value, 10))">
+              ⚒ Iniciar Turno Selecionado
             </button>
-          `).join("") + `</div>`;
+          </div>
+        `;
       }
     }
 
