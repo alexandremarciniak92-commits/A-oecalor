@@ -278,7 +278,10 @@
   <!-- SCREEN 0: INTRO VIDEO & LOGIN / REGISTER -->
   <div id="authScreen">
     <div id="introVideoLayer">
-      <video id="introVideo" src="https://github-production-user-asset-6210df.s3.amazonaws.com/355631895/730406644-599ede2a-75df-422e-aca7-7b7329b707df.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20261205%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261205T030023Z&X-Amz-Expires=300&X-Amz-Signature=e07030a6a729b3f11bd66ff2d331bdacfb3285841a450eb16c34eee388a3d064&X-Amz-SignedHeaders=host&response-content-type=video%2Fmp4" muted playsinline autoplay preload="auto"></video>
+      <video id="introVideo" muted playsinline autoplay preload="auto" poster="https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4"></video>
+      <div id="introFallbackNotice" style="display:none; position:fixed; left:24px; bottom:24px; z-index:12; max-width:520px; background:rgba(16,20,28,0.92); border:1px solid var(--accent); border-radius:8px; padding:10px 14px; font-size:12px; color:#e6edf3;">
+        <strong style="color:var(--accent);">Aviso de Mídia:</strong> O link externo do vídeo expirou ou não forneceu fluxo MP4 direto ao navegador. Para rodar 100% no GitHub Pages, envie o arquivo como <code>intro-batalha.mp4</code> na raiz do repositório (<code>./intro-batalha.mp4</code>) ou atualize <code>INTRO_VIDEO_CANDIDATES</code>.
+      </div>
       <button id="skipIntroBtn" onclick="finishIntroVideo()">Pular Abertura ⏭</button>
     </div>
 
@@ -915,8 +918,15 @@
     /* =========================================================================
        INTRO VIDEO & AUTH
     ========================================================================= */
-    const INTRO_VIDEO_URL = "https://github-production-user-asset-6210df.s3.amazonaws.com/355631895/730406644-599ede2a-75df-422e-aca7-7b7329b707df.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20261205%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261205T030023Z&X-Amz-Expires=300&X-Amz-Signature=e07030a6a729b3f11bd66ff2d331bdacfb3285841a450eb16c34eee388a3d064&X-Amz-SignedHeaders=host&response-content-type=video%2Fmp4";
+    // Ordem de tentativa do vídeo: arquivo local no repositório GitHub Pages primeiro, depois anexos
+    const INTRO_VIDEO_CANDIDATES = [
+      "./intro-batalha.mp4",
+      "./assets/intro-batalha.mp4",
+      "https://raw.githubusercontent.com/alexandremarciniak92-commits/A-oecalor/main/intro-batalha.mp4",
+      "https://github.com/user-attachments/assets/599ede2a-75df-422e-aca7-7b7329b707df"
+    ];
     let introSafetyTimer = null;
+    let introCandidateIdx = 0;
 
     function finishIntroVideo() {
       if (introSafetyTimer) { clearTimeout(introSafetyTimer); introSafetyTimer = null; }
@@ -926,32 +936,49 @@
       if (layer) layer.style.display = "none";
     }
 
+    function tryNextIntroCandidate(vid, noticeEl) {
+      introCandidateIdx++;
+      if (introCandidateIdx < INTRO_VIDEO_CANDIDATES.length) {
+        const nextUrl = INTRO_VIDEO_CANDIDATES[introCandidateIdx];
+        vid.src = nextUrl;
+        vid.load();
+        const p = vid.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } else {
+        if (noticeEl) noticeEl.style.display = "block";
+        introSafetyTimer = setTimeout(finishIntroVideo, 3500);
+      }
+    }
+
     function startIntroPlayback(resetTime) {
       const layer = document.getElementById("introVideoLayer");
       const vid = document.getElementById("introVideo");
+      const noticeEl = document.getElementById("introFallbackNotice");
       if (!layer || !vid) return;
       if (introSafetyTimer) { clearTimeout(introSafetyTimer); introSafetyTimer = null; }
+      if (noticeEl) noticeEl.style.display = "none";
+      introCandidateIdx = 0;
 
       layer.style.display = "flex";
       vid.muted = true;
       vid.playsInline = true;
       vid.autoplay = true;
-      if (!vid.src || resetTime) {
-        vid.src = INTRO_VIDEO_URL;
-      }
+      vid.src = INTRO_VIDEO_CANDIDATES[0];
       if (resetTime) {
         try { vid.currentTime = 0; } catch(e) {}
       }
       vid.load();
       const p = vid.play();
       if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          // Se o navegador bloquear autoplay, o botão Pular Abertura continua visível e o timer libera
-        });
+        p.catch(() => {});
       }
+      // Se nenhum candidato tocar em 6s, libera suavemente para o login
       introSafetyTimer = setTimeout(() => {
-        finishIntroVideo();
-      }, 16000);
+        if (vid.readyState < 2 || vid.paused) {
+          if (noticeEl) noticeEl.style.display = "block";
+          setTimeout(finishIntroVideo, 2500);
+        }
+      }, 6000);
     }
 
     function replayIntroVideo() {
@@ -960,11 +987,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const vid = document.getElementById("introVideo");
+      const noticeEl = document.getElementById("introFallbackNotice");
       if (vid) {
         vid.addEventListener("ended", finishIntroVideo);
         vid.addEventListener("error", () => {
-          // Caso o link do GitHub não seja stream direto de MP4, libera suavemente após 1.2s
-          setTimeout(finishIntroVideo, 1200);
+          tryNextIntroCandidate(vid, noticeEl);
         });
         startIntroPlayback(false);
       }
