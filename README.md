@@ -18,7 +18,7 @@
 <img width="1024" height="1024" alt="item-pulsarium-suporte" src="https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793" />
 <img width="1376" height="768" alt="lore-planeta-vermes" src="https://github.com/user-attachments/assets/8977b4d8-ed00-45ef-ab46-833b3bcf849e" />
 <img width="1024" height="1024" alt="mech-derrotado" src="https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef" />
-<img width="896" height="1200" alt="mech-leve" src="https://github.com/user-attachments/assets/7ad1b1ca-1539-42b7-8f64-28176412566e" />
+<img width="896" height="1200" alt="mech-leve" src="https://github.com/user-attachments/assets/f2a5ba9c-07ce-410a-b747-4f0c52d00f24" />
 <img width="896" height="1200" alt="mech-leve-ordem" src="https://github.com/user-attachments/assets/cd41a1f0-9b0a-4c6c-8e8d-4cc999d4f0bd" />
 <img width="896" height="1200" alt="mech-leve-rebelde" src="https://github.com/user-attachments/assets/1c94d50d-862c-41d7-af70-d61c6eeb4dfe" />
 <img width="896" height="1200" alt="mech-medio" src="https://github.com/user-attachments/assets/731ad019-4a19-4204-adcc-c3ca91bb6dcb" />
