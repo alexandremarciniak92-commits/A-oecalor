@@ -503,6 +503,15 @@
               <div id="mechEvolutionsBox" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-top:10px;"></div>
             </div>
 
+            <!-- NEW: Upgrade Weapons & Equipment in Mechanic Bay -->
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px;">
+              <strong style="color:#fff;">2B. Evoluir Armas e Equipamentos</strong>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Aumenta o nível e os atributos de armas, blindagens, dissipadores e células usando o custo escalonado do item.
+              </p>
+              <div id="mechanicItemUpgradesList" class="inv-scroll" style="max-height:220px; margin-top:8px;"></div>
+            </div>
+
             <!-- REQ 13: Salvage / Dismantle -->
             <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px;">
               <strong style="color:#fff;">3. Desmanche de Peças do Inventário</strong>
@@ -865,6 +874,7 @@
           energyLost: 0,
           heatCurrent: 0
         },
+        itemLevels: {},
         equippedItems: [
           { uid: "eq_1", itemId: "laser_mk1" },
           { uid: "eq_2", itemId: "chapa_leve" },
@@ -895,7 +905,9 @@
       const raw = localStorage.getItem("acocalor_v11_user_" + username);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return Object.assign(defaultPilotState(username), parsed);
+        const merged = Object.assign(defaultPilotState(username), parsed);
+        if (!merged.itemLevels || typeof merged.itemLevels !== "object") merged.itemLevels = {};
+        return merged;
       }
       return defaultPilotState(username);
     }
@@ -1111,6 +1123,67 @@
     }
 
     /* =========================================================================
+       ITEM LEVEL & UPGRADE SCALING (WEAPONS & EQUIPMENT IN MECHANIC BAY)
+    ========================================================================= */
+    function getItemLevel(itemId) {
+      if (!state || !state.itemLevels) return 1;
+      return Math.max(1, parseInt(state.itemLevels[itemId] || 1, 10));
+    }
+
+    function getItemLevelMultiplier(lvl) {
+      return 1 + (Math.max(1, lvl) - 1) * 0.18;
+    }
+
+    function getScaledItemValues(it, lvlOvr) {
+      const lvl = lvlOvr || getItemLevel(it.id);
+      const mult = getItemLevelMultiplier(lvl);
+      return {
+        level: lvl,
+        dmg: it.dmg ? Math.round(it.dmg * mult) : 0,
+        armorBonus: it.armorBonus ? Math.round(it.armorBonus * mult) : 0,
+        coolBonus: it.coolBonus ? Math.round(it.coolBonus * mult) : 0,
+        energyBonus: it.energyBonus ? Math.round(it.energyBonus * mult) : 0
+      };
+    }
+
+    function getItemUpgradeCost(it, curLvl) {
+      // Uses item's base price / reqLevel from catalog scaled by current item level
+      const lvl = Math.max(1, curLvl || getItemLevel(it.id));
+      const scale = Math.pow(1.55, lvl - 1);
+      return {
+        credits: Math.max(80, Math.round(it.price * 0.45 * scale)),
+        scrap: Math.max(25, Math.round((25 + it.reqLevel * 14) * scale)),
+        pulsarium: it.type === "cell" ? Math.max(2, Math.round((2 + Math.floor(it.reqLevel / 2)) * scale)) : 0
+      };
+    }
+
+    function upgradeItemInMechanic(itemId) {
+      const it = ITEM_CATALOG.find(i => i.id === itemId);
+      if (!it) return;
+      const curLvl = getItemLevel(itemId);
+      const cost = getItemUpgradeCost(it, curLvl);
+
+      if (state.credits < cost.credits || state.scrap < cost.scrap || state.pulsarium < cost.pulsarium) {
+        const pulMsg = cost.pulsarium > 0 ? ` e ${cost.pulsarium} Pulsarium` : "";
+        return alert(`Recursos insuficientes para evoluir ${it.name}!\nNecessário: ${cost.credits} Créditos, ${cost.scrap} Sucata${pulMsg}.`);
+      }
+
+      runActionLoader({
+        title: `Evoluindo ${it.name}...`,
+        subtitle: `Calibragem de nível ${curLvl} → Nível ${curLvl + 1} na Oficina`,
+        doneText: `${it.name} evoluída para o Nível ${curLvl + 1}!`,
+        img: it.img,
+        onComplete: () => {
+          state.credits -= cost.credits;
+          state.scrap -= cost.scrap;
+          state.pulsarium -= cost.pulsarium;
+          state.itemLevels[itemId] = curLvl + 1;
+          saveState();
+        }
+      });
+    }
+
+    /* =========================================================================
        COMPUTED MECH & PILOT STATS
     ========================================================================= */
     function getEquippedMechDef() {
@@ -1136,12 +1209,13 @@
       state.equippedItems.forEach(eq => {
         const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
         if (!it) return;
+        const sc = getScaledItemValues(it);
         totalWeight += it.weight;
-        totalEquipPrice += it.price;
-        if (it.armorBonus) bonusArmor += it.armorBonus;
-        if (it.energyBonus) bonusEnergy += it.energyBonus;
-        if (it.coolBonus) bonusCool += it.coolBonus;
-        if (it.dmg) totalDmg += it.dmg;
+        totalEquipPrice += Math.round(it.price * getItemLevelMultiplier(sc.level));
+        if (sc.armorBonus) bonusArmor += sc.armorBonus;
+        if (sc.energyBonus) bonusEnergy += sc.energyBonus;
+        if (sc.coolBonus) bonusCool += sc.coolBonus;
+        if (sc.dmg) totalDmg += sc.dmg;
       });
 
       const gunMult = 1 + (state.skills.gunnery - 1) * 0.06;
@@ -1264,6 +1338,14 @@
     function evolveMechSlot(evoType, extraChoice) {
       const mech = getEquippedMechDef();
       const evo = state.mechEvolutions[mech.id];
+
+      if (evoType === "energyOrHeat" && !evo.armor) {
+        return alert("Você precisa concluir a 1ª Evolução (Blindagem) antes de liberar a 2ª Evolução!");
+      }
+      if (evoType === "weapon" && (!evo.armor || !evo.energyOrHeat)) {
+        return alert("Você precisa concluir a 1ª e a 2ª Evolução antes de liberar a 3ª Evolução (Slot Extra de Arma)!");
+      }
+
       const completedCount = (evo.armor > 0 ? 1 : 0) + (evo.energyOrHeat > 0 ? 1 : 0) + (evo.weapon > 0 ? 1 : 0);
       const costs = getEvolutionCosts(mech, completedCount);
 
@@ -2061,28 +2143,61 @@
       const nextCost = getEvolutionCosts(st.mech, completedCount);
       const costStr = `${nextCost.pulsarium} Pulsarium • ${nextCost.scrap} Sucata • ${nextCost.credits} Cr`;
 
+      const canDoEvo2 = !!evo.armor;
+      const canDoEvo3 = !!evo.armor && !!evo.energyOrHeat;
+
       document.getElementById("mechEvolutionsBox").innerHTML = `
         <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:10px;">
           <strong style="font-size:12px;">1ª Evolução: +1 Slot Blindagem</strong>
           <div style="font-size:11px; color:var(--text-muted); margin:4px 0;">${evo.armor ? "✅ Instalada" : costStr}</div>
           ${evo.armor ? "" : `<button class="btn-primary" style="width:100%;" onclick="evolveMechSlot('armor')">Evoluir Blindagem</button>`}
         </div>
-        <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:10px;">
+        <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:10px; opacity:${!evo.energyOrHeat && !canDoEvo2 ? "0.65" : "1"};">
           <strong style="font-size:12px;">2ª Evolução: +1 Energia ou Dissipador</strong>
-          <div style="font-size:11px; color:var(--text-muted); margin:4px 0;">${evo.energyOrHeat ? (evo.energyOrHeat === 1 ? "✅ +1 Célula Energia" : "✅ +1 Dissipador") : costStr}</div>
+          <div style="font-size:11px; color:var(--text-muted); margin:4px 0;">${evo.energyOrHeat ? (evo.energyOrHeat === 1 ? "✅ +1 Célula Energia" : "✅ +1 Dissipador") : (canDoEvo2 ? costStr : "🔒 Requer 1ª Evolução")}</div>
           ${evo.energyOrHeat ? "" : `
             <div style="display:flex; gap:4px;">
-              <button class="btn-primary" style="flex:1; font-size:11px;" onclick="evolveMechSlot('energyOrHeat', 1)">+1 Energia</button>
-              <button class="btn-primary" style="flex:1; font-size:11px;" onclick="evolveMechSlot('energyOrHeat', 2)">+1 Dissip.</button>
+              <button class="btn-primary" style="flex:1; font-size:11px;" ${!canDoEvo2 ? "disabled" : ""} onclick="evolveMechSlot('energyOrHeat', 1)">+1 Energia</button>
+              <button class="btn-primary" style="flex:1; font-size:11px;" ${!canDoEvo2 ? "disabled" : ""} onclick="evolveMechSlot('energyOrHeat', 2)">+1 Dissip.</button>
             </div>
           `}
         </div>
-        <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:10px;">
+        <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:10px; opacity:${!evo.weapon && !canDoEvo3 ? "0.65" : "1"};">
           <strong style="font-size:12px;">3ª Evolução: +1 Slot Extra de Arma</strong>
-          <div style="font-size:11px; color:var(--text-muted); margin:4px 0;">${evo.weapon ? "✅ Instalada" : costStr}</div>
-          ${evo.weapon ? "" : `<button class="btn-primary" style="width:100%;" onclick="evolveMechSlot('weapon')">Evoluir Armamento</button>`}
+          <div style="font-size:11px; color:var(--text-muted); margin:4px 0;">${evo.weapon ? "✅ Instalada" : (canDoEvo3 ? costStr : "🔒 Requer 1ª e 2ª Evoluções")}</div>
+          ${evo.weapon ? "" : `<button class="btn-primary" style="width:100%;" ${!canDoEvo3 ? "disabled" : ""} onclick="evolveMechSlot('weapon')">Evoluir Armamento</button>`}
         </div>
       `;
+
+      // Render upgradeable weapons & equipment (equipped + inventory)
+      const uniqueIds = Array.from(new Set([
+        ...state.equippedItems.map(x => x.itemId),
+        ...state.inventory.map(x => x.itemId)
+      ]));
+      const upgBox = document.getElementById("mechanicItemUpgradesList");
+      upgBox.innerHTML = uniqueIds.length ? uniqueIds.map(id => {
+        const it = ITEM_CATALOG.find(i => i.id === id);
+        if (!it) return "";
+        const curLvl = getItemLevel(id);
+        const sc = getScaledItemValues(it, curLvl);
+        const nextSc = getScaledItemValues(it, curLvl + 1);
+        const cost = getItemUpgradeCost(it, curLvl);
+        const statNow = it.dmg ? `Dano ${sc.dmg} → ${nextSc.dmg}` : it.armorBonus ? `Blind. ${sc.armorBonus} → ${nextSc.armorBonus}` : it.coolBonus ? `Dissip. ${sc.coolBonus} → ${nextSc.coolBonus}` : `Energ. ${sc.energyBonus} → ${nextSc.energyBonus}`;
+        const pulPart = cost.pulsarium > 0 ? ` • ${cost.pulsarium} Pul` : "";
+        return `
+          <div class="item-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${it.img}" alt="${it.name}" />
+              <div>
+                <strong style="font-size:12px;">${it.name} <span class="badge">Nv.${curLvl}</span></strong>
+                <div style="font-size:11px; color:#6ee7b7;">${statNow}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Custo: ${cost.credits} Cr • ${cost.scrap} Sucata${pulPart}</div>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="upgradeItemInMechanic('${it.id}')">Evoluir</button>
+          </div>
+        `;
+      }).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhuma arma ou equipamento disponível para evolução.</p>`;
 
       document.getElementById("salvageList").innerHTML = state.inventory.length ? state.inventory.map(inv => {
         const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
