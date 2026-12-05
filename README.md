@@ -34,3 +34,4 @@
 <img width="1376" height="768" alt="bg-battlefield" src="https://github.com/user-attachments/assets/52858790-be0e-4ca4-abae-a971dddd5dd7" />
 <img width="1376" height="768" alt="bg-warzone" src="https://github.com/user-attachments/assets/86df84b4-6450-49dc-b2b6-ba53ff87a710" />
 <img width="1024" height="1024" alt="enemy-batedor-drone" src="https://github.com/user-attachments/assets/b461983c-cea7-4144-ada8-cd40099859d9" />
+https://github.com/user-attachments/assets/599ede2a-75df-422e-aca7-7b7329b707df
