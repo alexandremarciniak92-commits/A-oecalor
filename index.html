@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aço &amp; Calor — Ficha do Piloto &amp; Telemetria Dinâmica</title>
+<title>Aço &amp; Calor — Protótipo Completo de Sistemas</title>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -23,6 +23,8 @@
   --pulsarium:#39d5ff;
   --bad:#e05a4f;
   --good:#3ec47d;
+  --rebel:#d9483b;
+  --ordem:#3d8bfd;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
@@ -32,20 +34,22 @@ body{
   font:16px/1.45 Barlow,system-ui,sans-serif;
   background-color:var(--bg);
   background-image:
-    repeating-linear-gradient(45deg, rgba(255,255,255,.014) 0 2px, transparent 2px 10px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,.014) 0 2px, transparent 2px 10px),
-    url("./assets/bg-battlefield.jpg");
+    repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 10px),
+    url("https://github.com/user-attachments/assets/52858790-be0e-4ca4-abae-a971dddd5dd7");
   background-attachment:fixed;
   background-size:cover;
   background-position:center center;
   min-height:100vh;
 }
-h1,h2,h3,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter-spacing:.02em}
+body.fac-rebel{--acc:#e05a4f;}
+body.fac-ordem{--acc:#4ea8de;}
+h1,h2,h3,h4,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter-spacing:.02em}
 .wrap{
-  max-width:1060px;
+  max-width:1120px;
   margin:14px auto 48px;
   padding:16px 18px 42px;
-  background:rgba(15,20,26,.78);
+  background:rgba(15,20,26,.82);
   border:2px solid #455464;
   box-shadow:0 0 0 1px #090c10, inset 0 0 24px rgba(0,0,0,.6), 0 18px 44px rgba(0,0,0,.75);
   border-radius:6px;
@@ -56,7 +60,7 @@ h1,h2,h3,.num{font-family:"Chakra Petch",ui-monospace,sans-serif;margin:0;letter
   border-radius:3px;
   margin-bottom:12px;
   border:1px solid #2b2310;
-  background:repeating-linear-gradient(-45deg,#d89b18 0 10px,#171a1e 10px 20px);
+  background:repeating-linear-gradient(-45deg,var(--acc) 0 10px,#171a1e 10px 20px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
 }
 .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -69,14 +73,15 @@ h1{font-size:2rem;text-transform:uppercase;color:#f3f6f4;text-shadow:0 2px 10px 
   border-radius:4px;
   padding:4px 10px;
   font-family:"Chakra Petch",sans-serif;
-  font-size:.88rem;
+  font-size:.86rem;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
 }
 .chip.en{border-color:#266b46;color:#7cf2b0}
 .chip.pul{border-color:#1e7496;color:#7ee8ff}
+.chip.rank{border-color:#8a6d28;color:#ffd97d}
 nav{
   display:flex;
-  gap:8px;
+  gap:7px;
   flex-wrap:wrap;
   padding:10px;
   margin-bottom:12px;
@@ -89,12 +94,12 @@ nav{
 }
 button{
   font-family:"Chakra Petch",sans-serif;
-  font-size:.88rem;
+  font-size:.86rem;
   text-transform:uppercase;
   letter-spacing:.04em;
   cursor:pointer;
   color:var(--ink);
-  padding:7px 13px;
+  padding:7px 12px;
   border-radius:4px;
   border:1px solid #536475;
   background:
@@ -105,7 +110,7 @@ button{
 }
 button:hover:not(:disabled){border-color:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 10px rgba(229,169,34,.25)}
 button:active:not(:disabled){transform:translateY(1px)}
-nav button[aria-pressed=true]{
+nav button[aria-pressed=true], .subnav button[aria-pressed=true]{
   background:linear-gradient(180deg,#e8ae28,#b57f0d);
   border-color:#ffd066;
   color:#140e00;
@@ -118,6 +123,18 @@ button.p{
   color:#140e00;
   font-weight:700;
 }
+button.rebel-btn{
+  background:linear-gradient(180deg,#b83328,#7a1d15);
+  border-color:#ff7b70;
+  color:#fff;
+  font-weight:700;
+}
+button.ordem-btn{
+  background:linear-gradient(180deg,#2563eb,#173f99);
+  border-color:#7cb3ff;
+  color:#fff;
+  font-weight:700;
+}
 button.en-btn{
   border-color:#2c8a57;
   background:linear-gradient(180deg,#1f4d36,#143323);
@@ -128,6 +145,11 @@ button.pul-btn{
   background:linear-gradient(180deg,#173f54,#102938);
   color:#8ceaff;
 }
+button.danger-btn{
+  border-color:#8a2c25;
+  background:linear-gradient(180deg,#4d1b17,#2e100d);
+  color:#ffb3ad;
+}
 button:disabled{opacity:.38;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .card{
@@ -137,7 +159,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     radial-gradient(circle at calc(100% - 9px) 9px, var(--rivet) 1.5px, transparent 2px),
     radial-gradient(circle at 9px calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
     radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--rivet) 1.5px, transparent 2px),
-    linear-gradient(180deg, rgba(28,37,47,.9), rgba(19,25,32,.93));
+    linear-gradient(180deg, rgba(28,37,47,.92), rgba(19,25,32,.95));
   border:1px solid #435364;
   border-left:5px solid var(--acc);
   border-radius:6px;
@@ -147,13 +169,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 .card.energy-box{border-left-color:var(--energy)}
 .card.pulsarium-box{border-left-color:var(--pulsarium)}
-.dossier-grid{
+.card.rebel-box{border-left-color:var(--rebel)}
+.card.ordem-box{border-left-color:var(--ordem)}
+.top-dossier{
   display:grid;
   gap:14px;
-  grid-template-columns:minmax(220px, 280px) minmax(240px, 1fr) minmax(280px, 1.15fr);
+  grid-template-columns:minmax(220px, 270px) 1fr;
   align-items:start;
 }
-@media (max-width:860px){.dossier-grid{grid-template-columns:1fr}}
+@media (max-width:780px){.top-dossier{grid-template-columns:1fr}}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .grid .card{margin:0}
 .pilot-photo{
@@ -166,36 +190,148 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   display:block;
   margin-bottom:10px;
 }
-.mech-thumb{
+.mech-hangar-hero{
   width:100%;
-  aspect-ratio:3/4;
-  max-height:220px;
+  max-height:560px;
+  object-fit:contain;
+  border-radius:6px;
+  border:1px solid #475869;
+  background:radial-gradient(circle at center, #1d2630 0%, #0f1419 100%);
+  display:block;
+  margin:10px 0;
+}
+.mech-store-showcase{
+  width:100%;
+  max-height:520px;
+  object-fit:contain;
+  border-radius:6px;
+  border:1px solid #526477;
+  background:radial-gradient(circle at center, #202b36 0%, #0e1318 100%);
+  display:block;
+  margin:10px auto;
+}
+.scroll-list-5{
+  max-height:680px;
+  overflow-y:auto;
+  padding-right:6px;
+  border-top:1px solid rgba(71,88,105,.5);
+  margin-top:8px;
+}
+.item-row{display:flex;align-items:center;gap:14px}
+.item-thumb-lg{
+  width:108px;
+  height:108px;
+  aspect-ratio:1/1;
   object-fit:cover;
-  border-radius:5px;
+  border-radius:6px;
+  border:1px solid #526477;
+  background:#12181f;
+  flex-shrink:0;
+}
+.item-thumb-md{
+  width:84px;
+  height:84px;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:6px;
   border:1px solid #475869;
   background:#12181f;
-  display:block;
-  margin:8px 0;
+  flex-shrink:0;
 }
-.item-row{display:flex;align-items:center;gap:12px}
-.item-thumb{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;border-radius:5px;border:1px solid #475869;background:#12181f;flex-shrink:0}
-.item-thumb.sm{width:46px;height:46px}
-.item-info{flex:1;min-width:180px}
-.loading-box{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--acc);border-radius:6px;background:rgba(20,27,34,.9);margin:8px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem;color:var(--acc)}
+.item-info{flex:1;min-width:190px}
+.lore-banner{
+  width:100%;
+  max-height:360px;
+  object-fit:cover;
+  border-radius:6px;
+  border:1px solid #526477;
+  display:block;
+  margin-bottom:12px;
+}
+.loading-screen{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:10px;
+  padding:16px;
+  border:1px solid var(--acc);
+  border-radius:6px;
+  background:rgba(16,22,29,.95);
+  margin:10px 0;
+}
+.loading-screen img{
+  width:100%;
+  max-width:540px;
+  max-height:240px;
+  object-fit:cover;
+  border-radius:5px;
+  border:1px solid #4e6073;
+}
 .bar{height:12px;background:#0c1116;border:1px solid #354352;border-radius:4px;overflow:hidden;margin:4px 0 8px}
 .bar i{display:block;height:100%;background:var(--good);transition:width .25s}
 .bar.h i{background:var(--acc)}
 .bar.e i{background:var(--energy)}
+.bar.rep i{background:var(--acc2)}
 .log{max-height:280px;overflow:auto;font-size:.92rem;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 .log p{margin:4px 0}
 .mut{color:var(--mut)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(71,88,105,.45);flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(71,88,105,.45);flex-wrap:wrap}
 .row:last-child{border-bottom:none}
-.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius:4px;background:#0f141a;color:var(--ink)}
 .win{color:var(--good)}.lose{color:var(--bad)}.en-txt{color:var(--energy)}.pul-txt{color:var(--pulsarium)}.warn-txt{color:var(--acc)}
-.faction-badge{display:inline-block;padding:3px 10px;border-radius:3px;font-family:"Chakra Petch",sans-serif;font-size:.8rem;text-transform:uppercase;border:1px solid #4f6275;background:#1c2630}
-.status-msg{padding:8px 12px;border-radius:4px;border:1px solid #536475;background:rgba(22,30,39,.92);margin:10px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem}
+.faction-badge{display:inline-block;padding:4px 10px;border-radius:3px;font-family:"Chakra Petch",sans-serif;font-size:.82rem;text-transform:uppercase;border:1px solid #4f6275;background:#1c2630}
+.status-msg{padding:9px 12px;border-radius:4px;border:1px solid var(--acc);background:rgba(22,30,39,.95);margin:10px 0;font-family:"Chakra Petch",sans-serif;font-size:.92rem}
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(6,9,13,.84);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:999;
+  backdrop-filter:blur(3px);
+}
+.modal-card{
+  max-width:860px;
+  width:100%;
+  background:linear-gradient(180deg,#1c252f,#131920);
+  border:2px solid var(--acc);
+  border-radius:8px;
+  padding:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.9);
+}
+.modal-split{
+  display:grid;
+  gap:16px;
+  grid-template-columns:1.1fr .9fr;
+  align-items:start;
+  margin:12px 0;
+}
+@media (max-width:740px){.modal-split{grid-template-columns:1fr}}
+.enemy-card-box{
+  background:#11171e;
+  border:1px solid #475869;
+  border-radius:6px;
+  padding:10px;
+}
+.enemy-card-box img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border-radius:5px;
+  border:1px solid #526477;
+  display:block;
+  margin-bottom:8px;
+}
+.choice-col{display:flex;flex-direction:column;gap:4px;flex:1;min-width:220px}
+.fine-print{font-size:.78rem;color:var(--mut);line-height:1.3}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(71,88,105,.45)}
+th{font-family:"Chakra Petch",sans-serif;color:var(--acc);text-transform:uppercase;font-size:.82rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -204,7 +340,7 @@ input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius
   <div class="hazard-strip"></div>
   <div class="topbar">
     <div>
-      <div class="sub-tag">Conflito Global · Ordem da Hegemonia vs. Irmandade Rebelde</div>
+      <div class="sub-tag">Planeta Devastado · Guerra Fria pela Supremacia · Vermes Subterrâneos</div>
       <h1>Aço &amp; Calor</h1>
     </div>
     <div id="factionTag"></div>
@@ -213,8 +349,9 @@ input,select{font:inherit;padding:6px 9px;border:1px solid #536475;border-radius
   <nav id="nv"></nav>
   <main id="mn"></main>
   <div class="hazard-strip" style="margin-top:18px;margin-bottom:6px"></div>
-  <p class="mut" style="font-size:.85rem">Protótipo v8 · Salve <code>./assets/pilot-portrait.jpg</code> e <code>./assets/bg-battlefield.jpg</code> (ou ajuste para as URLs do repositório) para ver as artes sem filtro de escurecimento.</p>
+  <p class="mut" style="font-size:.84rem">Protótipo v10 (GitHub) · Todas as artes conectadas aos endereços do repositório GitHub com fallback automático em SVG.</p>
 </div>
+<div id="modalRoot"></div>
 <script>
 const $=s=>document.querySelector(s);
 
@@ -228,248 +365,342 @@ function svgPlaceholder(label,accent,w=300,h=400){
 }
 
 const ART={
-  pilot:{img:"./assets/pilot-portrait.jpg",svg:svgPlaceholder("PILOTO","#e5a922",240,240)},
-  banner:"https://github.com/user-attachments/assets/c5237e88-4d29-4aa2-94e6-bf138ea068e5",
-  pulsarium:{img:"https://github.com/user-attachments/assets/528aca26-96e7-4ddd-89f5-8be558325a9e",svg:svgPlaceholder("PULSARIUM","#39d5ff",200,200)},
+  pilot:{img:"https://github.com/user-attachments/assets/236d630f-e998-44ed-8a22-59b9bf584c91",svg:svgPlaceholder("PILOTO","#e5a922",240,240)},
+  lore:{img:"https://github.com/user-attachments/assets/06c82a72-9bf7-42f4-9b59-2b4728706184",svg:svgPlaceholder("PLANETA DEVASTADO","#e5a922",600,320)},
+  battle:{img:"https://github.com/user-attachments/assets/52858790-be0e-4ca4-abae-a971dddd5dd7",svg:svgPlaceholder("ZONA DE COMBATE","#e5a922",600,320)},
+  warzone:{img:"https://github.com/user-attachments/assets/86df84b4-6450-49dc-b2b6-ba53ff87a710",svg:svgPlaceholder("FRENTE DE GUERRA","#e5a922",600,320)},
+  pulsarium:{img:"https://github.com/user-attachments/assets/0a71f626-14fc-4b90-9696-a93fa712b18b",svg:svgPlaceholder("PULSARIUM","#39d5ff",200,200)},
   ch:{
-    leve:{img:"https://github.com/user-attachments/assets/4a4ee067-7190-4c59-ba64-00c13aba9af9",svg:svgPlaceholder("LEVE · FL-02","#8c7c65")},
-    medio:{img:"https://github.com/user-attachments/assets/54295890-33fd-44f9-b65f-350f296ca5eb",svg:svgPlaceholder("MÉDIO · MC-04","#556d82")},
-    pesado:{img:"https://github.com/user-attachments/assets/332f167a-fdeb-4b88-bf1d-52f223f58c6e",svg:svgPlaceholder("PESADO · L-03","#5e6b54")},
-    assalto:{img:"https://github.com/user-attachments/assets/19102167-cc4f-465d-9797-bf9c14becb51",svg:svgPlaceholder("ASSALTO · EVO","#6e5b43")}
+    leve:{
+      neutro:"https://github.com/user-attachments/assets/d94931c6-5019-450b-b0eb-8e37fded5d84",
+      rebelde:"https://github.com/user-attachments/assets/8d109a9a-1e95-48a1-b556-6cf163c87ba7",
+      ordem:"https://github.com/user-attachments/assets/cf05942b-254c-4edf-954a-c6811201fd95",
+      svg:svgPlaceholder("LEVE · FL-02","#8c7c65")
+    },
+    medio:{
+      neutro:"https://github.com/user-attachments/assets/48b1c709-596c-49e8-acc5-e2cde42838b5",
+      rebelde:"https://github.com/user-attachments/assets/552e66d7-b056-48d5-9607-81f68abf9bb5",
+      ordem:"https://github.com/user-attachments/assets/ce640af9-4039-4e73-8081-f7f0b7ed9075",
+      svg:svgPlaceholder("MÉDIO · MC-04","#556d82")
+    },
+    pesado:{
+      neutro:"https://github.com/user-attachments/assets/50619191-9c3a-4ff9-9410-e13d2a57c42f",
+      rebelde:"https://github.com/user-attachments/assets/cd880a23-eb61-472d-8d39-5d996f21c169",
+      ordem:"https://github.com/user-attachments/assets/afdeeca3-edcd-4071-b703-c1fd130eab4a",
+      svg:svgPlaceholder("PESADO · L-03","#5e6b54")
+    },
+    assalto:{
+      neutro:"https://github.com/user-attachments/assets/53cb978c-5768-43cc-81cc-916e3da8cc95",
+      rebelde:"https://github.com/user-attachments/assets/ae59b901-92ed-487e-bf2a-0d09ac68146e",
+      ordem:"https://github.com/user-attachments/assets/bd424406-ebc6-4006-81b0-2fecb89b37ce",
+      svg:svgPlaceholder("ASSALTO · EVO","#6e5b43")
+    }
   },
   it:{
-    e1:{img:"https://github.com/user-attachments/assets/97c78edf-6779-40cd-b11e-bfa1e92f68b6",svg:svgPlaceholder("CÉLULA NV1","#28d778",200,200)},
-    e2:{img:"https://github.com/user-attachments/assets/bbc198b8-1eb1-4a69-a0e4-33713d5a1c60",svg:svgPlaceholder("CÉLULA NV2","#3ce8b5",200,200)},
-    laser:{img:"https://github.com/user-attachments/assets/08d1ebf0-a4a6-491e-8d65-78dd08c40f3d",svg:svgPlaceholder("LASER","#e5a922",200,200)},
-    auto:{img:"./assets/item-auto.jpg",svg:svgPlaceholder("AUTO","#4ea8de",200,200)},
-    missil:{img:"./assets/item-missil.jpg",svg:svgPlaceholder("MÍSSIL","#e05a4f",200,200)},
-    pesado:{img:"https://github.com/user-attachments/assets/a3646fdf-c247-4f54-ad44-221942a3da70",svg:svgPlaceholder("CANHÃO","#e5a922",200,200)},
-    a1:{img:"https://github.com/user-attachments/assets/930c4181-5844-4e7d-9351-7819406a5e3f",svg:svgPlaceholder("CHAPA 1","#6c7c63",200,200)},
-    a2:{img:"./assets/item-chapa-media.jpg",svg:svgPlaceholder("CHAPA 2","#556d82",200,200)},
-    a3:{img:"./assets/item-chapa-pesada.jpg",svg:svgPlaceholder("CHAPA 3","#8c7c65",200,200)},
-    k1:{img:"https://github.com/user-attachments/assets/aafbb1aa-b77a-4130-a0f8-993db22e4da6",svg:svgPlaceholder("DISSIP. 1","#c87d4b",200,200)},
-    k2:{img:"./assets/item-dissipador-duplo.jpg",svg:svgPlaceholder("DISSIP. 2","#e5a922",200,200)}
-  }
+    e1:{img:"https://github.com/user-attachments/assets/cfbc6d5d-6a68-4686-8985-8e6b33adf083",svg:svgPlaceholder("CÉLULA NV1","#28d778",200,200)},
+    e2:{img:"https://github.com/user-attachments/assets/3c27b2c0-1aad-4496-86c0-09f87aead815",svg:svgPlaceholder("CÉLULA NV2","#3ce8b5",200,200)},
+    laser:{img:"https://github.com/user-attachments/assets/229deb67-f618-4fc0-b26f-32315b93ffcb",svg:svgPlaceholder("LASER","#e5a922",200,200)},
+    auto:{img:"https://github.com/user-attachments/assets/2b6556ec-2faa-433e-9d17-9b21db2dff39",svg:svgPlaceholder("AUTO","#4ea8de",200,200)},
+    missil:{img:"https://github.com/user-attachments/assets/8709fe0a-9cc1-4e69-ad60-30398fc67086",svg:svgPlaceholder("MÍSSIL","#e05a4f",200,200)},
+    pesado:{img:"https://github.com/user-attachments/assets/bbbae45c-11cf-4b3c-9d04-4fc1c8b639d7",svg:svgPlaceholder("CANHÃO","#e5a922",200,200)},
+    a1:{img:"https://github.com/user-attachments/assets/89d48822-d4b1-4111-a65a-54d2a189a8ec",svg:svgPlaceholder("CHAPA 1","#6c7c63",200,200)},
+    a2:{img:"https://github.com/user-attachments/assets/8ccbd0d9-bc94-4fcc-8639-a457a9c7bb5b",svg:svgPlaceholder("CHAPA 2","#556d82",200,200)},
+    a3:{img:"https://github.com/user-attachments/assets/b6d92d3a-6829-44a2-82f4-c2fa159ff6e7",svg:svgPlaceholder("CHAPA 3","#8c7c65",200,200)},
+    k1:{img:"https://github.com/user-attachments/assets/7a030acf-f31c-41ae-9ca5-41460ae96c1b",svg:svgPlaceholder("DISSIP. 1","#c87d4b",200,200)},
+    k2:{img:"https://github.com/user-attachments/assets/cf26468d-c5f0-42ef-9b1d-a87d95c909aa",svg:svgPlaceholder("DISSIP. 2","#e5a922",200,200)}
+  },
+  enemies:[
+    {id:"verme1",n:"Verme Blindado Subterrâneo",img:"https://github.com/user-attachments/assets/a41f9295-ac0b-4ae2-b280-653daf95d83f",svg:svgPlaceholder("VERME BLINDADO","#e05a4f",240,240)},
+    {id:"verme2",n:"Colosso de Carapaça Ígnea",img:"https://github.com/user-attachments/assets/01f2a0fe-e737-4889-adb6-b7999addd4ff",svg:svgPlaceholder("COLOSSO ÍGNEO","#e5a922",240,240)},
+    {id:"torres",n:"Bateria de Torres Automatizadas",img:"https://github.com/user-attachments/assets/7c23d7a7-83c3-4a5e-8f6a-01f97fcd2c53",svg:svgPlaceholder("TORRES","#e5a922",240,240)},
+    {id:"batedor",n:"Batedor SC-04 & Drone de Assalto",img:"https://github.com/user-attachments/assets/b461983c-cea7-4144-ada8-cd40099859d9",svg:svgPlaceholder("BATEDOR SC-04","#4ea8de",240,240)},
+    {id:"rival",n:"Mech Mercenário Renegado",img:"https://github.com/user-attachments/assets/c42ca6e1-d374-4e19-9da6-5d5beb8790da",svg:svgPlaceholder("MECH RIVAL","#d9483b",240,240)}
+  ]
 };
 
+const CH_ORDER=["leve","medio","pesado","assalto"];
 const CH={
   leve:{n:"Falcão",cls:"Leve",reqLv:1,w:38,s:2,es:1,hp:85,sp:8,c:0},
-  medio:{n:"Lobo",cls:"Médio",reqLv:2,w:56,s:3,es:1,hp:125,sp:6,c:800},
-  pesado:{n:"Búfalo",cls:"Pesado",reqLv:4,w:80,s:4,es:2,hp:175,sp:4,c:2500},
-  assalto:{n:"Titã",cls:"Assalto",reqLv:6,w:105,s:5,es:2,hp:235,sp:2,c:6000}
+  medio:{n:"Lobo",cls:"Médio",reqLv:3,w:56,s:3,es:1,hp:125,sp:6,c:800},
+  pesado:{n:"Búfalo",cls:"Pesado",reqLv:6,w:80,s:4,es:2,hp:175,sp:4,c:2500},
+  assalto:{n:"Titã",cls:"Assalto",reqLv:10,w:105,s:5,es:2,hp:235,sp:2,c:6000}
 };
 
 const IT={
   e1:{t:"e",n:"Célula de Energia Nv.1",reqLv:1,en:45,w:4,c:250,up:35,pulUp:2},
+  laser:{t:"w",n:"Laser médio (Leve)",reqLv:1,s:"Laser",d:8,a:10,h:3,ec:4,w:5,c:150,up:25,pulUp:0},
+  a1:{t:"a",n:"Chapa leve",reqLv:1,r:1,w:5,c:200,up:25,pulUp:0},
+  k1:{t:"k",n:"Dissipador",reqLv:1,k:4,w:4,c:300,up:30,pulUp:0},
+  auto:{t:"w",n:"Canhão automático",reqLv:2,s:"Auto",d:12,a:0,h:4,ec:7,w:8,c:400,up:40,pulUp:0},
+  a2:{t:"a",n:"Chapa média",reqLv:3,r:2,w:10,c:600,up:50,pulUp:0},
+  k2:{t:"k",n:"Dissipador duplo",reqLv:4,k:8,w:7,c:900,up:70,pulUp:0},
+  missil:{t:"w",n:"Lançador de mísseis",reqLv:5,s:"Míssil",d:17,a:-8,h:6,ec:11,w:10,c:700,up:60,pulUp:0},
   e2:{t:"e",n:"Célula de Energia Nv.2",reqLv:6,en:95,w:8,c:1400,up:85,pulUp:4},
-  laser:{t:"w",n:"Laser médio (Leve)",s:"Laser",d:8,a:10,h:3,ec:4,w:5,c:150,up:25,pulUp:0},
-  auto:{t:"w",n:"Canhão automático",s:"Auto",d:12,a:0,h:4,ec:7,w:8,c:400,up:40,pulUp:0},
-  missil:{t:"w",n:"Lançador de mísseis",s:"Míssil",d:17,a:-8,h:6,ec:11,w:10,c:700,up:60,pulUp:0},
-  pesado:{t:"w",n:"Canhão pesado",s:"Pesado",d:26,a:-12,h:9,ec:16,w:16,c:1500,up:90,pulUp:0},
-  a1:{t:"a",n:"Chapa leve",r:1,w:5,c:200,up:25,pulUp:0},
-  a2:{t:"a",n:"Chapa média",r:2,w:10,c:600,up:50,pulUp:0},
-  a3:{t:"a",n:"Chapa pesada",r:4,w:18,c:1600,up:85,pulUp:0},
-  k1:{t:"k",n:"Dissipador",k:4,w:4,c:300,up:30,pulUp:0},
-  k2:{t:"k",n:"Dissipador duplo",k:8,w:7,c:900,up:70,pulUp:0}
+  pesado:{t:"w",n:"Canhão pesado",reqLv:7,s:"Pesado",d:26,a:-12,h:9,ec:16,w:16,c:1500,up:90,pulUp:0},
+  a3:{t:"a",n:"Chapa pesada",reqLv:8,r:4,w:18,c:1600,up:85,pulUp:0}
 };
 
-const MISSIONS=[
-  {id:"m1",title:"Varredura nas Ruínas do Setor 04",type:"Exploração",apCost:1,crReward:90,scReward:12,pulReward:2,desc:"Patrulhe antenas abandonadas sob fogo de patrulha."},
-  {id:"m2",title:"Escolta de Comboio de Núcleos",type:"Combate",apCost:2,crReward:160,scReward:18,pulReward:3,desc:"Proteja contêineres de energia contra batedores inimigos."},
-  {id:"m3",title:"Incursão ao Poço Cristalino",type:"Exploração",apCost:3,crReward:240,scReward:26,pulReward:5,desc:"Extraia fragmentos instáveis de Pulsarium em zona de alto risco."}
+const RANKS=[
+  {lv:1,name:"Recruta de Sucata",minPower:0,luckBonus:0.00},
+  {lv:2,name:"Piloto de Patrulha",minPower:140,luckBonus:0.10},
+  {lv:3,name:"Veterano de Trincheira",minPower:210,luckBonus:0.20},
+  {lv:4,name:"Comandante de Blindados",minPower:300,luckBonus:0.30},
+  {lv:5,name:"Marechal de Aço",minPower:410,luckBonus:0.40}
+];
+
+const REP_XP=[100,320,980,4200,10000];
+const REP_TITLES={
+  rebelde:["Simpatizante da Sucata","Insurgente de Campo","Sabotador de Linha","Capitão da Irmandade","Lenda da Rebelião"],
+  ordem:["Colaborador Civil","Operador Autorizado","Oficial de Guarnição","Legado da Hegemonia","Guardião Supremo"]
+};
+
+const MISSION_CATS=[
+  {id:"exp",name:"Exploração",desc:"Mapeamento de crateras abertas pelos vermes e coleta de cristais."},
+  {id:"con",name:"Contrabando",desc:"Passagem clandestina de núcleos pela zona desmilitarizada."},
+  {id:"tra",name:"Transporte",desc:"Entrega de cargas pesadas entre postos avançados."},
+  {id:"esc",name:"Escolta",desc:"Proteção de comboios contra emboscadas e enxames subterrâneos."}
+];
+
+const NARRATIVES=[
+  "O solo tremeu antes mesmo do radar acusar movimento. Uma fenda se abriu a duzentos metros do comboio, cuspindo vapor sulfúrico e fragmentos de rocha vitrificada.",
+  "Os sensores térmicos dispararam em vermelho vivo. Entre as vigas retorcidas da antiga refinaria, algo metálico e hostil bloqueava a única rota de extração.",
+  "A poeira vermelha encobriu os holofotes do chassi. Quando a visibilidade retornou, silhuetas armadas já haviam cercado o perímetro da cratera.",
+  "Um zumbido grave percorreu a blindagem do cockpit. Os vermes subterrâneos haviam seguido a assinatura energética do seu reator até a superfície.",
+  "O canal de rádio foi tomado por estática e sinais de interferência. Uma patrulha avançada aguardava silenciosamente atrás dos contêineres destruídos.",
+  "As placas do piso industrial cederam sob o peso do mech, revelando túneis escavados recentemente pelas criaturas abissais do planeta.",
+  "Fagulhas de solda e marcas frescas de impacto denunciavam que outro esquadrão havia sido emboscado ali poucos minutos antes da sua chegada.",
+  "O vento ácido corroía os sensores externos enquanto um bloqueio automatizado ativava suas torres de defesa ao detectar o calor do seu núcleo.",
+  "Entre os destroços de uma antiga torre de comunicação, um predador blindado emergiu do subsolo buscando os cristais Pulsarium da sua carga.",
+  "Os motores auxiliares rugiram no limite quando o terreno afundou. Não havia tempo para manobrar sem decidir imediatamente entre romper o cerco ou recuar.",
+  "Um clarão de plasma cortou a neblina tóxica, atingindo as rochas ao lado da sua perna esquerda. O inimigo já tinha a distância calibrada.",
+  "O detector sísmico atingiu o topo da escala. Anéis quitinosos e placas de carapaça romperam o asfalto rachado bem diante da sua linha de tiro.",
+  "Sem apoio aéreo devido às tempestades de cinzas, a travessia pelo desfiladeiro industrial se transformou em um duelo direto pela sobrevivência.",
+  "Uma transmissão criptografada interceptada confirmou o pior: mercenários rivais haviam vendido suas coordenadas para emboscar o transporte.",
+  "O calor residual das fissuras vulcânicas confundia a mira automática enquanto um adversário pesado avançava por entre a fumaça densa.",
+  "Restos de mechs de ambas as facções jaziam lado a lado no fundo da vala, prova de que o verdadeiro dono do subsolo ainda não havia sido vencido.",
+  "O alerta de proximidade soou tarde demais. Um batedor rápido apoiado por drone de supressão desceu pelos telhados da fábrica abandonada.",
+  "A carga de Pulsarium começou a vibrar em ressonância com os tremores profundos, atraindo criaturas famintas por energia pura.",
+  "Atrás de barricadas improvisadas com chapas de blindagem naval, canhões automáticos abriram fogo de barragem contra a sua passagem.",
+  "O tratado de guerra fria não valia nada naquele setor isolado. Sem testemunhas nem registros oficiais, apenas quem sobrevivesse levaria os espólios."
 ];
 
 const AT={
-  aim:["Pontaria","Chance de acerto"],
-  ref:["Reflexos","Esquiva e iniciativa"],
+  aim:["Pontaria","Aumenta chance de acerto"],
+  ref:["Reflexos","Melhora esquiva e iniciativa"],
   eng:["Engenharia","Reparo, resfriamento e energia"],
   res:["Resistência","+4 Int. e limite térmico"],
-  luck:["Sorte","Chance de crítico"]
+  luck:["Sorte","Chance de crítico e espólio"]
 };
+
 const NM=["Corvo","Ferrão","Brasa","Cinzel","Vulcão","Lasca","Trovão","Mastro","Zarpa","Ciclope"];
+
+const todayKey=()=>new Date().toISOString().slice(0,10);
 
 const fresh=()=>({
   name:"Piloto",
-  faction:"Irmandade Rebelde",
-  lv:1,xp:0,cr:750,sc:35,pul:4,pts:2,
+  faction:"Neutro",
+  lv:1,xp:0,cr:850,bank:0,sc:40,pul:5,
   at:{aim:3,ref:3,eng:3,res:3,luck:2},
   own:{ch:["leve"],it:{e1:2,laser:2,a1:1,k1:1}},
   lvlIt:{},
   eq:{ch:"leve",e:["e1"],w:["laser"],a:"a1",k:"k1"},
-  // Estados dinâmicos na sessão (alteram ao disparar, resfriar ou recarregar na ficha)
-  liveEn:45,
-  liveHeat:0,
-  ap:10,apT:Date.now(),W:0,L:0,
-  wager:1
+  liveEn:45,liveHeat:0,
+  ap:10,apT:Date.now(),
+  dayKey:todayKey(),
+  dailyMissionsUsed:0,
+  dailyArenaUsed:0,
+  activeMission:null,
+  pendingEncounter:null,
+  workJob:null,
+  rep:{rebelde:0,ordem:0},
+  targetCooldowns:{},
+  selfAttackedUntil:0,
+  weekly:{xp:0,dmg:0,skillUps:0},
+  clan:null,
+  clanChat:[{who:"Sistema",txt:"Canal tático disponível após escolher sua facção no Nível 10."}],
+  W:0,L:0,wager:1,
+  storeSub:"mech",
+  storeMechIdx:0
 });
 
 function load(){
   try{
-    const j=localStorage.getItem("acocalor_v8");
+    const j=localStorage.getItem("acocalor_v10");
     if(j){
-      const parsed=Object.assign(fresh(),JSON.parse(j));
-      if(!Array.isArray(parsed.eq.e))parsed.eq.e=["e1"];
-      if(typeof parsed.pul!=="number")parsed.pul=4;
-      if(typeof parsed.wager!=="number")parsed.wager=1;
-      const maxCap=totalEnergyCap(parsed.eq,parsed.lvlIt);
-      if(typeof parsed.liveEn!=="number")parsed.liveEn=maxCap;
-      else parsed.liveEn=Math.max(0,Math.min(maxCap,parsed.liveEn));
-      if(typeof parsed.liveHeat!=="number")parsed.liveHeat=0;
-      return parsed;
+      const p=Object.assign(fresh(),JSON.parse(j));
+      if(!Array.isArray(p.eq.e))p.eq.e=["e1"];
+      if(!p.rep)p.rep={rebelde:0,ordem:0};
+      if(!p.weekly)p.weekly={xp:0,dmg:0,skillUps:0};
+      if(!p.targetCooldowns)p.targetCooldowns={};
+      if(p.dayKey!==todayKey()){
+        p.dayKey=todayKey();
+        p.dailyMissionsUsed=0;
+        p.dailyArenaUsed=0;
+      }
+      const cap=totalEnergyCap(p.eq,p.lvlIt);
+      p.liveEn=typeof p.liveEn==="number"?Math.max(0,Math.min(cap,p.liveEn)):cap;
+      p.liveHeat=typeof p.liveHeat==="number"?Math.max(0,p.liveHeat):0;
+      return p;
     }
   }catch(e){}
   return fresh();
 }
-function save(){try{localStorage.setItem("acocalor_v8",JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem("acocalor_v10",JSON.stringify(S))}catch(e){}}
 let S=load(),tab="ficha",msg="",opp=[],busy=false,rep=null,sure=false;
 
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const itLv=id=>S.lvlIt[id]||1;
 
-const scaledEnergy=(id,lvlOverride=null)=>{
-  const base=IT[id],lv=lvlOverride||itLv(id);
-  return{...base,en:base.en+(lv-1)*15};
-};
-const scaledWeapon=(id,lvlOverride=null)=>{
-  const base=IT[id],lv=lvlOverride||itLv(id);
-  return{...base,d:base.d+(lv-1)*3,h:Math.max(1,base.h-(lv-1>=3?1:0))};
-};
-const scaledArmor=(id,lvlOverride=null)=>{
-  const base=IT[id],lv=lvlOverride||itLv(id);
-  return{...base,r:base.r+(lv-1)};
-};
-const scaledCool=(id,lvlOverride=null)=>{
-  const base=IT[id],lv=lvlOverride||itLv(id);
-  return{...base,k:base.k+(lv-1)*2};
-};
+const scaledEnergy=(id,lvlO=null)=>{const b=IT[id],lv=lvlO||itLv(id);return{...b,en:b.en+(lv-1)*15}};
+const scaledWeapon=(id,lvlO=null)=>{const b=IT[id],lv=lvlO||itLv(id);return{...b,d:b.d+(lv-1)*3,h:Math.max(1,b.h-(lv-1>=3?1:0))}};
+const scaledArmor=(id,lvlO=null)=>{const b=IT[id],lv=lvlO||itLv(id);return{...b,r:b.r+(lv-1)}};
+const scaledCool=(id,lvlO=null)=>{const b=IT[id],lv=lvlO||itLv(id);return{...b,k:b.k+(lv-1)*2}};
 
-const totalEnergyCap=(eq,lvlMap=null)=>{
-  const list=eq.e||[];
-  return list.reduce((sum,id)=>sum+scaledEnergy(id,lvlMap?lvlMap[id]:null).en,0);
-};
+const totalEnergyCap=(eq,lvlM=null)=>(eq.e||[]).reduce((s,id)=>s+scaledEnergy(id,lvlM?lvlM[id]:null).en,0);
 const heatLimit=(at=S.at)=>20+(at.res||0)*2;
+const wt=e=>(e.w||[]).reduce((s,i)=>s+IT[i].w,0)+(e.e||[]).reduce((s,i)=>s+IT[i].w,0)+(e.a?IT[e.a].w:0)+(e.k?IT[e.k].w:0);
+const used=id=>(S.eq.w||[]).filter(x=>x===id).length+(S.eq.e||[]).filter(x=>x===id).length+(S.eq.a===id?1:0)+(S.eq.k===id?1:0);
 const turnEnergyDrain=(eq,eng=0)=>{
-  const raw=(eq.w||[]).reduce((sum,id)=>sum+IT[id].ec,0);
-  const weightPenalty=Math.floor(wt(eq)/25);
-  const effDiscount=Math.floor(eng/4);
-  return Math.max(1,raw+weightPenalty-effDiscount);
+  const raw=(eq.w||[]).reduce((s,id)=>s+IT[id].ec,0);
+  return Math.max(1,raw+Math.floor(wt(eq)/25)-Math.floor(eng/4));
 };
 const turnHeatGen=(eq,eng=0)=>{
-  const rawH=(eq.w||[]).reduce((sum,id)=>sum+IT[id].h,0);
+  const rawH=(eq.w||[]).reduce((s,id)=>s+IT[id].h,0);
   const cool=eq.k?scaledCool(eq.k).k:0;
   return Math.max(1,rawH-(5+cool+Math.floor(eng/2)));
 };
-
-const wt=e=>(e.w||[]).reduce((s,i)=>s+IT[i].w,0)+(e.e||[]).reduce((s,i)=>s+IT[i].w,0)+(e.a?IT[e.a].w:0)+(e.k?IT[e.k].w:0);
-const used=id=>(S.eq.w||[]).filter(x=>x===id).length+(S.eq.e||[]).filter(x=>x===id).length+(S.eq.a===id?1:0)+(S.eq.k===id?1:0);
 const repairCost=(lv,eng)=>Math.max(15,Math.round((35+lv*18)*(1-Math.min(0.45,eng*0.03))));
 const skillCreditCost=curVal=>120+Math.max(0,(curVal-1)*65);
 
+function combatPower(at=S.at,eq=S.eq,lvlM=S.lvlIt){
+  const c=CH[eq.ch];
+  const hp=c.hp+at.res*4;
+  const en=totalEnergyCap(eq,lvlM);
+  const dmg=(eq.w||[]).reduce((s,id)=>s+scaledWeapon(id,lvlM?lvlM[id]:null).d,0);
+  const ar=eq.a?scaledArmor(eq.a,lvlM?lvlM[eq.a]:null).r:0;
+  const cl=eq.k?scaledCool(eq.k,lvlM?lvlM[eq.k]:null).k:0;
+  const stats=(at.aim+at.ref+at.eng+at.res+at.luck)*6;
+  return Math.round(hp*0.5 + en*0.4 + dmg*3.2 + ar*8 + cl*4 + stats);
+}
+
+function getMilitaryRank(power=combatPower()){
+  let cur=RANKS[0];
+  for(const r of RANKS){if(power>=r.minPower)cur=r;}
+  return cur;
+}
+
+function getRepLevel(xpVal){
+  let lv=0;
+  for(let i=0;i<REP_XP.length;i++){
+    if(xpVal>=REP_XP[i])lv=i+1;
+  }
+  return lv;
+}
+
+function mechSprite(chKey,fac=S.faction){
+  const m=ART.ch[chKey];
+  if(fac==="Irmandade Rebelde")return m.rebelde;
+  if(fac==="Ordem da Hegemonia")return m.ordem;
+  return m.neutro;
+}
+
+function checkDailyReset(){
+  const tk=todayKey();
+  if(S.dayKey!==tk){
+    S.dayKey=tk;
+    S.dailyMissionsUsed=0;
+    S.dailyArenaUsed=0;
+  }
+}
+
+function tickAp(){
+  checkDailyReset();
+  const stepMs=300000;
+  const n=Math.floor((Date.now()-S.apT)/stepMs);
+  if(n>0){
+    S.ap=Math.min(10,S.ap+n);
+    S.apT=S.ap>=10?Date.now():S.apT+n*stepMs;
+  }
+}
+
 function syncSessionGauges(){
   const cap=totalEnergyCap(S.eq);
-  if(typeof S.liveEn!=="number")S.liveEn=cap;
-  else S.liveEn=Math.max(0,Math.min(cap,S.liveEn));
+  S.liveEn=typeof S.liveEn==="number"?Math.max(0,Math.min(cap,S.liveEn)):cap;
   const hLim=heatLimit(S.at);
-  if(typeof S.liveHeat!=="number")S.liveHeat=0;
-  else S.liveHeat=Math.max(0,Math.min(hLim+10,S.liveHeat));
+  S.liveHeat=typeof S.liveHeat==="number"?Math.max(0,Math.min(hLim+10,S.liveHeat)):0;
 }
 
-function testCycleSession(){
-  syncSessionGauges();
-  const cap=totalEnergyCap(S.eq);
-  const drain=turnEnergyDrain(S.eq,S.at.eng);
-  const heatInc=turnHeatGen(S.eq,S.at.eng);
-  if(S.liveEn<drain){
-    msg="Sem energia suficiente na célula para disparar. Use 'Recarregar Célula' ou 'Resfriar'.";
-    return;
+function gainXp(delta){
+  if(delta===0)return 0;
+  S.xp=Math.max(0,S.xp+delta);
+  if(delta>0)S.weekly.xp=(S.weekly.xp||0)+delta;
+  let up=0;
+  while(S.xp>=S.lv*100){
+    S.xp-=S.lv*100;
+    S.lv++;
+    up++;
   }
-  S.liveEn=Math.max(0,S.liveEn-drain);
-  S.liveHeat=S.liveHeat+heatInc;
-  const hLim=heatLimit(S.at);
-  if(S.liveHeat>=hLim){
-    S.liveHeat=Math.max(0,hLim-6);
-    msg=`Ciclo de disparo: −${drain} energia e +${heatInc} calor! Pico térmico atingido e dissipado para ${S.liveHeat}/${hLim}.`;
-  }else{
-    msg=`Ciclo de disparo: −${drain} energia (${S.liveEn}/${cap}) e +${heatInc} calor (${S.liveHeat}/${hLim}).`;
-  }
+  return up;
 }
 
-function rechargeSessionEnergy(){
-  const cap=totalEnergyCap(S.eq);
-  if(cap<=0){msg="Equipe uma Célula de Energia no Hangar primeiro.";return;}
-  if(S.cr<40){msg="Créditos insuficientes para recarregar a célula (40 cr).";return;}
-  S.cr-=40;
-  S.liveEn=cap;
-  msg=`Célula de energia recarregada para ${cap}/${cap} (−40 cr).`;
+function applyThemeClass(){
+  document.body.classList.remove("fac-rebel","fac-ordem");
+  if(S.faction==="Irmandade Rebelde")document.body.classList.add("fac-rebel");
+  else if(S.faction==="Ordem da Hegemonia")document.body.classList.add("fac-ordem");
 }
 
-function ventSessionHeat(){
-  const hLim=heatLimit(S.at);
-  const coolAmt=8+(S.eq.k?scaledCool(S.eq.k).k:0);
-  S.liveHeat=Math.max(0,S.liveHeat-coolAmt);
-  msg=`Dissipadores ativados: calor reduzido para ${S.liveHeat}/${hLim}.`;
-}
-
-function upgradeSkillWithCredits(k){
-  const cur=S.at[k]||1;
-  const cost=skillCreditCost(cur);
-  if(S.cr<cost){msg=`Créditos insuficientes para subir ${AT[k][0]} (${cost} cr necessários).`;return;}
-  S.cr-=cost;
-  S.at[k]=cur+1;
-  syncSessionGauges();
-  msg=`${AT[k][0]} elevada para o nível ${S.at[k]} (−${cost} créditos).`;
+function head(){
+  tickAp();syncSessionGauges();applyThemeClass();
+  const remSec=S.ap<10?Math.max(0,300-Math.floor((Date.now()-S.apT)/1000)):0;
+  const cap=totalEnergyCap(S.eq),hLim=heatLimit(S.at);
+  const pwr=combatPower(),rk=getMilitaryRank(pwr);
+  $("#factionTag").innerHTML=`<span class="faction-badge">${S.faction} · ${rk.name}</span>`;
+  $("#hd").innerHTML=`
+    <span class="chip">${S.name} · Nv.${S.lv}</span>
+    <span class="chip rank">Poder ${pwr} · Patente ${rk.lv}</span>
+    <span class="chip">${S.cr} cr (Banco ${S.bank}/${S.lv*500})</span>
+    <span class="chip">${S.sc} sucata</span>
+    <span class="chip pul">Pulsarium ${S.pul}</span>
+    <span class="chip en">Energia ${S.liveEn}/${cap}</span>
+    <span class="chip">Calor ${S.liveHeat}/${hLim}</span>
+    <span class="chip">Ação ${S.ap}/10${S.ap<10?" · +1 em "+Math.floor(remSec/60)+":"+String(remSec%60).padStart(2,"0"):""}</span>`;
 }
 
 function mk(name,at,eq,lvlMap=null){
   const c=CH[eq.ch],hp=c.hp+at.res*4;
   const maxEn=Math.max(10,totalEnergyCap(eq,lvlMap));
   return{
-    name,hp,max:hp,
-    en:maxEn,maxEn,
-    sp:c.sp,at,
+    name,hp,max:hp,en:maxEn,maxEn,sp:c.sp,at,
     ws:(eq.w||[]).map(i=>scaledWeapon(i,lvlMap?lvlMap[i]:null)),
     ar:eq.a?scaledArmor(eq.a,lvlMap?lvlMap[eq.a]:null).r:0,
     kk:eq.k?scaledCool(eq.k,lvlMap?lvlMap[eq.k]:null).k:0,
     wPenalty:Math.floor(wt(eq)/25),
-    heat:0,cool:false
+    heat:0,cool:false,dealt:0
   };
 }
 
 function sim(a,b,seed){
   const R=mul(seed),log=[];let r=0;
   const act=(f,t,ev)=>{
-    if(f.en<=0){
-      ev.push(`${f.name} está sem energia no reator e não pode agir`);
-      return;
-    }
+    if(f.en<=0){ev.push(`${f.name} está sem energia no reator e não pode agir`);return;}
     if(f.cool){
-      f.cool=false;
-      f.heat=Math.max(0,f.heat-10);
-      const idleDrain=Math.min(f.en,1);
-      f.en-=idleDrain;
-      ev.push(`${f.name} superaquece e reinicia sistemas (−${idleDrain} energia)`);
+      f.cool=false;f.heat=Math.max(0,f.heat-10);
+      const idle=Math.min(f.en,1);f.en-=idle;
+      ev.push(`${f.name} superaquece e reinicia sistemas (−${idle} energia)`);
       return;
     }
     const sh=[];let h=0,spent=0;
-    if(f.wPenalty>0){
-      const moveCost=Math.min(f.en,f.wPenalty);
-      f.en-=moveCost;
-      spent+=moveCost;
-    }
+    if(f.wPenalty>0){const mc=Math.min(f.en,f.wPenalty);f.en-=mc;spent+=mc;}
     for(const w of f.ws){
-      if(f.en<w.ec){
-        sh.push(`${w.s} sem energia (${w.ec} nec.)`);
-        continue;
-      }
-      f.en-=w.ec;
-      spent+=w.ec;
-      h+=w.h;
+      if(f.en<w.ec){sh.push(`${w.s} sem energia (${w.ec} nec.)`);continue;}
+      f.en-=w.ec;spent+=w.ec;h+=w.h;
       const p=Math.max(10,Math.min(95,60+w.a+2*f.at.aim-2*t.at.ref-2*t.sp));
       if(R()*100<p){
         let d=Math.max(1,w.d+Math.floor(f.at.aim/3)-t.ar);
         const cr=R()*100<f.at.luck*1.5;
         if(cr)d=Math.round(d*1.5);
         t.hp=Math.max(0,t.hp-d);
+        f.dealt+=d;
         sh.push(`${w.s} −${d}${cr?" crítico":""}`);
       }else{
         sh.push(`${w.s} erra`);
@@ -480,7 +711,6 @@ function sim(a,b,seed){
     if(f.heat>20+f.at.res)f.cool=true;
     ev.push(`${f.name} [−${spent} en]: ${sh.length?sh.join(", "):"sem disparos"}`);
   };
-
   while(r<20 && a.hp>0 && b.hp>0 && (a.en>0 || b.en>0)){
     r++;
     const ev=[],ia=a.sp+a.at.ref+R()*3,ib=b.sp+b.at.ref+R()*3,o=ia>=ib?[a,b]:[b,a];
@@ -488,64 +718,57 @@ function sim(a,b,seed){
     if(o[1].hp>0)act(o[1],o[0],ev);
     log.push({r,ev,a:a.hp,b:b.hp,ea:a.en,eb:b.en,ha:a.heat,hb:b.heat});
   }
-
-  let endReason="";
-  let win=false;
-  if(a.hp<=0 || b.hp<=0){
-    win=a.hp>b.hp;
-    endReason=win?"Alvo destruído em combate.":"Seu mech teve a integridade zerada.";
-  }else if(a.en<=0 && b.en<=0){
-    const dmgTakenA=a.max-a.hp, dmgTakenB=b.max-b.hp;
-    if(dmgTakenA!==dmgTakenB){
-      win=dmgTakenA<dmgTakenB;
-    }else{
-      win=(a.hp/a.max)>=(b.hp/b.max);
-    }
-    endReason=`Ambos ficaram sem energia! Decisão por menor dano sofrido (${a.name}: −${dmgTakenA} vs. ${b.name}: −${dmgTakenB}).`;
+  let outcome="draw",endReason="";
+  if(a.hp<=0 && b.hp<=0){outcome="draw";endReason="Empate técnico: ambos os mechs colapsaram.";}
+  else if(a.hp<=0 || b.hp<=0){outcome=a.hp>b.hp?"win":"lose";endReason=outcome==="win"?"Alvo destruído em combate.":"Seu mech teve a integridade zerada.";}
+  else if(a.en<=0 && b.en<=0){
+    const da=a.max-a.hp,db=b.max-b.hp;
+    if(da===db){outcome="draw";endReason="Empate: ambos ficaram sem energia com o mesmo dano sofrido.";}
+    else{outcome=da<db?"win":"lose";endReason=`Ambos sem energia! Decisão por menor dano (${a.name}: −${da} vs. ${b.name}: −${db}).`;}
   }else{
-    win=(a.hp/a.max)>=(b.hp/b.max);
-    endReason="Limite de rodadas atingido. Vitória por integridade restante.";
+    const ra=a.hp/a.max,rb=b.hp/b.max;
+    if(Math.abs(ra-rb)<0.01){outcome="draw";endReason="Limite de rodadas: empate de integridade.";}
+    else{outcome=ra>rb?"win":"lose";endReason="Limite de rodadas atingido. Decisão por integridade restante.";}
   }
-  return{win,endReason,seed,log};
+  return{win:outcome==="win",outcome,endReason,seed,log,dealtA:a.dealt};
 }
 
 function gen(){
   const R=Math.random;
-  opp=[-1,0,1].map(d=>{
+  const deltas=[-3,-1,0,1,3,5];
+  opp=deltas.slice(0,4).map((d,idx)=>{
     const lv=Math.max(1,S.lv+d),at={aim:1,ref:1,eng:1,res:1,luck:1},k=Object.keys(at);
     for(let i=0;i<9+lv*3;i++)at[k[Math.floor(R()*5)]]++;
-    const ck=lv<2?"leve":lv<4?"medio":lv<6?"pesado":"assalto",c=CH[ck];
+    const ck=lv<3?"leve":lv<6?"medio":lv<10?"pesado":"assalto",c=CH[ck];
     const cellId=lv>=6?"e2":"e1";
-    const eq={ch:ck,e:[],w:[],a:lv<4?"a1":lv<8?"a2":"a3",k:lv<5?"k1":"k2"};
+    const eq={ch:ck,e:[],w:[],a:lv<3?"a1":lv<8?"a2":"a3",k:lv<4?"k1":"k2"};
     for(let i=0;i<c.es;i++)eq.e.push(cellId);
     let w0=IT[eq.a].w+IT[eq.k].w+eq.e.reduce((s,id)=>s+IT[id].w,0);
-    const pool=lv<3?["laser"]:lv<6?["laser","auto"]:["auto","missil","pesado"];
+    const pool=lv<2?["laser"]:lv<5?["laser","auto"]:["auto","missil","pesado"];
     for(let i=0;i<c.s;i++){
       const w=pool[Math.floor(R()*pool.length)];
       if(w0+IT[w].w<=c.w){eq.w.push(w);w0+=IT[w].w;}
     }
     if(!eq.w.length)eq.w=["laser"];
-    const fac=S.faction==="Ordem da Hegemonia"?"Irmandade Rebelde":"Ordem da Hegemonia";
-    return{name:NM[Math.floor(R()*NM.length)]+" "+(100+Math.floor(R()*900)),faction:fac,lv,at,eq};
+    const fac=lv<10?"Neutro":(idx%2===0?"Irmandade Rebelde":"Ordem da Hegemonia");
+    const id="alvo_"+lv+"_"+idx;
+    const enemyCredits=350+lv*280+Math.floor(R()*500);
+    return{id,name:NM[(idx*3+lv)%NM.length]+"-"+(100+lv*37),faction:fac,lv,at,eq,cr:enemyCredits};
   });
 }
 
-function tickAp(){const n=Math.floor((Date.now()-S.apT)/120000);if(n>0){S.ap=Math.min(10,S.ap+n);S.apT=S.ap>=10?Date.now():S.apT+n*120000}}
-function head(){
-  tickAp();syncSessionGauges();
-  const n=S.ap<10?Math.max(0,120-Math.floor((Date.now()-S.apT)/1000)):0;
-  const cap=totalEnergyCap(S.eq),hLim=heatLimit(S.at);
-  $("#factionTag").innerHTML=`<span class="faction-badge">${S.faction}</span>`;
-  $("#hd").innerHTML=`
-    <span class="chip">${S.name} · Nv.${S.lv}</span>
-    <span class="chip">${S.cr} créditos</span>
-    <span class="chip">${S.sc} sucata</span>
-    <span class="chip pul">Pulsarium ${S.pul}</span>
-    <span class="chip en">Energia ${S.liveEn}/${cap}</span>
-    <span class="chip">Calor ${S.liveHeat}/${hLim}</span>
-    <span class="chip">Ação ${S.ap}/10${S.ap<10?" · +1 em "+Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""}</span>`;
+function calcPvpXp(playerLv,enemyLv,outcome){
+  const diff=enemyLv-playerLv;
+  if(outcome==="draw")return 1;
+  if(outcome==="win"){
+    if(diff>=1)return diff*3;
+    if(diff>=-3)return 2;
+    return -(Math.abs(diff)*3);
+  }else{
+    if(diff<=-4)return -(Math.abs(diff)*3+2);
+    return 0;
+  }
 }
-function gain(x){S.xp+=x;let up=0;while(S.xp>=S.lv*100){S.xp-=S.lv*100;S.lv++;S.pts+=3;up++}return up}
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function renderRep(){
@@ -563,7 +786,7 @@ function renderRep(){
   el.innerHTML=`
     <div class="card">
       <h2>${rep.na} contra ${rep.nb} <small class="mut">· Seed #${rep.seed}</small></h2>
-      ${busy?`<div class="loading-box">Processando telemetria energética e balística...</div>`:""}
+      ${busy?`<div class="loading-screen"><img src="${ART.battle.img}" alt="Combate em andamento" onerror="this.style.display='none'"><span>Transmitindo telemetria de combate em tempo real...</span></div>`:""}
       <div class="grid">
         ${side(rep.na,rep.a,rep.ma,rep.ea,rep.mea,rep.ha,rep.la)}
         ${side(rep.nb,rep.b,rep.mb,rep.eb,rep.meb,rep.hb,rep.lb)}
@@ -574,15 +797,30 @@ function renderRep(){
   const l=el.querySelector(".log");if(l)l.scrollTop=l.scrollHeight;
 }
 
-async function fight(i){
+async function fight(i,isDailyArena=false){
   tickAp();if(busy)return;
   if(!(S.eq.e&&S.eq.e.length)){msg="Equipe ao menos 1 Célula de Energia no Hangar antes de combater.";render();return;}
-  if(S.ap<1){msg="Sem pontos de ação. Aguarde a recarga.";render();return;}
+  if(S.ap<1){msg="Sem pontos de ação. Aguarde a recarga (1 ponto a cada 5 min).";render();return;}
+  if(isDailyArena && S.dailyArenaUsed>=1){msg="Você já disputou a Arena Diária hoje.";render();return;}
+  const o=opp[i];if(!o)return;
+  const now=Date.now();
+  const cdUntil=S.targetCooldowns[o.id]||0;
+  if(now<cdUntil){
+    const hrs=Math.ceil((cdUntil-now)/3600000);
+    msg=`Cooldown de 48h ativo contra ${o.name} (aguarde ~${hrs}h ou use o botão de testes).`;render();return;
+  }
   const wager=Math.max(0,Math.min(S.pul,S.wager||0));
-  if(wager>S.pul){msg="Fragmentos de Pulsarium insuficientes para a aposta.";render();return;}
   const repCost=repairCost(S.lv,S.at.eng);
-  if(S.cr<repCost){msg=`Créditos insuficientes para cobrir o reparo pós-luta (${repCost} cr).`;render();return;}
-  busy=true;const o=opp[i];if(S.ap>=10)S.apT=Date.now();S.ap--;S.cr-=repCost;S.pul-=wager;msg="";
+  if(S.cr<repCost){msg=`Créditos insuficientes para o reparo pós-luta (${repCost} cr).`;render();return;}
+
+  busy=true;
+  if(S.ap>=10)S.apT=Date.now();
+  S.ap--;S.cr-=repCost;S.pul-=wager;
+  if(isDailyArena)S.dailyArenaUsed++;
+  S.targetCooldowns[o.id]=now+48*3600000;
+  S.selfAttackedUntil=now+6*3600000;
+  msg="";
+
   const seed=Math.floor(Math.random()*1e9);
   const a=mk(S.name,S.at,S.eq),b=mk(o.name,o.at,o.eq),res=sim(a,b,seed);
   const lastLog=res.log[res.log.length-1];
@@ -590,17 +828,29 @@ async function fight(i){
     S.liveEn=Math.max(0,Math.min(totalEnergyCap(S.eq),lastLog.ea));
     S.liveHeat=Math.max(0,lastLog.ha);
   }
-  let txt;
+  S.weekly.dmg=(S.weekly.dmg||0)+res.dealtA;
+  const xpDelta=calcPvpXp(S.lv,o.lv,res.outcome);
+  const up=gainXp(xpDelta);
+
+  let txt="";
   if(res.win){
-    const cr=110+45*o.lv,xp=45+10*o.lv;
-    const pulGain=wager>0?wager*2:1;
-    S.cr+=cr;S.pul+=pulGain;S.W++;const up=gain(xp);
-    txt=`Vitória (+${cr} cr, reparo −${repCost} cr, +${pulGain} Pulsarium${wager>0?" pela aposta":""}, +${xp} XP).`+(up?` Subiu para o nível ${S.lv} (+${up*3} pontos).`:"");
+    const lootCap=1000+S.lv*10;
+    const loot=Math.min(lootCap,Math.floor(o.cr*0.08));
+    const arenaBonus=isDailyArena?250:0;
+    const pulGain=(wager>0?wager*2:1)+(isDailyArena?2:0);
+    S.cr+=loot+arenaBonus;
+    S.pul+=pulGain;
+    S.W++;
+    txt=`Vitória! Pilhagem +${loot} cr (8% do alvo)${arenaBonus?` +${arenaBonus} cr Arena Diária`:""}, reparo −${repCost} cr, +${pulGain} Pulsarium, ${xpDelta>=0?"+":""}${xpDelta} XP.`+(up?` Subiu para o Nível ${S.lv}!`:"");
+  }else if(res.outcome==="draw"){
+    if(wager>0)S.pul+=wager;
+    txt=`Empate técnico! Reparo −${repCost} cr, +${xpDelta} XP.`;
   }else{
-    const sc=14+3*o.lv,xp=15;S.sc+=sc;S.L++;const up=gain(xp);
-    txt=`Derrota (+${sc} sucata${wager>0?`, aposta −${wager} Pulsarium`:""}, reparo −${repCost} cr, +${xp} XP).`+(up?` Subiu para o nível ${S.lv}.`:"");
+    const sc=12+3*o.lv;
+    S.sc+=sc;S.L++;
+    txt=`Derrota! +${sc} sucata, reparo −${repCost} cr, ${xpDelta>=0?"+":""}${xpDelta} XP.`;
   }
-  save();gen();
+  save();
   rep={
     na:a.name,nb:b.name,seed:res.seed,
     a:a.max,b:b.max,ma:a.max,mb:b.max,
@@ -612,79 +862,281 @@ async function fight(i){
   for(const r of res.log){
     rep.a=r.a;rep.b=r.b;rep.ea=r.ea;rep.eb=r.eb;rep.ha=r.ha;rep.hb=r.hb;
     rep.lines.push(`<b>Rodada ${r.r}</b>`,...r.ev);
-    renderRep();await sleep(420);
+    renderRep();await sleep(360);
   }
-  rep.res=txt;busy=false;renderRep();head();render();
+  rep.res=txt;busy=false;gen();renderRep();head();render();
 }
 
-function runMission(id){
-  tickAp();if(busy)return;
-  const m=MISSIONS.find(x=>x.id===id);if(!m)return;
-  if(S.ap<m.apCost){msg=`Pontos de ação insuficientes (${m.apCost} necessários).`;return;}
-  if(S.ap>=10)S.apT=Date.now();
-  S.ap-=m.apCost;
-  const seed=Math.floor(Math.random()*1e9);
-  const rng=mul(seed);
-  const success=rng()>0.22;
-  if(success){
-    S.cr+=m.crReward;
-    S.sc+=m.scReward;
-    S.pul+=m.pulReward;
-    const up=gain(25+m.apCost*10);
-    msg=`Missão concluída (${m.title}): +${m.crReward} cr, +${m.scReward} sucata e +${m.pulReward} Pulsarium.`+(up?` Subiu para o nível ${S.lv}!`:"");
+function startMission(catId,align){
+  checkDailyReset();
+  if(S.activeMission){msg="Você já está em uma missão. Aguarde o timer zerar ou use o botão de teste.";return;}
+  if(S.dailyMissionsUsed>=6){msg="Limite diário de 6 missões atingido. Volte amanhã ou resete o dia nos testes.";return;}
+  const cat=MISSION_CATS.find(c=>c.id===catId)||MISSION_CATS[0];
+  S.dailyMissionsUsed++;
+  S.activeMission={
+    catId:cat.id,
+    catName:cat.name,
+    align,
+    endsAt:Date.now()+10*60*1000
+  };
+  msg=`Missão de ${cat.name} (${align==="rebelde"?"Irmandade Rebelde":"Ordem da Hegemonia"}) iniciada! Aguarde 10 minutos para concluir.`;
+}
+
+function claimCompletedMission(){
+  const m=S.activeMission;
+  if(!m)return;
+  if(Date.now()<m.endsAt){msg="A missão ainda está em andamento.";return;}
+
+  const repXpCur=S.rep[m.align]||0;
+  const repLv=getRepLevel(repXpCur);
+  const rk=getMilitaryRank();
+
+  const failDenom=20+repLv*5;
+  const failed=(Math.floor(Math.random()*failDenom)===0);
+
+  const repGain=1+Math.floor(Math.random()*3);
+  S.rep[m.align]=(S.rep[m.align]||0)+repGain;
+
+  if(failed){
+    S.activeMission=null;
+    msg=`Falha na missão de ${m.catName} (chance 1 em ${failDenom})! Nenhum espólio recuperado, mas +${repGain} reputação (${m.align==="rebelde"?"Rebelde":"Ordem"}).`;
+    return;
+  }
+
+  const luckMult=repLv*0.1 + rk.luckBonus;
+  const rollBase=Math.min(1,Math.random()*(1+luckMult*0.45));
+  const baseCr=Math.round(100+rollBase*500);
+  const finalCr=Math.round(baseCr + (baseCr * S.lv * 0.3));
+  const pulGain=1+Math.floor(Math.random()*10);
+  const scGain=10+S.lv*3;
+  const xpGain=35+S.lv*12;
+
+  S.activeMission=null;
+
+  const ambushChance=Math.min(0.75,(1/5)+rk.luckBonus*0.25);
+  if(Math.random()<ambushChance){
+    const diffs=["facil","media","dificil"];
+    const diff=diffs[Math.floor(Math.random()*diffs.length)];
+    const enemy=ART.enemies[Math.floor(Math.random()*ART.enemies.length)];
+    const narrative=NARRATIVES[Math.floor(Math.random()*NARRATIVES.length)];
+    const pPower=combatPower();
+    const ePower=diff==="facil"?Math.round(pPower*0.65):diff==="media"?Math.round(pPower*1.02):Math.round(pPower*1.55);
+    S.pendingEncounter={
+      catName:m.catName,
+      align:m.align,
+      repGain,
+      cr:finalCr,
+      pul:pulGain,
+      sc:scGain,
+      xp:xpGain,
+      diff,
+      enemy,
+      narrative,
+      enemyStats:{
+        power:ePower,
+        hp:Math.round(ePower*0.75),
+        atk:Math.round(ePower*0.18),
+        def:Math.round(ePower*0.09)
+      }
+    };
+    msg="Emboscada detectada ao final da missão! Escolha entre lutar ou fugir.";
+    return;
+  }
+
+  S.cr+=finalCr;
+  S.pul+=pulGain;
+  S.sc+=scGain;
+  const up=gainXp(xpGain);
+  msg=`Missão de ${m.catName} concluída! +${finalCr} cr, +${pulGain} Pulsarium, +${scGain} sucata, +${repGain} reputação e +${xpGain} XP.`+(up?` Subiu para o Nível ${S.lv}!`:"");
+}
+
+function resolveEncounter(choice){
+  const enc=S.pendingEncounter;
+  if(!enc)return;
+  S.pendingEncounter=null;
+
+  if(choice==="flee"){
+    const cr=Math.floor(enc.cr*0.5);
+    const pul=Math.max(1,Math.floor(enc.pul*0.5));
+    const sc=Math.floor(enc.sc*0.5);
+    const xp=Math.floor(enc.xp*0.5);
+    S.cr+=cr;S.pul+=pul;S.sc+=sc;
+    const up=gainXp(xp);
+    msg=`Retirada tática executada! Você perdeu metade dos espólios e ficou com +${cr} cr, +${pul} Pulsarium, +${sc} sucata e +${xp} XP.`+(up?` Subiu para o Nível ${S.lv}!`:"");
+    return;
+  }
+
+  let won=false;
+  if(enc.diff==="facil")won=true;
+  else if(enc.diff==="dificil")won=false;
+  else{
+    const hasCell=(S.eq.e||[]).length>0 && S.liveEn>=turnEnergyDrain(S.eq,S.at.eng);
+    const hasArmor=Boolean(S.eq.a);
+    const hasCool=Boolean(S.eq.k);
+    const pPower=combatPower();
+    const ratio=pPower/Math.max(1,enc.enemyStats.power);
+    const gearBonus=(hasCell?0.12:-0.35)+(hasArmor?0.06:0)+(hasCool?0.06:0);
+    won=(ratio+gearBonus)>=1.05;
+  }
+
+  if(!won){
+    S.liveEn=Math.max(0,S.liveEn-15);
+    S.liveHeat=Math.min(heatLimit(S.at),S.liveHeat+10);
+    msg=`Derrota na emboscada (${enc.enemy.n})! Você perdeu todos os espólios desta missão.`;
+    return;
+  }
+
+  const cr=enc.cr*2;
+  const pul=enc.pul*2;
+  const sc=enc.sc*2;
+  const xp=enc.xp*2;
+  S.cr+=cr;S.pul+=pul;S.sc+=sc;
+  const up=gainXp(xp);
+
+  let dropTxt="";
+  if(Math.floor(Math.random()*50)===0){
+    const maxPrice=1000*S.lv;
+    const candidates=Object.entries(IT)
+      .filter(([,v])=>v.c<=maxPrice)
+      .sort((a,b)=>b[1].c-a[1].c);
+    if(candidates.length){
+      const [dropId,dropItem]=candidates[0];
+      S.own.it[dropId]=(S.own.it[dropId]||0)+1;
+      dropTxt=` DROP RARO (1/50): ${dropItem.n} (${dropItem.c} cr) adicionado ao inventário!`;
+    }
+  }
+  msg=`Vitória heroica contra ${enc.enemy.n}! Espólios dobrados: +${cr} cr, +${pul} Pulsarium, +${sc} sucata e +${xp} XP.${dropTxt}`+(up?` Subiu para o Nível ${S.lv}!`:"");
+}
+
+function bankDeposit(amt){
+  const v=Math.max(0,Math.floor(Number(amt)||0));
+  const cap=S.lv*500;
+  const space=Math.max(0,cap-S.bank);
+  const real=Math.min(v,S.cr,space);
+  if(real<=0){msg="Sem saldo ou limite do banco atingido.";return;}
+  S.cr-=real;
+  S.bank+=real;
+  msg=`Depósito confirmado: ${real} créditos guardados no Banco (Saldo bancário: ${S.bank}/${cap}).`;
+}
+function bankWithdraw(amt){
+  const v=Math.max(0,Math.floor(Number(amt)||0));
+  const real=Math.min(v,S.bank);
+  if(real<=0){msg="Saldo bancário insuficiente.";return;}
+  const fee=Math.ceil(real*0.05);
+  const net=real-fee;
+  S.bank-=real;
+  S.cr+=net;
+  msg=`Saque realizado: ${net} créditos recebidos (taxa bancária de 5%: −${fee} cr).`;
+}
+
+function startWork(hours){
+  if(S.workJob){msg="Você já está em turno de trabalho.";return;}
+  const h=Math.max(1,Math.min(24,Math.floor(Number(hours)||1)));
+  const rk=getMilitaryRank();
+  const hourly=Math.round((S.lv*10)*(1+rk.luckBonus));
+  S.workJob={
+    hours:h,
+    hourly,
+    total:hourly*h,
+    endsAt:Date.now()+h*3600*1000
+  };
+  msg=`Turno de trabalho iniciado por ${h}h (${hourly} cr/h · total previsto: ${hourly*h} cr).`;
+}
+function claimWork(){
+  if(!S.workJob)return;
+  if(Date.now()<S.workJob.endsAt){msg="O turno de trabalho ainda não terminou.";return;}
+  const total=S.workJob.total;
+  S.cr+=total;
+  S.workJob=null;
+  msg=`Turno concluído! Você recebeu +${total} créditos pelo trabalho.`;
+}
+
+function chooseFactionOnce(fac){
+  if(S.lv<10){msg="A escolha definitiva de facção libera apenas no Nível 10.";return;}
+  if(S.faction!=="Neutro"){msg="Você já escolheu seu lado na guerra e não pode mais trocar.";return;}
+  S.faction=fac;
+  S.clanChat=[{who:"Comando",txt:`Bem-vindo à ${fac}. Escolha ou funde um clã da organização.`}];
+  msg=`Decisão irreversível selada! Você agora luta pela ${fac} e todas as suas pinturas e lojas foram atualizadas.`;
+}
+
+function createClan(name){
+  if(S.lv<10 || S.faction==="Neutro"){msg="Escolha uma facção no Nível 10 para criar ou entrar em um clã.";return;}
+  const clean=(name||"").trim().slice(0,22);
+  if(!clean){msg="Informe um nome válido para o clã.";return;}
+  S.clan={name:clean,faction:S.faction,members:1,warPoints:120};
+  S.clanChat.push({who:S.name,txt:`Clã [${clean}] fundado sob a bandeira da ${S.faction}.`});
+  msg=`Clã [${clean}] criado com sucesso!`;
+}
+
+function joinDefaultClan(){
+  if(S.lv<10 || S.faction==="Neutro"){msg="Escolha uma facção no Nível 10 antes de entrar em um clã.";return;}
+  const cname=S.faction==="Irmandade Rebelde"?"Forja Vermelha [FV]":"Vanguarda Dourada [VG]";
+  S.clan={name:cname,faction:S.faction,members:14,warPoints:1840};
+  S.clanChat.push({who:S.name,txt:`Ingressou no clã ${cname}.`});
+  msg=`Você ingressou no clã ${cname}!`;
+}
+
+function sendClanMsg(txt){
+  if(!S.clan)return;
+  const clean=(txt||"").trim().slice(0,120);
+  if(!clean)return;
+  S.clanChat.push({who:S.name,txt:clean});
+  if(S.clanChat.length>25)S.clanChat.shift();
+}
+
+function testCycleSession(){
+  syncSessionGauges();
+  const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng),heatInc=turnHeatGen(S.eq,S.at.eng);
+  if(S.liveEn<drain){msg="Sem energia suficiente na célula para disparar.";return;}
+  S.liveEn=Math.max(0,S.liveEn-drain);
+  S.liveHeat+=heatInc;
+  const hLim=heatLimit(S.at);
+  if(S.liveHeat>=hLim){
+    S.liveHeat=Math.max(0,hLim-6);
+    msg=`Ciclo de disparo: −${drain} en e +${heatInc} calor! Pico térmico dissipado para ${S.liveHeat}/${hLim}.`;
   }else{
-    const partialPul=Math.max(1,Math.floor(m.pulReward/2));
-    S.sc+=Math.ceil(m.scReward/2);
-    S.pul+=partialPul;
-    msg=`Missão sob emboscada (${m.title}): retorno parcial com +${Math.ceil(m.scReward/2)} sucata e +${partialPul} Pulsarium.`;
+    msg=`Ciclo de disparo: −${drain} en (${S.liveEn}/${cap}) e +${heatInc} calor (${S.liveHeat}/${hLim}).`;
   }
 }
-
-function buyBlackMarket(pkg){
-  if(pkg==="pul1"){
-    if(S.cr<280){msg="Créditos insuficientes no Mercado Negro (280 cr).";return;}
-    S.cr-=280;S.pul+=1;msg="Negociação concluída no Mercado Negro: +1 Pulsarium.";
-  }else if(pkg==="pul3"){
-    if(S.cr<760 || S.sc<15){msg="Mercado Negro exige 760 créditos e 15 sucatas para 3 Pulsarium.";return;}
-    S.cr-=760;S.sc-=15;S.pul+=3;msg="Contrabando assegurado: +3 Pulsarium adicionados ao estoque.";
-  }
+function rechargeSessionEnergy(){
+  const cap=totalEnergyCap(S.eq);
+  if(cap<=0){msg="Equipe uma Célula de Energia primeiro.";return;}
+  if(S.cr<40){msg="Créditos insuficientes (40 cr).";return;}
+  S.cr-=40;S.liveEn=cap;msg=`Célula recarregada para ${cap}/${cap} (−40 cr).`;
 }
-
+function ventSessionHeat(){
+  const hLim=heatLimit(S.at),coolAmt=8+(S.eq.k?scaledCool(S.eq.k).k:0);
+  S.liveHeat=Math.max(0,S.liveHeat-coolAmt);
+  msg=`Dissipadores ativados: calor em ${S.liveHeat}/${hLim}.`;
+}
+function upgradeSkillWithCredits(k){
+  const cur=S.at[k]||1,cost=skillCreditCost(cur);
+  if(S.cr<cost){msg=`Créditos insuficientes (${cost} cr necessários).`;return;}
+  S.cr-=cost;S.at[k]=cur+1;S.weekly.skillUps=(S.weekly.skillUps||0)+1;syncSessionGauges();
+  msg=`${AT[k][0]} elevada para o nível ${S.at[k]} (−${cost} cr).`;
+}
 function eqp(id){
   const it=IT[id],c=CH[S.eq.ch],e=S.eq;
   if(used(id)>=(S.own.it[id]||0))return;
   if(it.reqLv && S.lv<it.reqLv){msg=`Exige nível ${it.reqLv} do piloto.`;return;}
   const old=it.t==="w"||it.t==="e"?0:it.t==="a"?(e.a?IT[e.a].w:0):(e.k?IT[e.k].w:0);
   if(wt(e)-old+it.w>c.w){msg="Peso acima do limite do chassi.";return;}
-  if(it.t==="w"){
-    if(e.w.length>=c.s){msg="Sem slots de arma livres neste chassi.";return;}
-    e.w.push(id);
-  }else if(it.t==="e"){
-    if(!e.e)e.e=[];
-    if(e.e.length>=c.es){msg=`Sem slots de energia livres (máx. ${c.es} neste chassi).`;return;}
-    e.e.push(id);
-    S.liveEn=totalEnergyCap(S.eq);
-  }else if(it.t==="a")e.a=id;
+  if(it.t==="w"){if(e.w.length>=c.s){msg="Sem slots de arma livres.";return;}e.w.push(id);}
+  else if(it.t==="e"){if(!e.e)e.e=[];if(e.e.length>=c.es){msg="Sem slots de energia livres.";return;}e.e.push(id);S.liveEn=totalEnergyCap(S.eq);}
+  else if(it.t==="a")e.a=id;
   else e.k=id;
   msg="";
 }
 function upg(id){
-  const lv=itLv(id);
-  const cost=IT[id].up*lv;
-  const pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
-  if(S.sc<cost){msg=`Sucata insuficiente (${cost} necessária).`;return;}
-  if(pulCost>0 && S.pul<pulCost){msg=`Fragmentos de Pulsarium insuficientes (${pulCost} necessários para evoluir célula de energia).`;return;}
-  S.sc-=cost;
-  if(pulCost>0)S.pul-=pulCost;
-  S.lvlIt[id]=lv+1;
-  if(IT[id].t==="e"){
-    S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn+15);
-  }
-  msg=`${IT[id].n} evoluída para o nível ${itLv(id)}${pulCost>0?` (−${pulCost} Pulsarium)`:""}!`;
+  const lv=itLv(id),cost=IT[id].up*lv,pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
+  if(S.sc<cost){msg=`Sucata insuficiente (${cost} nec.).`;return;}
+  if(pulCost>0 && S.pul<pulCost){msg=`Pulsarium insuficiente (${pulCost} nec.).`;return;}
+  S.sc-=cost;if(pulCost>0)S.pul-=pulCost;S.lvlIt[id]=lv+1;
+  if(IT[id].t==="e")S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn+15);
+  msg=`${IT[id].n} evoluída para o nível ${itLv(id)}!`;
 }
 function setCh(id){
-  const e=S.eq,c=CH[id];e.ch=id;
-  if(!e.e)e.e=[];
+  const e=S.eq,c=CH[id];e.ch=id;if(!e.e)e.e=[];
   while(e.w.length>c.s)e.w.pop();
   while(e.e.length>c.es)e.e.pop();
   while(wt(e)>c.w){
@@ -694,22 +1146,57 @@ function setCh(id){
     else if(e.a)e.a=null;
     else break;
   }
-  S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn);
-  msg="";
+  S.liveEn=Math.min(totalEnergyCap(S.eq),S.liveEn);msg="";
 }
-function pilotImg(){
-  return `<img class="pilot-photo" src="${ART.pilot.img}" alt="Retrato do Piloto" onerror="this.onerror=null;this.src='${ART.pilot.svg}'">`;
+
+function mechFullImg(k,cls="mech-hangar-hero"){
+  return `<img class="${cls}" src="${mechSprite(k)}" alt="${CH[k].n}" onerror="this.onerror=null;this.src='${ART.ch[k].svg}'">`;
 }
-function mechImg(k){
-  const m=ART.ch[k];
-  return `<img class="mech-thumb" src="${m.img}" alt="${CH[k].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
-}
-function itemImg(id,sm=false){
+function itemImgLg(id){
   const m=ART.it[id];
-  return `<img class="item-thumb${sm?" sm":""}" src="${m.img}" alt="${IT[id].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
+  return `<img class="item-thumb-lg" src="${m.img}" alt="${IT[id].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
 }
-function pulImg(sm=false){
-  return `<img class="item-thumb${sm?" sm":""}" src="${ART.pulsarium.img}" alt="Cristal Pulsarium" onerror="this.onerror=null;this.src='${ART.pulsarium.svg}'">`;
+function itemImgMd(id){
+  const m=ART.it[id];
+  return `<img class="item-thumb-md" src="${m.img}" alt="${IT[id].n}" onerror="this.onerror=null;this.src='${m.svg}'">`;
+}
+
+function renderModal(){
+  const root=$("#modalRoot");
+  const enc=S.pendingEncounter;
+  if(!enc){root.innerHTML="";return;}
+  const diffLabel=enc.diff==="facil"?"FÁCIL (Vantagem tática)":enc.diff==="media"?"MÉDIA (Decisão no equipamento)":"DIFÍCIL (Perigo extremo)";
+  root.innerHTML=`
+    <div class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="hazard-strip"></div>
+        <h2>ALERTA DE EMBOSCADA · DIFICULDADE ${diffLabel}</h2>
+        <div class="modal-split">
+          <div>
+            <p style="font-size:1.02rem;line-height:1.55">${enc.narrative}</p>
+            <div class="card">
+              <b>Espólios em risco nesta missão:</b><br>
+              <span class="mut">+${enc.cr} créditos · +${enc.pul} Pulsarium · +${enc.sc} sucata · +${enc.xp} XP</span>
+            </div>
+          </div>
+          <div class="enemy-card-box">
+            <img src="${enc.enemy.img}" alt="${enc.enemy.n}" onerror="this.onerror=null;this.src='${enc.enemy.svg}'">
+            <b>${enc.enemy.n}</b>
+            <p class="mut" style="margin:4px 0 0">Poder: <b>${enc.enemyStats.power}</b> · Int.: <b>${enc.enemyStats.hp}</b><br>Ataque: <b>${enc.enemyStats.atk}</b> · Blindagem: <b>${enc.enemyStats.def}</b></p>
+          </div>
+        </div>
+        <div class="acts" style="align-items:flex-start;margin-top:10px">
+          <div class="choice-col">
+            <button class="p" data-a="enc:fight">Lutar Agora</button>
+            <span class="fine-print">Vitória: o dobro de recompensa (+chance 1/50 de equipamento raro). Derrota: perde tudo.</span>
+          </div>
+          <div class="choice-col">
+            <button class="danger-btn" data-a="enc:flee">Fugir do Setor</button>
+            <span class="fine-print">Fuga: perda garantida de 50% do espólio da missão, mas preserva o mech.</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
 }
 
 const V={
@@ -721,84 +1208,209 @@ const V={
     const enPct=cap>0?Math.max(0,Math.min(100,Math.round(S.liveEn/cap*100))):0;
     const heatPct=hLim>0?Math.max(0,Math.min(100,Math.round(S.liveHeat/hLim*100))):0;
     const xpPct=Math.max(0,Math.min(100,Math.round(S.xp/(S.lv*100)*100)));
+    const pwr=combatPower(),rk=getMilitaryRank(pwr);
+
     return `
-      <div class="dossier-grid">
+      <div class="top-dossier">
         <div class="card">
-          ${pilotImg()}
+          <img class="pilot-photo" src="${ART.pilot.img}" alt="Retrato do Piloto" onerror="this.onerror=null;this.src='${ART.pilot.svg}'">
           <p><label>Codinome <input id="nm" value="${S.name}" maxlength="16" style="width:100%;margin-top:4px"></label></p>
-          <p><label>Facção
-            <select id="fc" style="width:100%;margin-top:4px">
-              <option value="Irmandade Rebelde" ${S.faction==="Irmandade Rebelde"?"selected":""}>Irmandade Rebelde</option>
-              <option value="Ordem da Hegemonia" ${S.faction==="Ordem da Hegemonia"?"selected":""}>Ordem da Hegemonia</option>
-            </select>
-          </label></p>
           <p class="mut" style="margin:6px 0 2px">Nível <b>${S.lv}</b> · XP ${S.xp}/${S.lv*100}</p>
           <div class="bar"><i style="width:${xpPct}%"></i></div>
-          <p class="mut" style="margin:4px 0 0">Vitórias <b class="win">${S.W}</b> · Derrotas <b class="lose">${S.L}</b></p>
+          <p class="mut" style="margin:4px 0">Patente: <b class="warn-txt">${rk.name}</b> (Sorte +${Math.round(rk.luckBonus*100)}%)</p>
+          <p class="mut" style="margin:4px 0 0">PVP: <b class="win">${S.W}V</b> / <b class="lose">${S.L}D</b> · Facção: <b>${S.faction}</b></p>
+          ${S.lv>=10 && S.faction==="Neutro"?`
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+              <b class="warn-txt">Escolha Única de Facção (Nv.10):</b>
+              <div class="acts" style="margin-top:6px">
+                <button class="rebel-btn" data-a="choosefac:Irmandade Rebelde">Irmandade Rebelde</button>
+                <button class="ordem-btn" data-a="choosefac:Ordem da Hegemonia">Ordem da Hegemonia</button>
+              </div>
+            </div>`:S.lv<10?`<p class="mut" style="font-size:.82rem;margin-top:8px">Escolha de facção e clãs libera no <b>Nível 10</b>.</p>`:""}
         </div>
 
-        <div class="card energy-box">
-          <h3>Mech &amp; Telemetria da Sessão</h3>
-          ${mechImg(e.ch)}
-          <p><b>${c.n}</b> (${c.cls}) · Int. <b>${c.hp+S.at.res*4}</b> · Vel. <b>${c.sp}</b></p>
-          <p class="mut" style="margin:4px 0">Peso ${w}/${c.w} · Armas ${e.w.length}/${c.s} · Células ${(e.e||[]).length}/${c.es}</p>
+        <div class="card">
+          <h3>Habilidades do Piloto <small class="mut">(Evolução direta com créditos)</small></h3>
+          ${Object.keys(AT).map(k=>{
+            const val=S.at[k],cost=skillCreditCost(val);
+            return `<div class="row">
+              <div>
+                <b>${AT[k][0]}</b> <span class="chip num">Nv.${val}</span>
+                <span class="mut" style="margin-left:6px">${AT[k][1]}</span>
+              </div>
+              <button class="p" data-a="skcr:${k}" ${S.cr<cost?"disabled":""}>Subir +1 (${cost} cr)</button>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
 
-          <div style="margin-top:8px">
+      <div class="card energy-box">
+        <div class="row" style="padding:0 0 6px;border:none">
+          <h3>Hangar Principal · ${c.n} (${c.cls}) · Poder de Combate ${pwr}</h3>
+          <div>${S.own.ch.map(k=>`<button data-a="ch:${k}" aria-pressed="${k===e.ch}" ${k===e.ch?"disabled":""}>${CH[k].n}</button>`).join(" ")}</div>
+        </div>
+        ${mechFullImg(e.ch,"mech-hangar-hero")}
+        <div class="grid">
+          <div>
             <div class="row" style="padding:2px 0;border:none">
-              <span class="en-txt num"><b>Energia Atual</b></span>
+              <span class="en-txt num"><b>Energia Dinâmica</b></span>
               <span class="en-txt num"><b>${S.liveEn}/${cap}</b> (−${drain}/ciclo)</span>
             </div>
             <div class="bar e"><i style="width:${enPct}%"></i></div>
           </div>
-
-          <div style="margin-top:6px">
+          <div>
             <div class="row" style="padding:2px 0;border:none">
-              <span class="warn-txt num"><b>Calor Atual</b></span>
+              <span class="warn-txt num"><b>Calor Dinâmico</b></span>
               <span class="warn-txt num"><b>${S.liveHeat}/${hLim}</b> (+${heatGen}/ciclo)</span>
             </div>
             <div class="bar h"><i style="width:${heatPct}%"></i></div>
           </div>
-
-          <div class="acts" style="margin-top:10px">
-            <button class="p" data-a="simtick">Testar Disparo (−${drain} en / +${heatGen} calor)</button>
-            <button class="en-btn" data-a="rechargen" ${S.cr<40||S.liveEn>=cap?"disabled":""}>Recarregar (40 cr)</button>
-            <button data-a="ventheat" ${S.liveHeat<=0?"disabled":""}>Resfriar</button>
-          </div>
         </div>
+        <p class="mut" style="margin:4px 0 8px">Integridade: <b>${c.hp+S.at.res*4}</b> · Velocidade: <b>${c.sp}</b> · Peso: <b>${w}/${c.w}</b> · Armas: <b>${e.w.length}/${c.s}</b> · Células: <b>${(e.e||[]).length}/${c.es}</b></p>
+        <div class="acts">
+          <button class="p" data-a="simtick">Simular Disparo (−${drain} en / +${heatGen} calor)</button>
+          <button class="en-btn" data-a="rechargen" ${S.cr<40||S.liveEn>=cap?"disabled":""}>Recarregar Célula (40 cr)</button>
+          <button data-a="ventheat" ${S.liveHeat<=0?"disabled":""}>Resfriar Dissipadores</button>
+        </div>
+      </div>
 
-        <div class="card">
-          <h3>Habilidades do Piloto</h3>
-          <p class="mut" style="margin:4px 0 8px">Clique para subir a habilidade gastando créditos:</p>
-          ${Object.keys(AT).map(k=>{
-            const val=S.at[k];
-            const cost=skillCreditCost(val);
+      <div class="card">
+        <h3>Equipamentos Instalados no Mech</h3>
+        ${(e.e||[]).map((id,i)=>`<div class="row"><div class="item-row">${itemImgMd(id)}<div class="item-info"><b class="en-txt">${IT[id].n}</b> <small class="chip en">Nv.${itLv(id)}</small><br><span class="mut">+${scaledEnergy(id).en} energia · peso ${IT[id].w}</span></div></div><button data-a="un:e:${i}">Remover</button></div>`).join("")||'<p class="lose">Nenhuma célula equipada!</p>'}
+        ${e.w.map((id,i)=>`<div class="row"><div class="item-row">${itemImgMd(id)}<div class="item-info"><b>${IT[id].n}</b> <small class="chip">Nv.${itLv(id)}</small><br><span class="mut">dano ${scaledWeapon(id).d} · calor ${scaledWeapon(id).h} · gasta ${IT[id].ec} en</span></div></div><button data-a="un:w:${i}">Remover</button></div>`).join("")}
+        ${e.a?`<div class="row"><div class="item-row">${itemImgMd(e.a)}<div class="item-info"><b>${IT[e.a].n}</b> <small class="chip">Nv.${itLv(e.a)}</small><br><span class="mut">−${scaledArmor(e.a).r} dano sofrido</span></div></div><button data-a="un:a:0">Remover</button></div>`:""}
+        ${e.k?`<div class="row"><div class="item-row">${itemImgMd(e.k)}<div class="item-info"><b>${IT[e.k].n}</b> <small class="chip">Nv.${itLv(e.k)}</small><br><span class="mut">+${scaledCool(e.k).k} resfriamento</span></div></div><button data-a="un:k:0">Remover</button></div>`:""}
+      </div>
+
+      <div class="card">
+        <h3>Inventário de Peças <small class="mut">(Exibe até 5 itens por vez — role para ver o restante)</small></h3>
+        <div class="scroll-list-5">
+          ${Object.keys(S.own.it).filter(id=>S.own.it[id]>0).map(id=>{
+            const free=S.own.it[id]-used(id),lv=itLv(id),upCost=IT[id].up*lv;
+            const pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
+            const canUp=S.sc>=upCost && S.pul>=pulCost;
+            const bonusTxt=IT[id].t==="e"?`+${scaledEnergy(id).en} energia`:IT[id].t==="w"?`dano ${scaledWeapon(id).d}`:IT[id].t==="a"?`blind. ${scaledArmor(id).r}`:`dissip. ${scaledCool(id).k}`;
             return `<div class="row">
-              <div>
-                <b>${AT[k][0]}</b> <span class="chip num">Nv.${val}</span><br>
-                <span class="mut" style="font-size:.86rem">${AT[k][1]}</span>
+              <div class="item-row">
+                ${itemImgLg(id)}
+                <div class="item-info">
+                  <b>${IT[id].n}</b> ×${free} livre <small class="chip">Nv.${lv}</small><br>
+                  <span class="mut">${bonusTxt} · peso ${IT[id].w}</span>
+                </div>
               </div>
-              <button class="p" data-a="skcr:${k}" ${S.cr<cost?"disabled":""}>+1 (${cost} cr)</button>
+              <div class="acts">
+                <button data-a="eq:${id}" ${free<1?"disabled":""}>Equipar</button>
+                <button class="${pulCost>0?"pul-btn":"en-btn"}" data-a="upg:${id}" ${!canUp?"disabled":""}>Evoluir (${upCost} suc${pulCost>0?` + ${pulCost} pul`:""})</button>
+              </div>
             </div>`;
-          }).join("")}
+          }).join("")||'<p class="mut">Nenhuma peça no inventário.</p>'}
         </div>
       </div>`;
   },
+
+  missoes:()=>{
+    checkDailyReset();
+    const repReb=S.rep.rebelde||0,lvReb=getRepLevel(repReb);
+    const repOrd=S.rep.ordem||0,lvOrd=getRepLevel(repOrd);
+    const actM=S.activeMission;
+    const remM=actM?Math.max(0,Math.ceil((actM.endsAt-Date.now())/1000)):0;
+    const wk=S.workJob;
+    const remW=wk?Math.max(0,Math.ceil((wk.endsAt-Date.now())/1000)):0;
+    const rk=getMilitaryRank();
+    const estHourly=Math.round((S.lv*10)*(1+rk.luckBonus));
+
+    return `
+      <div class="grid">
+        <div class="card rebel-box">
+          <h4>Reputação: Irmandade Rebelde</h4>
+          <p class="mut" style="margin:4px 0">Nível <b>${lvReb}/5</b> (${REP_TITLES.rebelde[Math.min(4,lvReb)]}) · XP ${repReb}</p>
+          <div class="bar rep"><i style="width:${Math.min(100,Math.round(repReb/REP_XP[Math.min(4,lvReb)]*100))}%"></i></div>
+          <small class="mut">Sorte +${(lvReb*10)}% · Falha 1 em ${20+lvReb*5}</small>
+        </div>
+        <div class="card ordem-box">
+          <h4>Reputação: Ordem da Hegemonia</h4>
+          <p class="mut" style="margin:4px 0">Nível <b>${lvOrd}/5</b> (${REP_TITLES.ordem[Math.min(4,lvOrd)]}) · XP ${repOrd}</p>
+          <div class="bar rep"><i style="width:${Math.min(100,Math.round(repOrd/REP_XP[Math.min(4,lvOrd)]*100))}%"></i></div>
+          <small class="mut">Sorte +${(lvOrd*10)}% · Falha 1 em ${20+lvOrd*5}</small>
+        </div>
+      </div>
+
+      ${actM?`
+        <div class="loading-screen">
+          <img src="${ART.lore.img}" alt="Missão em andamento" onerror="this.style.display='none'">
+          <h3>Missão em Andamento: ${actM.catName} (${actM.align==="rebelde"?"Irmandade Rebelde":"Ordem da Hegemonia"})</h3>
+          <p class="mut">Tempo restante: <b class="warn-txt num">${Math.floor(remM/60)}:${String(remM%60).padStart(2,"0")}</b></p>
+          <div class="acts">
+            <button class="p" data-a="mclaim" ${remM>0?"disabled":""}>Concluir &amp; Colher Espólios</button>
+            ${remM>0?`<button data-a="mskip">[Teste] Pular Timer</button>`:""}
+          </div>
+        </div>`:`
+        <div class="card pulsarium-box">
+          <h3>Missões Diárias (${S.dailyMissionsUsed}/6 hoje · 10 min cada)</h3>
+          <p class="mut" style="margin:4px 0 8px">Pagamento: <b>100 a 600 cr</b> + bônus de nível (<code>valor × Nv.${S.lv} × 0,3</code>) + <b>1 a 10 Pulsarium</b> + <b>1 a 3 Reputação</b>.</p>
+          ${MISSION_CATS.map(c=>`
+            <div class="row">
+              <div>
+                <b>${c.name}</b><br>
+                <span class="mut">${c.desc}</span>
+              </div>
+              <div class="acts">
+                <button class="rebel-btn" data-a="mstart:${c.id}:rebelde" ${S.dailyMissionsUsed>=6?"disabled":""}>Contrato Rebelde</button>
+                <button class="ordem-btn" data-a="mstart:${c.id}:ordem" ${S.dailyMissionsUsed>=6?"disabled":""}>Contrato Ordem</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>`}
+
+      <div class="card">
+        <h3>Trabalho &amp; Operação Industrial (1h a 24h)</h3>
+        <p class="mut" style="margin:4px 0 8px">Remuneração atual: <b>${estHourly} créditos/hora</b> (<code>10 × Nv.${S.lv}</code> + ${Math.round(rk.luckBonus*100)}% bônus da patente <b>${rk.name}</b>). Sem desgaste ou limites.</p>
+        ${wk?`
+          <div class="row">
+            <div>
+              <b>Turno ativo (${wk.hours}h)</b> · Previsão: <b class="win">+${wk.total} créditos</b><br>
+              <span class="mut">Tempo restante: <b class="num">${Math.floor(remW/3600)}h ${Math.floor((remW%3600)/60)}m ${remW%60}s</b></span>
+            </div>
+            <div class="acts">
+              <button class="p" data-a="wclaim" ${remW>0?"disabled":""}>Receber Pagamento</button>
+              ${remW>0?`<button data-a="wskip">[Teste] Pular Timer Trabalho</button>`:""}
+            </div>
+          </div>`:`
+          <div class="acts">
+            <label>Duração:
+              <select id="wkHrs">
+                ${Array.from({length:24},(_,i)=>`<option value="${i+1}">${i+1} hora${i>0?"s":""} (+${estHourly*(i+1)} cr)</option>`).join("")}
+              </select>
+            </label>
+            <button class="p" data-a="wstart">Iniciar Turno de Trabalho</button>
+          </div>`}
+      </div>`;
+  },
+
   arena:()=>{
-    syncSessionGauges();
+    checkDailyReset();syncSessionGauges();
     const cap=totalEnergyCap(S.eq),drain=turnEnergyDrain(S.eq,S.at.eng);
-    const estTurns=drain>0?Math.ceil(S.liveEn/drain):0;
     const maxWager=Math.max(0,Math.min(10,S.pul));
+    const now=Date.now();
     return `
       <div class="card energy-box">
-        <b>Prontidão do Reator:</b> <span class="en-txt num">${S.liveEn}/${cap} energia</span> · Consumo: <span class="num">${drain}/turno</span> (~${estTurns} turnos) · Reparo: <b>${repairCost(S.lv,S.at.eng)} cr</b> · Estoque: <b class="pul-txt">${S.pul} Pulsarium</b>.
+        <div class="row" style="padding:0;border:none">
+          <div>
+            <b>Reator:</b> <span class="en-txt num">${S.liveEn}/${cap} en</span> (−${drain}/turno) · Reparo: <b>${repairCost(S.lv,S.at.eng)} cr</b> · Arena Diária: <b>${S.dailyArenaUsed}/1</b>
+          </div>
+          <div class="acts">
+            <button data-a="clearcd">[Teste] Limpar Cooldowns 48h</button>
+            <button data-a="addap">[Teste] +5 Ação</button>
+          </div>
+        </div>
       </div>
       <div class="card pulsarium-box">
         <div class="row">
           <div class="item-row">
-            ${pulImg(true)}
+            <img class="item-thumb-md" src="${ART.pulsarium.img}" alt="Pulsarium" onerror="this.onerror=null;this.src='${ART.pulsarium.svg}'">
             <div class="item-info">
-              <b class="pul-txt">Aposta de Cristais Pulsarium na Arena</b><br>
-              <span class="mut">Se vencer, recebe o dobro da aposta em Pulsarium; se perder, perde os cristais apostados.</span>
+              <b class="pul-txt">Aposta de Pulsarium &amp; Pilhagem PVP</b><br>
+              <span class="mut">Vitória rouba <b>8%</b> dos créditos soltos do alvo (teto <code>${1000+S.lv*10} cr</code>) e dobra o Pulsarium apostado.</span>
             </div>
           </div>
           <label>Apostar:
@@ -809,132 +1421,213 @@ const V={
         </div>
       </div>
       <div class="grid">${opp.map((o,i)=>{
-        const oCap=totalEnergyCap(o.eq);
+        const cd=S.targetCooldowns[o.id]||0;
+        const onCd=now<cd;
+        const diff=o.lv-S.lv;
+        const winXp=calcPvpXp(S.lv,o.lv,"win");
+        const loseXp=calcPvpXp(S.lv,o.lv,"lose");
         return `<div class="card">
           <h3>${o.name}</h3>
-          <p class="mut">${o.faction} · Nível ${o.lv}</p>
-          <p><b>${CH[o.eq.ch].n}</b> (${CH[o.eq.ch].cls}) · <span class="en-txt">${oCap} energia</span><br><span class="mut">${o.eq.w.map(w=>IT[w].n).join(", ")}</span></p>
-          <button class="p" data-a="fight:${i}" ${busy||S.ap<1?"disabled":""}>Atacar (1 ação)</button>
+          <p class="mut">${o.faction} · Nv.${o.lv} (${diff>=0?"+":""}${diff})</p>
+          <p><b>${CH[o.eq.ch].n}</b> · Créditos expostos: <b>${o.cr} cr</b><br>
+          <span class="mut">XP Vitória: <b class="${winXp>=0?"win":"lose"}">${winXp>=0?"+":""}${winXp}</b> · Derrota: <b class="${loseXp<0?"lose":"mut"}">${loseXp}</b></span></p>
+          <div class="acts">
+            <button class="p" data-a="fight:${i}:0" ${busy||S.ap<1||onCd?"disabled":""}>${onCd?"Cooldown 48h":"Atacar PVP (1 ação)"}</button>
+            <button class="pul-btn" data-a="fight:${i}:1" ${busy||S.ap<1||onCd||S.dailyArenaUsed>=1?"disabled":""}>Arena Diária</button>
+          </div>
         </div>`;
       }).join("")}</div>
       <p><button data-a="renew" ${busy?"disabled":""}>Buscar outros alvos</button></p>
       <div id="rp"></div>`;
   },
-  hangar:()=>{
-    syncSessionGauges();
-    const c=CH[S.eq.ch],e=S.eq,w=wt(e),cap=totalEnergyCap(e),drain=turnEnergyDrain(e,S.at.eng);
-    const estTurns=drain>0?Math.ceil(S.liveEn/drain):0;
+
+  loja:()=>{
+    const sub=S.storeSub||"mech";
+    let nextLockedShown=false;
+    const visibleMechs=CH_ORDER.filter(k=>{
+      const c=CH[k];
+      if(S.lv>=c.reqLv || S.own.ch.includes(k))return true;
+      if(!nextLockedShown){nextLockedShown=true;return true;}
+      return false;
+    });
+    const idx=Math.max(0,Math.min(visibleMechs.length-1,S.storeMechIdx||0));
+    const curK=visibleMechs[idx];
+    const curC=CH[curK];
+    const ownCur=S.own.ch.includes(curK);
+    const lockedCur=S.lv<curC.reqLv;
+
+    const sortedItems=Object.keys(IT).sort((a,b)=>IT[a].reqLv-IT[b].reqLv);
+
     return `
-      <div class="grid">
-        <div class="card">${mechImg(e.ch)}</div>
+      <div class="subnav">
+        <button data-a="storesub:mech" aria-pressed="${sub==="mech"}">Hangar Especializado (Mechs)</button>
+        <button data-a="storesub:equip" aria-pressed="${sub==="equip"}">Equipamentos &amp; Células</button>
+      </div>
+
+      ${sub==="mech"?`
+        <div class="card ${S.faction==="Irmandade Rebelde"?"rebel-box":S.faction==="Ordem da Hegemonia"?"ordem-box":""}">
+          <div class="row" style="padding:0;border:none">
+            <h3>Concessionária Blindada · ${S.faction==="Neutro"?"Padrão Neutro":S.faction}</h3>
+            <div class="acts">
+              <button data-a="mprev" ${idx<=0?"disabled":""}>◀ Anterior</button>
+              <span class="chip num">${idx+1} / ${visibleMechs.length}</span>
+              <button data-a="mnext" ${idx>=visibleMechs.length-1?"disabled":""}>Próximo ▶</button>
+            </div>
+          </div>
+          ${mechFullImg(curK,"mech-store-showcase")}
+          <div class="row" style="border:none">
+            <div>
+              <h3>${curC.n} (${curC.cls}) <small class="chip">Exige Nv.${curC.reqLv}</small></h3>
+              <p class="mut" style="margin:4px 0 0">Integridade: <b>${curC.hp}</b> · Velocidade: <b>${curC.sp}</b> · Armas: <b>${curC.s}</b> · <span class="en-txt">Slots Energia: <b>${curC.es}</b></span> · Peso Máx.: <b>${curC.w}</b></p>
+            </div>
+            <button class="p" data-a="buych:${curK}" ${ownCur||lockedCur||S.cr<curC.c?"disabled":""}>
+              ${ownCur?"Já Adquirido":lockedCur?`Bloqueado (Nível ${curC.reqLv})`:`Comprar (${curC.c} créditos)`}
+            </button>
+          </div>
+          ${visibleMechs.length<CH_ORDER.length?`<p class="mut" style="font-size:.84rem;margin:4px 0 0">Modelos superiores permanecem classificados até você desbloquear o chassi atual.</p>`:""}
+        </div>`:`
         <div class="card">
-          <h3>${c.n} (${c.cls})</h3>
-          <p>Integridade <b>${c.hp+S.at.res*4}</b> · Velocidade <b>${c.sp}</b></p>
-          <p>Slots de Armas: <b>${e.w.length}/${c.s}</b> · Slots de Energia: <b class="en-txt">${(e.e||[]).length}/${c.es}</b></p>
-          <p class="en-txt">Repositório de Energia: <b>${S.liveEn}/${cap}</b> (~${drain}/turno · ~${estTurns} turnos)</p>
-          <small class="mut">Carga &amp; Peso: ${w}/${c.w} ${Math.floor(w/25)>0?`(+${Math.floor(w/25)} gasto de energia/turno por peso)`:""}</small>
-          <div class="bar"><i style="width:${Math.min(100,w/c.w*100)}%"></i></div>
-          <p>${S.own.ch.map(k=>`<button data-a="ch:${k}" aria-pressed="${k===e.ch}" ${k===e.ch?"disabled":""}>${CH[k].n}</button>`).join(" ")}</p>
-        </div>
-      </div>
-      <div class="card energy-box">
-        <h3>Repositório de Energia &amp; Sistemas Equipados</h3>
-        ${(e.e||[]).map((id,i)=>{
-          const se=scaledEnergy(id);
-          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b class="en-txt">${IT[id].n}</b> <small class="chip en">Nv.${itLv(id)}</small><br><span class="mut">+${se.en} energia fixa · peso ${IT[id].w}</span></div></div><button data-a="un:e:${i}">Remover</button></div>`;
-        }).join("")||'<p class="lose">Nenhuma célula de energia equipada! Seu mech não poderá agir na arena.</p>'}
-        ${e.w.map((id,i)=>{
-          const sw=scaledWeapon(id);
-          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b>${IT[id].n}</b> <small class="chip">Nv.${itLv(id)}</small><br><span class="mut">dano ${sw.d} · calor ${sw.h} · <span class="en-txt">gasta ${IT[id].ec} energia/turno</span></span></div></div><button data-a="un:w:${i}">Remover</button></div>`;
-        }).join("")}
-        ${e.a?`<div class="row"><div class="item-row">${itemImg(e.a,true)}<div class="item-info"><b>${IT[e.a].n}</b> <small class="chip">Nv.${itLv(e.a)}</small><br><span class="mut">−${scaledArmor(e.a).r} dano por tiro</span></div></div><button data-a="un:a:0">Remover</button></div>`:""}
-        ${e.k?`<div class="row"><div class="item-row">${itemImg(e.k,true)}<div class="item-info"><b>${IT[e.k].n}</b> <small class="chip">Nv.${itLv(e.k)}</small><br><span class="mut">+${scaledCool(e.k).k} resfriamento</span></div></div><button data-a="un:k:0">Remover</button></div>`:""}
-      </div>
+          <h3>Catálogo de Equipamentos &amp; Células <small class="mut">(Ordenado por nível · até 5 itens visíveis por vez)</small></h3>
+          <div class="scroll-list-5">
+            ${sortedItems.map(k=>{
+              const t=IT[k],locked=S.lv<t.reqLv;
+              const stats=t.t==="e"?`+${t.en} energia fixa (+15/evolução · exige Pulsarium)`:t.t==="w"?`dano ${t.d} · mira ${t.a>0?"+":""}${t.a} · calor ${t.h} · gasta ${t.ec} en`:t.t==="a"?`−${t.r} dano por tiro`:`+${t.k} resfriamento`;
+              return `<div class="row">
+                <div class="item-row">
+                  ${itemImgLg(k)}
+                  <div class="item-info">
+                    <b>${t.n}</b> <small class="chip">Nv.${t.reqLv}+</small><br>
+                    <span class="mut">${stats} · peso ${t.w}</span>
+                  </div>
+                </div>
+                <button class="${t.t==="e"?"en-btn":"p"}" data-a="buyit:${k}" ${locked||S.cr<t.c?"disabled":""}>
+                  ${locked?`Libera no Nv.${t.reqLv}`:`${t.c} créditos`}
+                </button>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`}`;
+  },
+
+  banco:()=>{
+    const cap=S.lv*500;
+    const pct=cap>0?Math.min(100,Math.round(S.bank/cap*100)):0;
+    return `
       <div class="card">
-        <h3>Inventário &amp; Evolução de Peças <span class="mut">(Células exigem Sucata + <span class="pul-txt">Pulsarium</span>)</span></h3>
-        ${Object.keys(S.own.it).filter(id=>S.own.it[id]>0).map(id=>{
-          const free=S.own.it[id]-used(id),lv=itLv(id),upCost=IT[id].up*lv;
-          const pulCost=IT[id].t==="e"?(IT[id].pulUp||2)*lv:0;
-          const canUp=S.sc>=upCost && S.pul>=pulCost;
-          const bonusTxt=IT[id].t==="e"?`+${scaledEnergy(id).en} energia`:IT[id].t==="w"?`dano ${scaledWeapon(id).d}`:IT[id].t==="a"?`blind. ${scaledArmor(id).r}`:`dissip. ${scaledCool(id).k}`;
-          return `<div class="row"><div class="item-row">${itemImg(id,true)}<div class="item-info"><b>${IT[id].n}</b> ×${free} livre <small class="chip">Nv.${lv}</small><br><span class="mut">${bonusTxt} · peso ${IT[id].w}</span></div></div><div class="acts"><button data-a="eq:${id}" ${free<1?"disabled":""}>Equipar</button><button class="${pulCost>0?"pul-btn":"en-btn"}" data-a="upg:${id}" ${!canUp?"disabled":""}>Evoluir (${upCost} suc${pulCost>0?` + ${pulCost} pul`:""})</button></div></div>`;
-        }).join("")||'<p class="mut">Sem peças no inventário.</p>'}
+        <h3>Cofre Blindado da Guarnição</h3>
+        <p class="mut" style="margin:4px 0 8px">Proteja seus créditos contra pilhagem em combate PVP. Limite atual: <b>${cap} créditos</b> (<code>500 × Nv.${S.lv}</code>). Saques cobram taxa administrativa de <b>5%</b>.</p>
+        <div class="row" style="padding:2px 0;border:none">
+          <span><b>Saldo Protegido</b></span>
+          <span class="num"><b>${S.bank} / ${cap} créditos</b></span>
+        </div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="grid" style="margin-top:12px">
+          <div>
+            <label>Depositar créditos:<br>
+              <input id="depAmt" type="number" min="1" max="${Math.min(S.cr,cap-S.bank)}" value="${Math.min(250,S.cr,Math.max(0,cap-S.bank))}" style="width:100%;margin-top:4px">
+            </label>
+            <div class="acts" style="margin-top:8px">
+              <button class="p" data-a="bdep">Depositar</button>
+              <button data-a="bdepall" ${S.cr<=0||S.bank>=cap?"disabled":""}>Depositar Máximo</button>
+            </div>
+          </div>
+          <div>
+            <label>Sacar créditos (taxa de 5%):<br>
+              <input id="witAmt" type="number" min="1" max="${S.bank}" value="${Math.min(200,S.bank)}" style="width:100%;margin-top:4px">
+            </label>
+            <div class="acts" style="margin-top:8px">
+              <button class="en-btn" data-a="bwit" ${S.bank<=0?"disabled":""}>Sacar</button>
+            </div>
+          </div>
+        </div>
       </div>`;
   },
-  missoes:()=>`
-    <div class="card pulsarium-box">
-      <div class="item-row">
-        ${pulImg()}
-        <div class="item-info">
-          <h3 class="pul-txt">Fragmentos de Cristal Pulsarium</h3>
-          <p class="mut" style="margin:4px 0 0">Exigidos junto com sucata para evoluir Células de Energia. Obtidos em <b>Missões de Exploração e Combate</b>, no <b>Mercado Negro</b> ou por <b>Apostas na Arena</b>.</p>
-        </div>
+
+  social:()=>{
+    const pwr=combatPower(),rk=getMilitaryRank(pwr);
+    const board=[
+      {name:"Valkyrie-09",fac:"Ordem da Hegemonia",lv:14,pwr:435,xp:1240,dmg:3890,ups:18},
+      {name:"Ferro-Bruto",fac:"Irmandade Rebelde",lv:12,pwr:360,xp:980,dmg:3120,ups:14},
+      {name:S.name+" (Você)",fac:S.faction,lv:S.lv,pwr:pwr,xp:S.weekly.xp||0,dmg:S.weekly.dmg||0,ups:S.weekly.skillUps||0},
+      {name:"Kael-77",fac:"Ordem da Hegemonia",lv:8,pwr:240,xp:610,dmg:1950,ups:9},
+      {name:"Cinza-Zero",fac:"Irmandade Rebelde",lv:5,pwr:165,xp:420,dmg:1210,ups:6}
+    ].sort((a,b)=>b.pwr-a.pwr);
+
+    return `
+      <div class="card">
+        <h3>Clãs da Organização <small class="mut">(Libera no Nível 10 · exclusivo da sua facção)</small></h3>
+        ${S.lv<10 || S.faction==="Neutro"?`
+          <p class="mut">Alcance o <b>Nível 10</b> e escolha entre <b>Irmandade Rebelde</b> ou <b>Ordem da Hegemonia</b> na Ficha do Piloto para fundar ou entrar em um clã e participar da Guerra Semanal.</p>
+          <button data-a="lvl10test">[Teste] Avançar para Nível 10</button>`:!S.clan?`
+          <p class="mut">Você pertence à <b>${S.faction}</b>. Funde seu próprio clã ou ingresse na guarnição ativa:</p>
+          <div class="acts">
+            <input id="clanName" placeholder="Nome do novo clã" maxlength="22">
+            <button class="p" data-a="cnew">Fundar Clã</button>
+            <button data-a="cjoin">Entrar em Clã da Facção</button>
+          </div>`:`
+          <p><b>${S.clan.name}</b> · Facção: <b>${S.clan.faction}</b> · Membros: <b>${S.clan.members}</b> · Pontos de Guerra Semanal: <b class="pul-txt">${S.clan.warPoints}</b></p>
+          <div class="log" style="max-height:150px">${S.clanChat.map(m=>`<p><b>${m.who}:</b> ${m.txt}</p>`).join("")}</div>
+          <div class="acts" style="margin-top:8px">
+            <input id="chatTxt" placeholder="Mensagem interna do clã..." style="flex:1">
+            <button class="p" data-a="csend">Enviar</button>
+          </div>`}
       </div>
-    </div>
-    <div class="card">
-      <h3>Missões de Exploração e Combate</h3>
-      ${MISSIONS.map(m=>`
-        <div class="row">
+
+      <div class="card pulsarium-box">
+        <div class="row" style="padding:0 0 8px;border:none">
           <div>
-            <b>${m.title}</b> <small class="chip">${m.type}</small><br>
-            <span class="mut">${m.desc}</span><br>
-            <span class="mut">Recompensa: +${m.crReward} cr · +${m.scReward} sucata · <b class="pul-txt">+${m.pulReward} Pulsarium</b></span>
+            <h3>Ranking Geral &amp; Premiação Semanal de Pulsarium</h3>
+            <span class="mut">Patente atual: <b class="warn-txt">${rk.name}</b> · Líderes semanais em XP, Dano, Habilidades e Poder recebem cristais Pulsarium no reset.</span>
           </div>
-          <button class="p" data-a="mis:${m.id}" ${busy||S.ap<m.apCost?"disabled":""}>Executar (${m.apCost} ação)</button>
+          <button class="pul-btn" data-a="wreset">[Teste] Simular Reset Semanal</button>
         </div>
-      `).join("")}
-    </div>
-    <div class="card pulsarium-box">
-      <h3>Mercado Negro (Contrabando de Pulsarium)</h3>
-      <div class="row">
-        <div>
-          <b class="pul-txt">+1 Fragmento de Pulsarium</b><br>
-          <span class="mut">Custo direto em créditos no mercado clandestino.</span>
-        </div>
-        <button class="pul-btn" data-a="bm:pul1" ${S.cr<280?"disabled":""}>Comprar (280 cr)</button>
-      </div>
-      <div class="row">
-        <div>
-          <b class="pul-txt">+3 Fragmentos de Pulsarium (Lote Estabilizado)</b><br>
-          <span class="mut">Exige créditos e sucata refinada para troca.</span>
-        </div>
-        <button class="pul-btn" data-a="bm:pul3" ${S.cr<760||S.sc<15?"disabled":""}>Negociar (760 cr + 15 suc)</button>
-      </div>
-    </div>`,
-  loja:()=>`
-    <div class="card energy-box">
-      <h3>Células de Energia (Repositório do Reator)</h3>
-      ${["e1","e2"].map(k=>{
-        const t=IT[k],locked=S.lv<t.reqLv;
-        return `<div class="row"><div class="item-row">${itemImg(k)}<div class="item-info"><b class="en-txt">${t.n}</b> <small class="chip en">Nv.${t.reqLv}+</small><br><span class="mut">Fornece <b>+${t.en} energia fixa</b> (+15/evolução · exige <span class="pul-txt">Pulsarium</span> para evoluir) · peso ${t.w}</span></div></div><button class="en-btn" data-a="buyit:${k}" ${locked||S.cr<t.c?"disabled":""}>${locked?`Libera no Nv.${t.reqLv}`:t.c+" créditos"}</button></div>`;
-      }).join("")}
-    </div>
+        <table>
+          <thead><tr><th>#</th><th>Piloto</th><th>Patente</th><th>Poder</th><th>XP Sem.</th><th>Dano Sem.</th><th>Skills</th></tr></thead>
+          <tbody>
+            ${board.map((r,i)=>`<tr>
+              <td class="num">${i+1}º</td>
+              <td><b>${r.name}</b><br><small class="mut">${r.fac} · Nv.${r.lv}</small></td>
+              <td>${getMilitaryRank(r.pwr).name}</td>
+              <td class="num"><b>${r.pwr}</b></td>
+              <td class="num">${r.xp}</td>
+              <td class="num">${r.dmg}</td>
+              <td class="num">${r.ups}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  },
+
+  lore:()=>`
     <div class="card">
-      <h3>Chassis de Combate</h3>
-      ${Object.keys(CH).map(k=>{
-        const c=CH[k],own=S.own.ch.includes(k),lockedLv=S.lv<c.reqLv;
-        return `<div class="row"><div class="item-row">${itemImg(k==="leve"?"a1":k==="medio"?"laser":k==="pesado"?"k1":"pesado",true)}<div class="item-info"><b>${c.n} (${c.cls})</b> <small class="chip">Nv.${c.reqLv}+</small><br><span class="mut">${c.hp} int · vel ${c.sp} · ${c.s} armas · <span class="en-txt">${c.es} slot${c.es>1?"s":""} energia</span> · peso ${c.w}</span></div></div><button data-a="buych:${k}" ${own||lockedLv||S.cr<c.c?"disabled":""}>${own?"Comprado":lockedLv?`Exige Nv.${c.reqLv}`:c.c+" créditos"}</button></div>`;
-      }).join("")}
-    </div>
-    <div class="card">
-      <h3>Armamentos, Blindagem &amp; Dissipadores</h3>
-      ${Object.keys(IT).filter(k=>IT[k].t!=="e").map(k=>{
-        const t=IT[k],d=t.t==="w"?`dano ${t.d} · mira ${t.a>0?"+":""}${t.a} · calor ${t.h} · <span class="en-txt">gasta ${t.ec} energia</span>`:t.t==="a"?`−${t.r} dano por tiro`:`+${t.k} resfriamento`;
-        return `<div class="row"><div class="item-row">${itemImg(k)}<div class="item-info"><b>${t.n}</b><br><span class="mut">${d} · peso ${t.w}</span></div></div><button data-a="buyit:${k}" ${S.cr<t.c?"disabled":""}>${t.c} créditos</button></div>`;
-      }).join("")}
-    </div>
-    <div style="margin-top:14px"><button data-a="reset">${sure?"Confirmar: apagar progresso":"Recomeçar do zero"}</button></div>`
+      <img class="lore-banner" src="${ART.lore.img}" alt="Planeta devastado e vermes gigantes enfrentando mechs" onerror="this.style.display='none'">
+      <h2>Crônicas de Aço &amp; Calor</h2>
+      <p>O planeta foi invadido por <b>vermes espaciais gigantes</b> que rasgaram a crosta e destruíram o ecossistema conhecido. Com muito custo a humanidade venceu a primeira guerra, mas a superfície ficou devastada e dividida entre duas facções que disputam o controle total: a <b>Ordem da Hegemonia</b> e a <b>Irmandade Rebelde</b>.</p>
+      <p>Contudo, o inimigo subterrâneo não foi totalmente erradicado. Das profundezas do planeta, novas ninhadas emergem com frequência cada vez maior. As facções assinaram uma trégua aparente — uma <b>guerra fria</b> onde não marcham lado a lado, mas sabotam uma à outra nas sombras enquanto tentam sobreviver às investidas dos vermes e monopolizar os depósitos de <b>cristais Pulsarium</b>.</p>
+      <div class="acts" style="margin-top:12px">
+        <button class="p" data-a="tab:ficha">Voltar à Ficha do Piloto</button>
+        <button data-a="reset">${sure?"Confirmar: apagar todo o progresso":"Recomeçar Save do Zero"}</button>
+      </div>
+    </div>`
 };
 
 function render(){
-  const T=[["ficha","Ficha do Piloto"],["arena","Arena"],["hangar","Hangar"],["missoes","Missões & Mercado Negro"],["loja","Loja"]];
+  const T=[
+    ["ficha","Ficha & Hangar"],
+    ["missoes","Missões & Trabalho"],
+    ["arena","Arena PVP"],
+    ["loja","Loja"],
+    ["banco","Banco"],
+    ["social","Clãs & Ranking"],
+    ["lore","Lore"]
+  ];
   $("#nv").innerHTML=T.map(([k,n])=>`<button data-a="tab:${k}" aria-pressed="${k===tab}">${n}</button>`).join("");
   $("#mn").innerHTML=(msg?`<div class="status-msg" role="status">${msg}</div>`:"")+V[tab]();
   const nm=$("#nm");if(nm)nm.oninput=()=>{S.name=nm.value.replace(/[<>"&]/g,"")||"Piloto";save();head()};
-  const fc=$("#fc");if(fc)fc.onchange=()=>{S.faction=fc.value;save();gen();head()};
   const wg=$("#wg");if(wg)wg.onchange=()=>{S.wager=+wg.value;save()};
-  renderRep();head();
+  renderRep();renderModal();head();
 }
+
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;
   const[a,x,y]=b.dataset.a.split(":");
@@ -943,10 +1636,23 @@ document.addEventListener("click",ev=>{
   else if(a==="simtick"){testCycleSession()}
   else if(a==="rechargen"){rechargeSessionEnergy()}
   else if(a==="ventheat"){ventSessionHeat()}
-  else if(a==="fight"){fight(+x);return}
-  else if(a==="mis"){runMission(x)}
-  else if(a==="bm"){buyBlackMarket(x)}
+  else if(a==="choosefac"){chooseFactionOnce(x)}
+  else if(a==="mstart"){startMission(x,y)}
+  else if(a==="mskip"){if(S.activeMission){S.activeMission.endsAt=Date.now()-1000;claimCompletedMission();}}
+  else if(a==="mclaim"){claimCompletedMission()}
+  else if(a==="enc"){resolveEncounter(x)}
+  else if(a==="wstart"){const sel=$("#wkHrs");startWork(sel?sel.value:1)}
+  else if(a==="wskip"){if(S.workJob){S.workJob.endsAt=Date.now()-1000;claimWork();}}
+  else if(a==="wclaim"){claimWork()}
+  else if(a==="fight"){fight(+x,y==="1");return}
   else if(a==="renew"){gen()}
+  else if(a==="clearcd"){S.targetCooldowns={};S.dailyArenaUsed=0;msg="[Teste] Cooldowns de 48h e Arena Diária liberados."}
+  else if(a==="addap"){S.ap=Math.min(10,S.ap+5);msg="[Teste] +5 pontos de ação adicionados."}
+  else if(a==="storesub"){S.storeSub=x}
+  else if(a==="mprev"){S.storeMechIdx=Math.max(0,(S.storeMechIdx||0)-1)}
+  else if(a==="mnext"){S.storeMechIdx=(S.storeMechIdx||0)+1}
+  else if(a==="buych"){const c=CH[x];if(S.lv>=c.reqLv&&S.cr>=c.c&&!S.own.ch.includes(x)){S.cr-=c.c;S.own.ch.push(x);msg=`Chassi ${c.n} adquirido!`}}
+  else if(a==="buyit"){const t=IT[x];if((!t.reqLv||S.lv>=t.reqLv)&&S.cr>=t.c){S.cr-=t.c;S.own.it[x]=(S.own.it[x]||0)+1;msg=`${t.n} adquirida!`}}
   else if(a==="eq")eqp(x);
   else if(a==="upg")upg(x);
   else if(a==="un"){
@@ -957,12 +1663,22 @@ document.addEventListener("click",ev=>{
     msg="";
   }
   else if(a==="ch")setCh(x);
-  else if(a==="buych"){const c=CH[x];if(S.lv>=c.reqLv&&S.cr>=c.c&&!S.own.ch.includes(x)){S.cr-=c.c;S.own.ch.push(x)}}
-  else if(a==="buyit"){const t=IT[x];if((!t.reqLv||S.lv>=t.reqLv)&&S.cr>=t.c){S.cr-=t.c;S.own.it[x]=(S.own.it[x]||0)+1}}
+  else if(a==="bdep"){const inp=$("#depAmt");bankDeposit(inp?inp.value:0)}
+  else if(a==="bdepall"){bankDeposit(S.cr)}
+  else if(a==="bwit"){const inp=$("#witAmt");bankWithdraw(inp?inp.value:0)}
+  else if(a==="lvl10test"){S.lv=Math.max(10,S.lv);msg="[Teste] Piloto elevado para o Nível 10! Escolha sua facção na Ficha."}
+  else if(a==="cnew"){const inp=$("#clanName");createClan(inp?inp.value:"")}
+  else if(a==="cjoin"){joinDefaultClan()}
+  else if(a==="csend"){const inp=$("#chatTxt");sendClanMsg(inp?inp.value:"")}
+  else if(a==="wreset"){S.pul+=5;S.weekly={xp:0,dmg:0,skillUps:0};msg="[Teste] Reset semanal executado! +5 Pulsarium de premiação recebidos."}
   else if(a==="reset"){if(!sure){sure=true;render();return}S=fresh();rep=null;sure=false;tab="ficha";gen()}
   save();render();
 });
-setInterval(head,1000);
+
+setInterval(()=>{
+  head();
+  if((tab==="missoes" && (S.activeMission || S.workJob)))render();
+},1000);
 gen();render();
 </script>
 </body>
