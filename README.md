@@ -24,7 +24,6 @@
 <img width="896" height="1200" alt="mech-medio-rebelde" src="https://github.com/user-attachments/assets/814507df-a7a4-4a5f-93e3-03aad986059c" />
 <img width="896" height="1200" alt="mech-medio" src="https://github.com/user-attachments/assets/68cb8d02-8faa-467d-b581-87c78f37cbc2" />
 <img width="896" height="1200" alt="mech-medio-ordem" src="https://github.com/user-attachments/assets/d5e3fb1f-cfce-4386-bd67-43fba386ae12" />
-<img width="896" height="1200" alt="mech-medio-rebelde" src="https://github.com/user-attachments/assets/ea987390-19cf-4f56-b2b0-c28467afb828" />
 <img width="896" height="1200" alt="mech-pesado" src="https://github.com/user-attachments/assets/ca01e446-dfa1-4942-8e59-6601a191ab5c" />
 <img width="896" height="1200" alt="mech-pesado-evo" src="https://github.com/user-attachments/assets/f20abced-9af2-4f91-9642-6a17e3318186" />
 <img width="896" height="1200" alt="mech-pesado-evo-ordem" src="https://github.com/user-attachments/assets/2bdd4d92-bc3d-4e94-951c-fee40a3c97be" />
