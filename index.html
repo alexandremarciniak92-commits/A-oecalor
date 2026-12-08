@@ -132,7 +132,7 @@
     /* TOP RESOURCE BAR */
     .top-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+      background: var(--mech-plate-grad); border: 1px solid #48586e; border-radius: 10px;
       padding: 10px 14px; margin-bottom: 12px;
     }
     .res-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -200,7 +200,7 @@
 
     /* SIDE SPECS DRAWER / CARD (REQ 9) */
     .specs-sidebar {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      background: var(--mech-plate-grad); border: 1px solid #455469; border-radius: 10px; padding: 14px;
       display: flex; flex-direction: column; gap: 8px;
     }
     .spec-row {
@@ -252,6 +252,384 @@
       max-width: 90%;
       object-fit: contain;
       filter: drop-shadow(0 10px 22px rgba(0,0,0,0.75));
+    }
+
+
+    /* DYNAMIC TURN-BY-TURN COMBAT MODAL & ANIMATIONS */
+    .combat-stage {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
+      background: radial-gradient(circle at center, #1b222c 0%, #0e1218 100%);
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+      position: relative; overflow: hidden;
+    }
+    .combatant-box {
+      position: relative; text-align: center; background: rgba(16, 20, 27, 0.85);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    }
+    .combatant-img-wrap {
+      position: relative; width: 136px; height: 136px; margin: 0 auto 8px;
+      border-radius: 10px; overflow: hidden; border: 2px solid var(--border); background: #090b0e;
+    }
+    .combatant-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    @keyframes lungeRight {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(26px) scale(1.07); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes lungeLeft {
+      0% { transform: translateX(0) scale(1); }
+      40% { transform: translateX(-26px) scale(1.07); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes hitShakeRed {
+      0%, 100% { transform: translateX(0); filter: none; }
+      20% { transform: translateX(-9px); filter: sepia(1) saturate(6) hue-rotate(-35deg) brightness(1.15); }
+      45% { transform: translateX(9px); filter: sepia(1) saturate(6) hue-rotate(-35deg) brightness(1.15); }
+      70% { transform: translateX(-6px); filter: sepia(1) saturate(5) hue-rotate(-35deg); }
+    }
+    @keyframes blockRecoil {
+      0%, 100% { transform: translateX(0); filter: none; }
+      30% { transform: translateX(6px); filter: brightness(1.45) contrast(1.2); }
+      65% { transform: translateX(-4px); }
+    }
+    @keyframes missDodge {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(-7px); }
+    }
+    .anim-attack-right { animation: lungeRight 0.55s ease; }
+    .anim-attack-left { animation: lungeLeft 0.55s ease; }
+    .anim-hit-red { animation: hitShakeRed 0.6s ease; border-color: #ff3b3b !important; box-shadow: 0 0 22px rgba(255, 59, 59, 0.65); }
+    .anim-block-sparks { animation: blockRecoil 0.55s ease; border-color: #60a5fa !important; box-shadow: 0 0 22px rgba(96, 165, 250, 0.75); }
+    .anim-miss-dust { animation: missDodge 0.55s ease; border-color: #9ca3af !important; }
+
+    .fx-overlay {
+      position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center;
+      font-size: 36px; opacity: 0; z-index: 5;
+    }
+    @keyframes fxBurst {
+      0% { opacity: 0; transform: scale(0.4); }
+      35% { opacity: 1; transform: scale(1.25); }
+      100% { opacity: 0; transform: scale(1.65); }
+    }
+    .fx-overlay.play { animation: fxBurst 0.85s ease-out forwards; }
+    .fx-sparks { background: radial-gradient(circle, rgba(255,224,102,0.55) 0%, rgba(59,130,246,0.25) 55%, transparent 75%); }
+    .fx-dust { background: radial-gradient(circle, rgba(180,175,165,0.68) 0%, rgba(120,115,105,0.35) 55%, transparent 78%); }
+    .fx-hit { background: radial-gradient(circle, rgba(239,68,68,0.55) 0%, transparent 72%); }
+
+    .combat-log-feed {
+      background: #0b0e13; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; height: 195px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12px;
+    }
+    .combat-log-line {
+      padding: 7px 10px; border-radius: 6px; background: #141922; border-left: 3px solid var(--accent);
+      animation: fadeInLine 0.25s ease;
+    }
+    .combat-log-line.enemy-turn { border-left-color: #e04848; background: #1a1418; }
+    .combat-log-line.system-turn { border-left-color: #3fb97d; background: #121d19; font-weight: 700; }
+    @keyframes fadeInLine { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* VIVID SUMMARY REPORT CARDS */
+    .summary-hero-win {
+      background: linear-gradient(135deg, rgba(24, 68, 48, 0.65), rgba(16, 24, 32, 0.95));
+      border: 2px solid #3fb97d; border-radius: 12px; padding: 16px;
+    }
+    .summary-hero-lose {
+      background: linear-gradient(135deg, rgba(92, 26, 26, 0.65), rgba(18, 16, 22, 0.95));
+      border: 2px solid #e04848; border-radius: 12px; padding: 16px;
+    }
+    .reward-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .reward-card {
+      background: #10151d; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .reward-card .rc-label { font-size: 11px; color: #b6c2d1; text-transform: uppercase; letter-spacing: 0.5px; }
+    .reward-card .rc-val { font-size: 18px; font-weight: 800; margin-top: 2px; color: #ffffff; }
+    .reward-card.rc-credits { border-color: #f6c453; background: rgba(246, 196, 83, 0.12); }
+    .reward-card.rc-credits .rc-val { color: #ffd66b; }
+    .reward-card.rc-pulsarium { border-color: #b46cff; background: rgba(180, 108, 255, 0.14); }
+    .reward-card.rc-pulsarium .rc-val { color: #d8a8ff; }
+    .reward-card.rc-scrap { border-color: #d99b52; background: rgba(199, 141, 78, 0.14); }
+    .reward-card.rc-scrap .rc-val { color: #f3ba7a; }
+    .reward-card.rc-dmg { border-color: #4da3ff; background: rgba(77, 163, 255, 0.12); }
+    .reward-card.rc-dmg .rc-val { color: #8ec5ff; }
+
+
+    /* AVATAR CAROUSEL MODAL */
+    .avatar-carousel-stage {
+      display: flex; align-items: center; justify-content: center;
+      background: #0b0e14; border: 2px solid var(--border); border-radius: 12px;
+      padding: 16px; min-height: 360px; position: relative; transition: all 0.2s ease;
+    }
+    .avatar-carousel-stage.selected {
+      border-color: #ffd166;
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.35);
+    }
+    .avatar-carousel-stage img {
+      max-width: 100%; max-height: 340px; width: auto; height: auto;
+      object-fit: contain; border-radius: 10px; display: block;
+    }
+
+    /* FLOATING DAMAGE NUMBER ON TARGET IMAGE */
+    .dmg-popup-badge {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.7);
+      z-index: 8; pointer-events: none; opacity: 0;
+      font-weight: 900; font-size: 20px; color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 59, 59, 0.9);
+      white-space: nowrap; padding: 2px 8px; border-radius: 999px;
+      transition: opacity 0.16s ease, transform 0.2s ease;
+    }
+    .dmg-popup-badge.show {
+      opacity: 1;
+      transform: translate(-50%, -58%) scale(1);
+    }
+    .dmg-popup-badge.crit {
+      font-size: 40px;
+      color: #ffe066;
+      border: 1.5px solid #ffd166;
+      background: rgba(24, 16, 4, 0.85);
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.75), 0 3px 12px rgba(0, 0, 0, 0.95);
+      transform: translate(-50%, -62%) scale(1.06);
+    }
+    @keyframes hitShakeCrit {
+      0%, 100% { transform: translateX(0) scale(1); filter: none; }
+      15% { transform: translateX(-16px) scale(1.06); filter: sepia(1) saturate(7) hue-rotate(-35deg) brightness(1.25); }
+      35% { transform: translateX(16px) scale(1.06); filter: sepia(1) saturate(7) hue-rotate(-35deg) brightness(1.25); }
+      55% { transform: translateX(-14px) scale(1.04); filter: sepia(1) saturate(6) hue-rotate(-35deg); }
+      75% { transform: translateX(12px) scale(1.03); filter: sepia(1) saturate(6) hue-rotate(-35deg); }
+    }
+    .anim-hit-crit {
+      animation: hitShakeCrit 0.95s ease !important;
+      border-color: #ffd166 !important;
+      box-shadow: 0 0 28px rgba(255, 209, 102, 0.85) !important;
+    }
+
+
+    /* =========================================================================
+       ROBOTIC MECH UI & HOVER-REVEAL SKILL RACK
+    ========================================================================= */
+    :root {
+      --mech-plate-grad: linear-gradient(165deg, rgba(44, 53, 68, 0.94) 0%, rgba(23, 29, 38, 0.97) 52%, rgba(15, 19, 26, 0.99) 100%);
+      --mech-header-grad: linear-gradient(90deg, rgba(56, 67, 84, 0.95) 0%, rgba(28, 35, 46, 0.96) 65%, rgba(20, 25, 34, 0.98) 100%);
+      --mech-btn-grad: linear-gradient(180deg, rgba(64, 77, 96, 0.94) 0%, rgba(31, 39, 51, 0.97) 100%);
+      --mech-primary-grad: linear-gradient(180deg, #f3be5b 0%, #c98624 100%);
+      --mech-danger-grad: linear-gradient(180deg, #b83b3b 0%, #731d1d 100%);
+      --mech-grid-pattern:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 36px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 36px);
+      --mech-hazard-stripe: repeating-linear-gradient(
+        -45deg,
+        rgba(224, 159, 62, 0.14) 0px,
+        rgba(224, 159, 62, 0.14) 8px,
+        rgba(12, 14, 18, 0.25) 8px,
+        rgba(12, 14, 18, 0.25) 16px
+      );
+    }
+
+    body {
+      background:
+        var(--mech-grid-pattern),
+        radial-gradient(circle at top, #18202c 0%, #0b0e13 70%);
+    }
+
+    .panel {
+      position: relative;
+      background: var(--mech-grid-pattern), var(--mech-plate-grad);
+      border: 1px solid #435266;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.72),
+        0 10px 24px rgba(0, 0, 0, 0.52);
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(147, 161, 179, 0.14);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    .panel-title {
+      position: relative;
+      background: var(--mech-hazard-stripe), var(--mech-header-grad);
+      margin: -16px -16px 14px -16px;
+      padding: 10px 16px;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 1px solid #4c5d75;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    button {
+      position: relative;
+      background: var(--mech-btn-grad);
+      border: 1px solid #4d5d73;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.3px;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 12px var(--accent-soft);
+    }
+    button.btn-primary, .nav-tabs button.active {
+      background: var(--mech-primary-grad);
+      color: #0c0e11;
+      border-color: #ffd166;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(224, 159, 62, 0.25);
+    }
+    button.btn-danger {
+      background: var(--mech-danger-grad);
+      border-color: #e05c5c;
+      color: #fff;
+    }
+
+    /* HOVER-REVEAL MECH SKILL RACK (INSPIRED BY REFERENCE IMAGE) */
+    .mech-skill-rack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background:
+        var(--mech-grid-pattern),
+        linear-gradient(180deg, rgba(13, 17, 23, 0.94) 0%, rgba(9, 12, 16, 0.98) 100%);
+      border: 1px solid #46566c;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.8);
+    }
+
+    .mech-skill-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(31, 39, 51, 0.96) 0%, rgba(18, 23, 31, 0.98) 100%);
+      border: 1px solid #415066;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mech-skill-row:hover {
+      border-color: #ffd166;
+      box-shadow: 0 0 16px rgba(224, 159, 62, 0.25), inset 0 0 12px rgba(255, 209, 102, 0.06);
+      z-index: 15;
+    }
+
+    .mech-skill-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mech-skill-crest {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 214, 120, 0.24), rgba(14, 18, 24, 0.96));
+      border: 1.5px solid #c99642;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .mech-skill-blade-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .mech-skill-level-num {
+      font-size: 21px;
+      font-weight: 900;
+      color: #f4d58d;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .mech-hydraulic-bar {
+      position: relative;
+      flex: 1;
+      height: 12px;
+      border-radius: 3px;
+      background: #090c10;
+      border: 1px solid #5a6c85;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+    }
+
+    .mech-hydraulic-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8fa0b8 0%, #dbe4f0 75%, #ffd166 100%);
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
+      transition: width 0.25s ease;
+    }
+
+    /* Hidden tooltip/details revealed ONLY when cursor hovers over the skill row */
+    .mech-skill-hover-card {
+      display: none;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: calc(100% + 6px);
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(18, 24, 34, 0.99) 0%, rgba(10, 13, 19, 0.99) 100%);
+      border: 1.5px solid #ffd166;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.92);
+      pointer-events: none;
+    }
+
+    .mech-skill-row:hover .mech-skill-hover-card {
+      display: block;
+    }
+
+
+    /* ARENA RANKING & PILOT DOSSIER MODAL */
+    .arena-rank-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .arena-rank-row:hover {
+      border-color: #ffd166;
+      background: rgba(224, 159, 62, 0.12);
+      transform: translateX(3px);
+    }
+    .dossier-grid {
+      display: grid; grid-template-columns: 185px 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 620px) { .dossier-grid { grid-template-columns: 1fr; } }
+
+    /* SHOP HOVER FLOATING PREVIEW CARD */
+    #shopItemHoverCard {
+      position: fixed; right: 20px; bottom: 20px; z-index: 1200;
+      width: 310px; max-width: calc(100vw - 32px);
+      background: linear-gradient(180deg, rgba(22, 28, 38, 0.98) 0%, rgba(12, 16, 22, 0.99) 100%);
+      border: 2px solid #ffd166; border-radius: 12px; padding: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88);
+      display: none; pointer-events: none;
+    }
+    #shopItemHoverCard.visible { display: block; }
+    #shopItemHoverCard img {
+      width: 100%; height: 190px; object-fit: contain;
+      background: #0b0e13; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px; margin-bottom: 10px; display: block;
     }
 
     /* MODALS / POPUPS (REQ 2, 3, 17, 20) */
@@ -366,7 +744,7 @@
       <div style="display:flex; gap:6px; align-items:center;">
         <button class="btn-test" onclick="testLevelUp()">[Teste] +1 Nível</button>
         <button class="btn-test" onclick="testAddResources()">[Teste] +Recursos</button>
-        <button onclick="logoutPilot()">Sair</button>
+        <button class="btn-danger" onclick="logoutPilot()">Encerrar Sessão</button>
       </div>
     </div>
 
@@ -397,9 +775,11 @@
       <!-- INTEGRATED PILOT SHEET (MERGED INTO HANGAR TAB) -->
       <div class="panel">
         <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
-        <div style="display:grid; grid-template-columns: 200px 1fr; gap:16px; align-items:start;">
+        <div style="display:grid; grid-template-columns: 210px 1fr; gap:16px; align-items:start;">
           <div>
-            <img src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.src=ASSETS.pilot" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
+            <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;" id="pilotPortraitActiveLabel">Veterano Padrão</div>
+            <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAvatarModal()">🪪 Mudar Avatar</button>
             <div id="factionChoiceBox" style="margin-top:10px;"></div>
           </div>
 
@@ -427,7 +807,7 @@
         <!-- REQ 16 + REQ 9: Extended Hangar Image + Side Technical Specs -->
         <div class="hangar-layout">
           <div class="hangar-stage">
-            <img id="hangarMechImg" class="hangar-mech-img" src="https://github.com/user-attachments/assets/f2a5ba9c-07ce-410a-b747-4f0c52d00f24" alt="Mech Equipado" />
+            <img id="hangarMechImg" class="hangar-mech-img" src="https://github.com/user-attachments/assets/d8874695-1dc7-4fd9-84e2-38fbebb21f46" alt="Mech Equipado" />
             <div class="hangar-hud-overlay">
               <div class="stat-bar-wrap">
                 <div class="stat-bar-label"><span>Integridade (Vida)</span><strong id="barHpText">100/100</strong></div>
@@ -473,7 +853,7 @@
         </div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" alt="Mecânico Chefe" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" alt="Mecânico Chefe" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#fff;">Mestre Garrick</strong><br/>Engenheiro Chefe de Hangar
             </div>
@@ -553,9 +933,10 @@
       <div class="panel">
         <div class="panel-title">
           <span>Arena de Combate PVP — Disputa de Glória &amp; Pilhagem</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <button class="btn-test" onclick="testRefillArenaAp()">[Teste] Recarregar 10 PA</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="openArenaRankingModal()">🏆 Rank dos Melhores da Arena</button>
             <button onclick="rerollArenaOpponents()">🔄 Buscar Novos Adversários</button>
+            <button class="btn-test" onclick="testRefillArenaAp()">[Teste] Recarregar 10 PA</button>
           </div>
         </div>
 
@@ -707,6 +1088,125 @@
       </div>
     </div>
   </div>
+  <!-- ARENA TOP PILOTS RANKING MODAL -->
+  <div id="arenaRankingModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:var(--accent);">🏆 Rank dos Melhores da Arena</h3>
+        <button onclick="closeArenaRankingModal()">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Clique em qualquer piloto do ranking para inspecionar sua ficha de piloto, chassi equipado e habilidades.
+      </p>
+      <div id="arenaTopPilotsList"></div>
+    </div>
+  </div>
+
+  <!-- PILOT DOSSIER MODAL (MECH & SKILLS ONLY — NO ITEMS OR ACCOUNT BALANCE) -->
+  <div id="pilotDossierModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:540px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 id="dossierTitle" style="color:var(--accent);">🪪 Ficha do Piloto</h3>
+        <button onclick="closePilotDossierModal()">✕</button>
+      </div>
+      <div id="dossierBody"></div>
+      <div style="margin-top:14px; display:flex; justify-content:space-between;">
+        <button onclick="openArenaRankingModal()">◀ Voltar ao Rank</button>
+        <button class="btn-primary" onclick="closePilotDossierModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING SHOP ITEM HOVER PREVIEW CARD -->
+  <div id="shopItemHoverCard" aria-hidden="true">
+    <img id="hoverItemImg" src="" alt="Item em Destaque" />
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+      <strong id="hoverItemName" style="font-size:15px; color:#ffd166;">—</strong>
+      <span class="badge" id="hoverItemLevel">Nv.1</span>
+    </div>
+    <div id="hoverItemStats" style="font-size:12px; color:#e6edf3; line-height:1.5;"></div>
+  </div>
+
+  <!-- DYNAMIC TURN-BY-TURN COMBAT MODAL (ARENA PVP & MISSIONS) -->
+  <div id="dynamicCombatModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:740px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 id="dynCombatTitle" style="color:var(--accent);">⚔ Simulação Tática de Combate</h3>
+        <span class="badge" id="dynCombatTurnBadge">Preparando armas...</span>
+      </div>
+
+      <div class="combat-stage">
+        <!-- Player Side -->
+        <div class="combatant-box" id="dynPlayerBox">
+          <div class="combatant-img-wrap" id="dynPlayerImgWrap">
+            <img id="dynPlayerImg" src="" alt="Seu Mech" />
+            <div class="fx-overlay" id="dynPlayerFx"></div>
+            <div class="dmg-popup-badge" id="dynPlayerDmgBadge"></div>
+          </div>
+          <strong id="dynPlayerName" style="font-size:13px; color:#fff; display:block;">Seu Mech</strong>
+          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 6px;" id="dynPlayerHpLabel">Integridade: 100/100</div>
+          <div class="stat-bar"><div id="dynPlayerHpBar" class="stat-bar-fill" style="width:100%; background:#3fb97d;"></div></div>
+        </div>
+
+        <div style="text-align:center; font-weight:900; font-size:18px; color:var(--accent);">VS</div>
+
+        <!-- Enemy Side -->
+        <div class="combatant-box" id="dynEnemyBox">
+          <div class="combatant-img-wrap" id="dynEnemyImgWrap">
+            <img id="dynEnemyImg" src="" alt="Adversário" />
+            <div class="fx-overlay" id="dynEnemyFx"></div>
+            <div class="dmg-popup-badge" id="dynEnemyDmgBadge"></div>
+          </div>
+          <strong id="dynEnemyName" style="font-size:13px; color:#fff; display:block;">Adversário</strong>
+          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 6px;" id="dynEnemyHpLabel">Integridade: 100/100</div>
+          <div class="stat-bar"><div id="dynEnemyHpBar" class="stat-bar-fill" style="width:100%; background:#e04848;"></div></div>
+        </div>
+      </div>
+
+      <div class="combat-log-feed" id="dynCombatLogFeed"></div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button id="skipDynCombatBtn" onclick="skipDynamicCombat()">⏭ Pular Relatório de Combate Dinâmico</button>
+        <button id="finishDynCombatBtn" class="btn-primary" style="display:none; margin-left:auto;" onclick="proceedToCombatSummary()">
+          🏆 Ir para Resultado e Espólios de Batalha ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AVATAR CAROUSEL POP-UP MODAL -->
+  <div id="avatarModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:480px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:var(--accent);">🪪 Escolher Avatar do Piloto</h3>
+        <button onclick="closeAvatarModal()">✕</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+        <strong id="avatarCarouselTitle" style="color:#fff;">—</strong>
+        <span id="avatarCarouselCounter" style="color:var(--text-muted);">1 / 1</span>
+      </div>
+
+      <div id="avatarCarouselStage" class="avatar-carousel-stage" onclick="toggleHighlightCurrentAvatar()">
+        <img id="avatarCarouselImg" src="" onerror="this.src=ASSETS.pilot" alt="Avatar" />
+      </div>
+
+      <div id="avatarCarouselHint" style="font-size:11px; color:var(--text-muted); margin-top:8px;">
+        Clique na imagem para destacar e liberar o botão <strong>Selecionar</strong>.
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+        <button onclick="stepAvatarCarousel(-1)">◀ Retornar</button>
+        <button onclick="stepAvatarCarousel(1)">Avançar ▶</button>
+      </div>
+
+      <div id="avatarConfirmWrap" style="display:none; margin-top:12px;">
+        <button class="btn-success" style="width:100%;" onclick="confirmSelectedAvatar()">✅ Selecionar</button>
+      </div>
+    </div>
+  </div>
+
+
 
   <script>
     /* =========================================================================
@@ -716,47 +1216,181 @@
       pilot: "https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6",
       lore: "https://github.com/user-attachments/assets/8977b4d8-ed00-45ef-ab46-833b3bcf849e",
       battlefield: "https://github.com/user-attachments/assets/5ced2b91-1b87-4fa2-a499-282870a04cb0",
-      hangarWide: "https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792",
-      shopMedmex: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
+      hangarWide: "https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02",
+      shopMedmex: "https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792",
       officeEvo: "https://github.com/user-attachments/assets/911ff66e-1006-4db3-adb8-01c5797bb36f",
       warzone: "https://github.com/user-attachments/assets/de53da21-5f39-402c-9ef2-3d9ddb43a810",
-      bannerHome: "https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02",
+      bannerHome: "https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4",
       headerAcoCalor: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
+      fichaAnalise: "https://github.com/user-attachments/assets/bb36d0d4-ec36-4c81-af6d-828775d67620",
       pulsarium: "https://github.com/user-attachments/assets/6740cf64-d3ee-419e-8268-fae162727476",
+      pulsariumSuporte: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793",
       mechanicNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
       bankerNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
       wormDefeated: "https://github.com/user-attachments/assets/f9873c72-9ae1-42d5-8dd9-2ef7679a7450",
+      wormBoss: "https://github.com/user-attachments/assets/1281822e-7386-4466-a72e-a21016927528",
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
         leve: {
-          neutral: "https://github.com/user-attachments/assets/f2a5ba9c-07ce-410a-b747-4f0c52d00f24",
-          rebel: "https://github.com/user-attachments/assets/1c94d50d-862c-41d7-af70-d61c6eeb4dfe",
-          order: "https://github.com/user-attachments/assets/cd41a1f0-9b0a-4c6c-8e8d-4cc999d4f0bd"
+          neutral: "https://github.com/user-attachments/assets/d8874695-1dc7-4fd9-84e2-38fbebb21f46",
+          rebel: "https://github.com/user-attachments/assets/3c3f0a68-f6f9-4deb-a4d1-4be65a4e27e6",
+          order: "https://github.com/user-attachments/assets/c52156bb-576f-43c7-855a-851a850cc183"
         },
         medio: {
-          neutral: "https://github.com/user-attachments/assets/731ad019-4a19-4204-adcc-c3ca91bb6dcb",
-          rebel: "https://github.com/user-attachments/assets/ea987390-19cf-4f56-b2b0-c28467afb828",
-          order: "https://github.com/user-attachments/assets/3a3a3c00-19a0-4d6d-a7e6-cabb70b1919f"
+          neutral: "https://github.com/user-attachments/assets/68cb8d02-8faa-467d-b581-87c78f37cbc2",
+          rebel: "https://github.com/user-attachments/assets/814507df-a7a4-4a5f-93e3-03aad986059c",
+          order: "https://github.com/user-attachments/assets/d5e3fb1f-cfce-4386-bd67-43fba386ae12"
         },
         pesado: {
-          neutral: "https://github.com/user-attachments/assets/1e8a3bb5-9023-4f4d-b3fd-f512713a59cf",
-          rebel: "https://github.com/user-attachments/assets/875b0bd7-6811-4791-ae50-0ff78c98a372",
-          order: "https://github.com/user-attachments/assets/2879abeb-6474-4acf-b8eb-efc46b682a21"
+          neutral: "https://github.com/user-attachments/assets/ca01e446-dfa1-4942-8e59-6601a191ab5c",
+          rebel: "https://github.com/user-attachments/assets/1494d5c4-e568-4553-be08-ec6e60722cfc",
+          order: "https://github.com/user-attachments/assets/7e5d7ccf-2549-41c2-a260-df1c4537314d"
         },
         pesado_evo: {
-          neutral: "https://github.com/user-attachments/assets/f822c2e9-b431-4c64-9086-2ba8d1d499ba",
-          rebel: "https://github.com/user-attachments/assets/2ce0f890-5587-4aed-b3b2-4dbcdd160391",
-          order: "https://github.com/user-attachments/assets/e4bdf846-5971-4e2d-9b5f-e18c316be3eb"
+          neutral: "https://github.com/user-attachments/assets/f20abced-9af2-4f91-9642-6a17e3318186",
+          rebel: "https://github.com/user-attachments/assets/b1fc9f2e-05e8-4328-be80-127dc7f3a2ab",
+          order: "https://github.com/user-attachments/assets/2bdd4d92-bc3d-4e94-951c-fee40a3c97be"
         }
       },
       enemies: {
-        verme_blindado: "https://github.com/user-attachments/assets/ea8f1645-5aa9-4ecd-8454-ae89bc72b5fa",
-        verme_magma: "https://github.com/user-attachments/assets/ede8c880-dd99-4f3a-a944-d640ec992194",
-        torres: "https://github.com/user-attachments/assets/d630d3a1-c2fc-4e53-ba86-4e16e0899c8e",
-        batedor: "https://github.com/user-attachments/assets/4710911c-6c3c-4aad-8209-d86359e4f626",
-        mech_rival: "https://github.com/user-attachments/assets/daccaf36-4273-4a33-9aca-56201c92734f"
+        verme_blindado: "https://github.com/user-attachments/assets/14ca2849-abd2-43f4-8589-eb5744442ab4",
+        verme_magma: "https://github.com/user-attachments/assets/4422cdd1-a50c-423f-aa4e-8a943be08497",
+        torres: "https://github.com/user-attachments/assets/542392f4-6db8-46dd-a018-cab67dd5f5e1",
+        batedor: "https://github.com/user-attachments/assets/e51070f4-da76-4cca-af3d-cb9a020d07c9",
+        mech_rival: "https://github.com/user-attachments/assets/48536bb1-d907-4ba8-8860-e3c88249f1e6",
+        verme_perfurador: "https://github.com/user-attachments/assets/14ca2849-abd2-43f4-8589-eb5744442ab4",
+        verme_cospe_acido: "https://github.com/user-attachments/assets/328d9840-c98f-4614-b75b-59a4c37d2f99",
+        verme_centopeia: "https://github.com/user-attachments/assets/d316a924-487c-4eae-b9ab-d7ddaafe6314",
+        verme_eletro_plasma: "https://github.com/user-attachments/assets/c6604e6c-ab2e-491e-aad6-a9cd7ff54f3e",
+        sanguessuga_escoria: "https://github.com/user-attachments/assets/6c0f3537-d5e9-4ff0-8b53-d4c483897413",
+        verme_criogenico: "https://github.com/user-attachments/assets/fdf5e566-527d-4599-a576-e85504f53380",
+        serpe_lodo: "https://github.com/user-attachments/assets/834e25b6-98e1-4bff-9c3f-810bb91e492e",
+        drone_serra: "https://github.com/user-attachments/assets/e73cda0f-e1aa-45fa-8c92-1d6c5f7dd352",
+        torre_morteiro: "https://github.com/user-attachments/assets/caac10e9-de9b-41e4-86d4-4f832c908a88",
+        drone_lanca_chamas: "https://github.com/user-attachments/assets/0fdc1236-7676-4f0c-86b1-8922fce714fa",
+        mech_impositor: "https://github.com/user-attachments/assets/b1d389fa-46de-4790-a60d-db3f174eb582",
+        mech_foguetes: "https://github.com/user-attachments/assets/d0499fbd-fdf5-46ef-9754-af5cd2557c2c",
+        robo_aranha: "https://github.com/user-attachments/assets/7f459305-361f-4ce8-b1fd-daa95c339bdf",
+        torre_tesla: "https://github.com/user-attachments/assets/bc7a9f3f-31bf-437a-9756-ed17b428db07",
+        strider_railgun: "https://github.com/user-attachments/assets/9d64005b-d477-4241-aec4-e34e5c55836f",
+        drone_bombas: "https://github.com/user-attachments/assets/dc0fe496-87f5-4add-8e89-cb6f9aac235b",
+        mech_fornalha: "https://github.com/user-attachments/assets/79dee413-a75f-4385-8a8a-561785832827",
+        torre_gatling: "https://github.com/user-attachments/assets/42f6a2d5-26f7-4dc3-a986-b75d3ae0ebb0",
+        mech_hazmat: "https://github.com/user-attachments/assets/9ccc1fa7-a088-466f-897b-a9046056c86c"
       }
     };
+
+    const PILOT_PORTRAITS = [
+      // Base Portraits (Available from Level 1)
+      { id: "pilot_default", name: "Veterano Padrão", category: "base", reqFaction: "any", url: ASSETS.pilot },
+      { id: "base_m1", name: "Artilheiro Veterano", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-homem-01.jpg" },
+      { id: "base_m2", name: "Comandante Tático", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-homem-02.jpg" },
+      { id: "base_m3", name: "Especialista Térmico", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-homem-03.jpg" },
+      { id: "base_m4", name: "Engenheiro de Blindagem", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-homem-04.jpg" },
+      { id: "base_f1", name: "Batedora de Frente", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-01.jpg" },
+      { id: "base_f2", name: "Engenheira Veterana", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-02.jpg" },
+      { id: "base_f3", name: "Analista Tática", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-03.jpg" },
+      { id: "base_f4", name: "Especialista em Artilharia", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-04.jpg" },
+      { id: "base_f5", name: "Piloto de Reconhecimento", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-05.jpg" },
+      { id: "base_f6", name: "Técnica de Hangar FL-01", category: "base", reqFaction: "any", url: "./pilotos/piloto-base-mulher-06.jpg" },
+
+      // Faction Exclusive Portraits (Unlocked at Level 10+ when joining a Faction)
+      { id: "reb_f1", name: "Insurgente da Irmandade", category: "rebel", reqFaction: "rebel", url: "./pilotos/piloto-rebelde-mulher-01.jpg" },
+      { id: "reb_m1", name: "Saqueador da Irmandade", category: "rebel", reqFaction: "rebel", url: "./pilotos/piloto-rebelde-homem-01.jpg" },
+      { id: "reb_m2", name: "Veterano das Fendas", category: "rebel", reqFaction: "rebel", url: "./pilotos/piloto-rebelde-homem-02.jpg" },
+      { id: "ord_f1", name: "Oficial da Hegemonia", category: "order", reqFaction: "order", url: "./pilotos/piloto-ordem-mulher-01.jpg" },
+      { id: "ord_m1", name: "Comandante da Hegemonia", category: "order", reqFaction: "order", url: "./pilotos/piloto-ordem-homem-01.jpg" }
+    ];
+
+
+    /* =========================================================================
+       AVATAR CAROUSEL MODAL LOGIC
+    ========================================================================= */
+    let avatarCarouselIdx = 0;
+    let avatarHighlighted = false;
+
+    function getUnlockedAvatarsList() {
+      return PILOT_PORTRAITS.filter(p => {
+        if (p.reqFaction === "any") return true;
+        return state.level >= 10 && state.faction === p.reqFaction;
+      });
+    }
+
+    function openAvatarModal() {
+      const list = getUnlockedAvatarsList();
+      const curIdx = list.findIndex(p => p.id === (state.pilotPortraitId || "pilot_default"));
+      avatarCarouselIdx = curIdx >= 0 ? curIdx : 0;
+      avatarHighlighted = false;
+      renderAvatarCarousel();
+      document.getElementById("avatarModal").classList.add("open");
+    }
+
+    function closeAvatarModal() {
+      avatarHighlighted = false;
+      document.getElementById("avatarModal").classList.remove("open");
+    }
+
+    function stepAvatarCarousel(dir) {
+      const list = getUnlockedAvatarsList();
+      if (!list.length) return;
+      avatarCarouselIdx = (avatarCarouselIdx + dir + list.length) % list.length;
+      avatarHighlighted = false;
+      renderAvatarCarousel();
+    }
+
+    function toggleHighlightCurrentAvatar() {
+      avatarHighlighted = true;
+      renderAvatarCarousel();
+    }
+
+    function confirmSelectedAvatar() {
+      const list = getUnlockedAvatarsList();
+      const chosen = list[avatarCarouselIdx];
+      if (!chosen) return;
+      selectPilotPortrait(chosen.id);
+      closeAvatarModal();
+    }
+
+    function renderAvatarCarousel() {
+      const list = getUnlockedAvatarsList();
+      const item = list[avatarCarouselIdx] || PILOT_PORTRAITS[0];
+      document.getElementById("avatarCarouselTitle").textContent = item.name;
+      document.getElementById("avatarCarouselCounter").textContent = `${avatarCarouselIdx + 1} / ${list.length}`;
+      const imgEl = document.getElementById("avatarCarouselImg");
+      imgEl.src = item.url;
+
+      const stageEl = document.getElementById("avatarCarouselStage");
+      stageEl.classList.toggle("selected", avatarHighlighted);
+      document.getElementById("avatarConfirmWrap").style.display = avatarHighlighted ? "block" : "none";
+      document.getElementById("avatarCarouselHint").innerHTML = avatarHighlighted
+        ? `<span style="color:#ffd166; font-weight:700;">✨ Avatar destacado! Clique em "Selecionar" para aplicar ao perfil.</span>`
+        : `Clique na imagem para destacar e liberar o botão <strong>Selecionar</strong>.`;
+    }
+
+    function getPilotPortraitUrl() {
+      const id = (state && state.pilotPortraitId) || "pilot_default";
+      const found = PILOT_PORTRAITS.find(p => p.id === id) || PILOT_PORTRAITS[0];
+      // Enforce faction lock if player isn't in that faction / level 10+
+      if (found.reqFaction !== "any" && (state.level < 10 || state.faction !== found.reqFaction)) {
+        return ASSETS.pilot;
+      }
+      return found.url;
+    }
+
+    function selectPilotPortrait(portraitId) {
+      const p = PILOT_PORTRAITS.find(x => x.id === portraitId);
+      if (!p) return;
+      if (p.reqFaction !== "any") {
+        if (state.level < 10) return alert("Retratos exclusivos de facção são liberados a partir do Nível 10!");
+        if (state.faction !== p.reqFaction) {
+          const fname = p.reqFaction === "rebel" ? "Irmandade Rebelde" : "Ordem da Hegemonia";
+          return alert(`Este retrato pertence exclusivamente aos pilotos da facção ${fname}!`);
+        }
+      }
+      state.pilotPortraitId = portraitId;
+      saveState();
+      renderAll();
+    }
 
     const MECH_CATALOG = [
       {
@@ -799,8 +1433,9 @@
       { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "https://github.com/user-attachments/assets/0681f4bb-354f-4dae-b4a2-cbd0d964d472" },
 
       { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "https://github.com/user-attachments/assets/794a0d0e-889c-4b1a-8cca-dcc52c48ce98" },
-      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "https://github.com/user-attachments/assets/1f405e85-864b-4bd3-a15b-11cc17ce64f6" }
-    ];
+      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "https://github.com/user-attachments/assets/1f405e85-864b-4bd3-a15b-11cc17ce64f6" },
+      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 22, heatGen: 24, specialBossLoot: true, img: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793" }
+    ]];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
     const MISSIONS_DATA = [
@@ -817,12 +1452,41 @@
       { id: "ord_patrulha", faction: "order", name: "Expurgo de Perímetro Hostil", specialty: "combate", tag: "+15% Chance Combate", baseCredits: 265, basePulsarium: 4, baseScrap: 20, ambushBonus: 0.15, desc: "Varredura ofensiva contra células insurgentes e criaturas do subsolo." }
     ];
 
+    const WORM_BOSS_DEF = {
+      id: "leviata_verme_supremo",
+      name: "Leviatã Verme Supremo",
+      isBoss: true,
+      powerBase: 265,
+      skill: "Cataclisma Magmático & Mandíbulas Sísmicas (alto impacto e calor extremo)",
+      story: "A terra ruge como um trovão contínuo e colunas inteiras desabam ao redor. Da cratera incandescente ergue-se o colosso ancestral dos túneis, com chifres de obsidiana e placas fundidas em magma puro. O próprio subsolo parece obedecer ao seu rugido ensurdecedor.",
+      img: ASSETS.wormBoss
+    };
+
     const ENEMIES_POOL = [
-      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", img: ASSETS.enemies.verme_blindado },
-      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", img: ASSETS.enemies.verme_magma },
-      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", img: ASSETS.enemies.torres },
-      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", img: ASSETS.enemies.batedor },
-      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", img: ASSETS.enemies.mech_rival }
+      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara segundos antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto uma mandíbula gotejando ácido emerge da fenda. O verme já sente o calor do seu reator e bloqueia a rota de extração.", img: ASSETS.enemies.verme_blindado },
+      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar dentro do túnel fica irrespirável quando fendas incandescentes iluminam a rocha. Sob uma onda de calor sufocante, a criatura arrasta sua couraça vulcânica para cortar sua passagem, pronta para superaquecer seus sistemas antes do primeiro disparo.", img: ASSETS.enemies.verme_magma },
+      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores infravermelhos varrem a névoa cinzenta e travam na silhueta do seu chassi. Três cúpulas blindadas emergem do concreto com um zumbido hidráulico, cruzando miras laser sobre a sua rota de retorno. Não há como passar sem enfrentar fogo pesado.", img: ASSETS.enemies.torres },
+      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma sombra ágil salta dos destroços enquanto um drone de reconhecimento mergulha dos céus marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade, tentando imobilizar seus propulsores antes que você alcance a zona segura.", img: ASSETS.enemies.batedor },
+      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge detrás de um contêiner tombado, já com os canhões em posição de tiro. Pelo canal aberto, uma voz rouca avisa que a carga agora pertence ao esquadrão dele — e abre fogo sem esperar resposta.", img: ASSETS.enemies.mech_rival },
+      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico ensurdecedor vibra nos pedais da cabine segundos antes da parede explodir em estilhaços. Mandíbulas rotativas de aço trituram concreto e vergalhões enquanto a criatura avança em linha reta, transformando o corredor em uma armadilha sem saída.", img: ASSETS.enemies.verme_perfurador },
+      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o pavimento metálico ao redor dos seus pés. Das sombras do duto surgem bolsas bioluminescentes pulsando em verde tóxico, seguidas por um silvo agudo que anuncia uma rajada capaz de dissolver blindagens.", img: ASSETS.enemies.verme_cospe_acido },
+      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio abandonado. Uma criatura grotesca, coberta por chapas de tanques soldados à própria carapaça, serpenteia entre as ruínas e bloqueia o portão com suas mandíbulas de ferro.", img: ASSETS.enemies.verme_centopeia },
+      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água acumulada no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores destruídos, o verme absorve descargas elétricas e dispara arcos de plasma diretamente contra os sensores do seu mech.", img: ASSETS.enemies.verme_eletro_plasma },
+      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma e se ergue em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas tentando agarrar seu chassi e drenar a energia do núcleo.", img: ASSETS.enemies.sanguessuga_escoria },
+      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela instantaneamente a umidade na sua viseira. Entre estalactites e dutos rompidos, a fera blindada libera jatos de pressão criogênica, pronta para travar suas articulações hidráulicas no frio extremo.", img: ASSETS.enemies.verme_criogenico },
+      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha violentamente antes que uma cabeça couraçada rompa a superfície viscosa. Olhos âmbar brilham em meio ao lodo corrosivo enquanto a criatura chicoteia a cauda, espalhando detritos químicos contra sua blindagem.", img: ASSETS.enemies.serpe_lodo },
+      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando em alta rotação corta o silêncio da poeira. Equipado com holofotes duplos e propulsores traseiros, o drone mergulha em rasante por entre os escombros, buscando rasgar as juntas das pernas do seu mech.", img: ASSETS.enemies.drone_serra },
+      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras de sacos de areia quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam lentamente sobre a base fortificada, preparando uma barragem capaz de abalar todo o terreno.", img: ASSETS.enemies.torre_morteiro },
+      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas incendiadas. Com dois projetores inclinados, o drone varre o solo com jatos contínuos de fogo líquido para forçar seu chassi ao superaquecimento.", img: ASSETS.enemies.drone_lanca_chamas },
+      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer o asfalto encharcado da viela industrial. Avançando atrás de um enorme escudo de aço rebitado, a unidade de contenção ergue seu bastão eletrificado e bloqueia completamente a passagem estreita.", img: ASSETS.enemies.mech_impositor },
+      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um único visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar toda a área com explosões em cadeia.", img: ASSETS.enemies.mech_foguetes },
+      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e pilhas de peças desmontadas, seis pernas articuladas se erguem do piso gradeado da oficina. O autômato abandona a chapa que soldava e vira seus sensores alaranjados para defender seu território de sucata.", img: ASSETS.enemies.robo_aranha },
+      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto avançado fica carregado de estática até os cabelos arrepiarem. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em uma zona mortal de alta voltagem.", img: ASSETS.enemies.torre_tesla },
+      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas e esguias no alto da escarpa, um feixe vermelho de telemetria encontra o centro do seu cockpit. O atirador de elite estabiliza seu longo canhão eletromagnético, pronto para disparar projéteis hipersônicos à distância.", img: ASSETS.enemies.strider_railgun },
+      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores protegidos por gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam presos sob sua fuselagem. O drone mergulha em rota de colisão calculada, tentando detonar sua carga bem ao lado do seu chassi.", img: ASSETS.enemies.drone_bombas },
+      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso industrial. Arrastando um martelo de escória do tamanho de um vagão, o bruto avança por entre as caldeiras para esmagar sua blindagem no combate corpo a corpo.", img: ASSETS.enemies.mech_fornalha },
+      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por uma couraça angular e alimentado por longas fitas de munição, o canhão rotativo começa a girar com um rugido ensurdecedor. Traçantes cortam a fumaça do campo de batalha tentando perfurar sua armadura sob uma chuva de projéteis.", img: ASSETS.enemies.torre_gatling },
+      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra do corredor devastado enquanto um cilindro de fluido tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo nos ombros, o autômato avança para neutralizar qualquer intruso.", img: ASSETS.enemies.mech_hazmat }
     ];
 
     const PILOT_SKILLS_DEF = [
@@ -856,6 +1520,7 @@
         level: 1,
         xp: 0,
         faction: "neutral", // 'neutral' | 'rebel' | 'order'
+        pilotPortraitId: "pilot_default",
         credits: 1800,
         pulsarium: 120,
         scrap: 450,
@@ -885,6 +1550,7 @@
         ],
         skills: { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 },
         missionsToday: 0,
+        normalMissionCombats: 0,
         activeMission: null,
         activeWork: null,
         arenaAp: 10,
@@ -907,6 +1573,7 @@
         const parsed = JSON.parse(raw);
         const merged = Object.assign(defaultPilotState(username), parsed);
         if (!merged.itemLevels || typeof merged.itemLevels !== "object") merged.itemLevels = {};
+        if (typeof merged.normalMissionCombats !== "number") merged.normalMissionCombats = 0;
         return merged;
       }
       return defaultPilotState(username);
@@ -988,6 +1655,20 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      const savedSessionUser = localStorage.getItem("acocalor_active_session_user");
+      if (savedSessionUser) {
+        currentUser = savedSessionUser;
+        state = loadState(savedSessionUser);
+        saveState();
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appContainer").style.display = "block";
+        applyFactionTheme();
+        processPassiveRegenAndTimers();
+        rerollArenaOpponents(true);
+        renderAll();
+        return;
+      }
+
       const vid = document.getElementById("introVideo");
       const noticeEl = document.getElementById("introFallbackNotice");
       if (vid) {
@@ -1031,6 +1712,7 @@
       if (localStorage.getItem("acocalor_v11_acc_" + u)) return alert("Este codinome já está registrado.");
       localStorage.setItem("acocalor_v11_acc_" + u, JSON.stringify({ user: u, pass: p }));
       currentUser = u;
+      localStorage.setItem('acocalor_active_session_user', u);
       state = defaultPilotState(u);
       saveState();
       enterGame();
@@ -1049,6 +1731,7 @@
         if (acc.pass && p && acc.pass !== p) return alert("Senha incorreta.");
       }
       currentUser = u;
+      localStorage.setItem('acocalor_active_session_user', u);
       state = loadState(u);
       saveState();
       enterGame();
@@ -1056,6 +1739,7 @@
 
     function logoutPilot() {
       saveState();
+      localStorage.removeItem('acocalor_active_session_user');
       currentUser = null;
       document.getElementById("appContainer").style.display = "none";
       document.getElementById("authScreen").style.display = "flex";
@@ -1453,12 +2137,19 @@
       // REQ 14 & 19: +30% ambush chance + 15% if combat specialty
       const baseAmbushChance = 0.25 + 0.30 + (m.ambushBonus || 0);
       if (Math.random() < baseAmbushChance) {
-        const enemy = ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
-        const enemyPower = Math.round(enemy.powerBase * (0.85 + state.level * 0.14));
+        state.normalMissionCombats = (state.normalMissionCombats || 0) + 1;
+        const isBoss = state.normalMissionCombats >= 50;
+        const enemy = isBoss
+          ? Object.assign({}, WORM_BOSS_DEF)
+          : ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
+        const enemyPower = isBoss
+          ? Math.round(enemy.powerBase * (1.15 + state.level * 0.16))
+          : Math.round(enemy.powerBase * (0.85 + state.level * 0.14));
         pendingAmbush = {
           mission: m,
           enemy,
           enemyPower,
+          isBossEncounter: isBoss,
           rewards: { credits, pulsarium, scrap }
         };
         saveState();
@@ -1479,6 +2170,329 @@
         <div class="pill pulsarium" style="margin-bottom:6px;">Pulsarium extraído: <strong>+${pulsarium}</strong></div>
         <div class="pill scrap">Sucata coletada: <strong>+${scrap}</strong></div>
       `);
+    }
+
+
+    /* =========================================================================
+       DYNAMIC TURN-BY-TURN COMBAT ENGINE (3s PER HIT + VISUAL FX + SUMMARY)
+    ========================================================================= */
+    let activeCombatSession = null;
+
+    function getPlayerEquippedWeaponsList() {
+      const list = [];
+      state.equippedItems.forEach(eq => {
+        const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
+        if (it && it.type === "weapon") {
+          const sc = getScaledItemValues(it);
+          list.push({ name: it.name, dmg: sc.dmg });
+        }
+      });
+      if (!list.length) {
+        list.push({ name: "Metralhadora Auxiliar de Chassi", dmg: Math.max(12, Math.round(getComputedStats().totalDmg * 0.5)) });
+      }
+      return list;
+    }
+
+    function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons, forcedVictory }) {
+      const turns = [];
+      let pHp = playerMaxPool;
+      let eHp = enemyMaxPool;
+      let pArmorRem = playerArmor;
+      let eArmorRem = enemyArmor;
+      let totalDmgDealt = 0;
+      let totalDmgTaken = 0;
+
+      const maxRounds = 10;
+      for (let r = 1; r <= maxRounds && pHp > 0 && eHp > 0; r++) {
+        // 1) Player Turn
+        const pw = playerWeapons[(r - 1) % playerWeapons.length];
+        const pHitChance = Math.min(0.92, Math.max(0.68, 0.78 + (playerPower - enemyPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+        const pHitRoll = Math.random();
+        if (pHitRoll > pHitChance && !(r === maxRounds && forcedVictory)) {
+          turns.push({
+            attacker: "player",
+            weapon: pw.name,
+            outcome: "miss",
+            blocked: 0,
+            dealt: 0,
+            pHp, eHp
+          });
+        } else {
+          const rawAtk = Math.round((pw.dmg + playerPower * 0.22) * (0.88 + Math.random() * 0.28) * (forcedVictory ? 1.12 : 0.92));
+          let blocked = 0;
+          let dealt = rawAtk;
+          // 22% chance on early turns for armor to absorb the entire blow if enemy still has armor
+          if (eArmorRem > 0 && r <= 2 && Math.random() < 0.24 && !forcedVictory) {
+            blocked = rawAtk;
+            dealt = 0;
+            eArmorRem = Math.max(0, eArmorRem - Math.round(rawAtk * 0.5));
+          } else if (eArmorRem > 0) {
+            blocked = Math.min(eArmorRem, Math.round(rawAtk * 0.35));
+            eArmorRem = Math.max(0, eArmorRem - blocked);
+            dealt = Math.max(4, rawAtk - blocked);
+          }
+          // Guarantee finish on final round if forcedVictory
+          if (r === maxRounds && forcedVictory && eHp > dealt) {
+            dealt = eHp;
+          }
+          const isCrit = dealt > 0 && Math.random() < 0.28;
+          if (isCrit) dealt = Math.round(dealt * 1.45);
+          eHp = Math.max(0, eHp - dealt);
+          totalDmgDealt += dealt;
+          turns.push({
+            attacker: "player",
+            weapon: pw.name,
+            outcome: dealt === 0 ? "blocked" : "hit",
+            isCrit,
+            blocked,
+            dealt,
+            pHp, eHp
+          });
+        }
+
+        if (eHp <= 0) break;
+
+        // 2) Enemy Turn
+        const ew = enemyWeapons[(r - 1) % enemyWeapons.length];
+        const eHitChance = Math.min(0.90, Math.max(0.65, 0.76 + (enemyPower - playerPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+        const eHitRoll = Math.random();
+        if (eHitRoll > eHitChance && !(r === maxRounds && !forcedVictory)) {
+          turns.push({
+            attacker: "enemy",
+            weapon: ew,
+            outcome: "miss",
+            blocked: 0,
+            dealt: 0,
+            pHp, eHp
+          });
+        } else {
+          const rawEnemyAtk = Math.round((enemyPower * 0.28) * (0.88 + Math.random() * 0.28) * (forcedVictory ? 0.85 : 1.15));
+          let blocked = 0;
+          let dealt = rawEnemyAtk;
+          if (pArmorRem > 0 && r <= 3 && Math.random() < 0.26) {
+            blocked = rawEnemyAtk;
+            dealt = 0;
+            pArmorRem = Math.max(0, pArmorRem - Math.round(rawEnemyAtk * 0.5));
+          } else if (pArmorRem > 0) {
+            blocked = Math.min(pArmorRem, Math.round(rawEnemyAtk * 0.42));
+            pArmorRem = Math.max(0, pArmorRem - blocked);
+            dealt = Math.max(3, rawEnemyAtk - blocked);
+          }
+          // Prevent player death if forcedVictory is true
+          if (forcedVictory && pHp - dealt <= 0) {
+            dealt = Math.max(1, pHp - Math.max(8, Math.round(playerMaxPool * 0.12)));
+          }
+          // Guarantee enemy wins if !forcedVictory on final round
+          if (!forcedVictory && r === maxRounds && pHp > dealt) {
+            dealt = pHp;
+          }
+          const isCrit = dealt > 0 && Math.random() < 0.25;
+          if (isCrit) dealt = Math.round(dealt * 1.45);
+          pHp = Math.max(0, pHp - dealt);
+          totalDmgTaken += dealt;
+          turns.push({
+            attacker: "enemy",
+            weapon: ew,
+            outcome: dealt === 0 ? "blocked" : "hit",
+            isCrit,
+            blocked,
+            dealt,
+            pHp, eHp
+          });
+        }
+      }
+
+      return {
+        turns,
+        totalDmgDealt: Math.max(15, totalDmgDealt),
+        totalDmgTaken: Math.max(8, totalDmgTaken),
+        playerMaxPool,
+        enemyMaxPool
+      };
+    }
+
+    function triggerCombatVisualEffects(turn) {
+      const pWrap = document.getElementById("dynPlayerImgWrap");
+      const eWrap = document.getElementById("dynEnemyImgWrap");
+      const pFx = document.getElementById("dynPlayerFx");
+      const eFx = document.getElementById("dynEnemyFx");
+      const pDmgBadge = document.getElementById("dynPlayerDmgBadge");
+      const eDmgBadge = document.getElementById("dynEnemyDmgBadge");
+      if (!pWrap || !eWrap) return;
+
+      pWrap.classList.remove("anim-attack-right", "anim-hit-red", "anim-hit-crit", "anim-block-sparks", "anim-miss-dust");
+      eWrap.classList.remove("anim-attack-left", "anim-hit-red", "anim-hit-crit", "anim-block-sparks", "anim-miss-dust");
+      pFx.className = "fx-overlay";
+      pFx.textContent = "";
+      eFx.className = "fx-overlay";
+      eFx.textContent = "";
+      if (pDmgBadge) { pDmgBadge.className = "dmg-popup-badge"; pDmgBadge.textContent = ""; }
+      if (eDmgBadge) { eDmgBadge.className = "dmg-popup-badge"; eDmgBadge.textContent = ""; }
+      void pWrap.offsetWidth;
+
+      const attackerWrap = turn.attacker === "player" ? pWrap : eWrap;
+      const defenderWrap = turn.attacker === "player" ? eWrap : pWrap;
+      const defenderFx = turn.attacker === "player" ? eFx : pFx;
+      const defenderDmgBadge = turn.attacker === "player" ? eDmgBadge : pDmgBadge;
+
+      attackerWrap.classList.add(turn.attacker === "player" ? "anim-attack-right" : "anim-attack-left");
+
+      setTimeout(() => {
+        if (turn.outcome === "miss") {
+          defenderWrap.classList.add("anim-miss-dust");
+          defenderFx.textContent = "💨";
+          defenderFx.classList.add("fx-dust", "play");
+        } else if (turn.outcome === "blocked") {
+          defenderWrap.classList.add("anim-block-sparks");
+          defenderFx.textContent = "✨🛡";
+          defenderFx.classList.add("fx-sparks", "play");
+        } else {
+          defenderWrap.classList.add(turn.isCrit ? "anim-hit-crit" : "anim-hit-red");
+          defenderFx.textContent = turn.isCrit ? "⚡💥" : "💥";
+          defenderFx.classList.add("fx-hit", "play");
+          if (defenderDmgBadge) {
+            defenderDmgBadge.textContent = turn.isCrit ? `CRÍTICO! ${turn.dealt} de dano` : `${turn.dealt} de dano`;
+            defenderDmgBadge.className = "dmg-popup-badge show" + (turn.isCrit ? " crit" : "");
+            setTimeout(() => {
+              defenderDmgBadge.classList.remove("show", "crit");
+            }, 1000);
+          }
+        }
+      }, 160);
+    }
+
+    function appendCombatTurnLog(turn, turnNumber, playerName, enemyName) {
+      const feed = document.getElementById("dynCombatLogFeed");
+      const line = document.createElement("div");
+      const isPlayer = turn.attacker === "player";
+      line.className = "combat-log-line " + (isPlayer ? "" : "enemy-turn");
+
+      const atkLabel = isPlayer ? `🟢 <strong>${playerName}</strong>` : `🔴 <strong>${enemyName}</strong>`;
+      let detail = "";
+      if (turn.outcome === "miss") {
+        detail = `disparou <strong>${turn.weapon}</strong>, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)`;
+      } else if (turn.outcome === "blocked") {
+        detail = `disparou <strong>${turn.weapon}</strong> — <strong>BLOQUEADO TOTALMENTE</strong> pela blindagem (${turn.blocked} pts absorvidos, soltando faíscas)!`;
+      } else {
+        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} bloqueado pela blindagem)` : "";
+        const critPrefix = turn.isCrit ? `<strong style="color:#ffd166;">[ACERTO CRÍTICO!]</strong> ` : "";
+        detail = `disparou <strong>${turn.weapon}</strong> e <strong>ACERTOU</strong> ${critPrefix}causando <strong style="color:${turn.isCrit ? "#ffd166" : "#ff8585"};">${turn.dealt} de dano</strong>${blkInfo}!`;
+      }
+
+      line.innerHTML = `<span style="color:var(--text-muted);">[Turno ${turnNumber}]</span> ${atkLabel} ${detail}`;
+      feed.appendChild(line);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function startDynamicCombatModal({ title, playerName, playerImg, enemyName, enemyImg, simData, onFinishSummary }) {
+      if (activeCombatSession && activeCombatSession.timer) {
+        clearInterval(activeCombatSession.timer);
+      }
+
+      document.getElementById("dynCombatTitle").textContent = title;
+      document.getElementById("dynPlayerName").textContent = playerName;
+      document.getElementById("dynPlayerImg").src = playerImg;
+      document.getElementById("dynEnemyName").textContent = enemyName;
+      document.getElementById("dynEnemyImg").src = enemyImg;
+
+      document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${simData.playerMaxPool}/${simData.playerMaxPool}`;
+      document.getElementById("dynPlayerHpBar").style.width = "100%";
+      document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${simData.enemyMaxPool}/${simData.enemyMaxPool}`;
+      document.getElementById("dynEnemyHpBar").style.width = "100%";
+
+      const feed = document.getElementById("dynCombatLogFeed");
+      feed.innerHTML = `<div class="combat-log-line system-turn">⚡ Sensores travados! Iniciando troca de fogo entre ${playerName} e ${enemyName}...</div>`;
+
+      document.getElementById("skipDynCombatBtn").style.display = "inline-block";
+      document.getElementById("finishDynCombatBtn").style.display = "none";
+      document.getElementById("dynCombatTurnBadge").textContent = `Turno 0/${simData.turns.length}`;
+      document.getElementById("dynamicCombatModal").classList.add("open");
+
+      activeCombatSession = {
+        idx: 0,
+        simData,
+        playerName,
+        enemyName,
+        onFinishSummary,
+        timer: null
+      };
+
+      const executeStep = () => {
+        if (!activeCombatSession) return;
+        const s = activeCombatSession;
+        if (s.idx >= s.simData.turns.length) {
+          completeDynamicCombatPlayback();
+          return;
+        }
+        const turn = s.simData.turns[s.idx];
+        s.idx += 1;
+
+        document.getElementById("dynCombatTurnBadge").textContent = `Turno ${s.idx}/${s.simData.turns.length}`;
+        triggerCombatVisualEffects(turn);
+        appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
+
+        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
+        document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
+        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
+        document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
+
+        if (s.idx >= s.simData.turns.length) {
+          completeDynamicCombatPlayback();
+        }
+      };
+
+      // First turn fires after 600ms, then every 3000ms (3 seconds per hit)
+      setTimeout(() => {
+        if (!activeCombatSession) return;
+        executeStep();
+        if (activeCombatSession && activeCombatSession.idx < activeCombatSession.simData.turns.length) {
+          activeCombatSession.timer = setInterval(executeStep, 2000);
+        }
+      }, 600);
+    }
+
+    function completeDynamicCombatPlayback() {
+      if (!activeCombatSession) return;
+      if (activeCombatSession.timer) {
+        clearInterval(activeCombatSession.timer);
+        activeCombatSession.timer = null;
+      }
+      const feed = document.getElementById("dynCombatLogFeed");
+      const endLine = document.createElement("div");
+      endLine.className = "combat-log-line system-turn";
+      endLine.innerHTML = "🏁 Combate encerrado! Clique no botão abaixo para ver o resultado final e os espólios.";
+      feed.appendChild(endLine);
+      feed.scrollTop = feed.scrollHeight;
+
+      document.getElementById("dynCombatTurnBadge").textContent = "Combate Concluído";
+      document.getElementById("skipDynCombatBtn").style.display = "none";
+      document.getElementById("finishDynCombatBtn").style.display = "inline-block";
+    }
+
+    function skipDynamicCombat() {
+      if (!activeCombatSession) return;
+      const s = activeCombatSession;
+      if (s.timer) {
+        clearInterval(s.timer);
+        s.timer = null;
+      }
+      while (s.idx < s.simData.turns.length) {
+        const turn = s.simData.turns[s.idx];
+        s.idx += 1;
+        appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
+        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
+        document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
+        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
+        document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
+      }
+      completeDynamicCombatPlayback();
+    }
+
+    function proceedToCombatSummary() {
+      const cb = activeCombatSession ? activeCombatSession.onFinishSummary : null;
+      activeCombatSession = null;
+      document.getElementById("dynamicCombatModal").classList.remove("open");
+      if (cb) cb();
     }
 
     function resolveAmbushDecision(choice) {
@@ -1509,13 +2523,30 @@
         return;
       }
 
-      // FIGHT AMBUSH!
+      // FIGHT AMBUSH WITH TURN-BY-TURN DYNAMIC REPORT!
       const playerRoll = st.combatPower * (0.88 + Math.random() * 0.28);
       const enemyRoll = amb.enemyPower * (0.88 + Math.random() * 0.28);
       const victory = playerRoll >= enemyRoll;
 
-      const dmgDealt = Math.round(playerRoll * 0.85);
-      const dmgTaken = Math.round(enemyRoll * (victory ? 0.42 : 0.78));
+      const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
+      const simData = buildTurnByTurnCombat({
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        playerMaxPool: st.curHp + st.curArmor,
+        playerArmor: st.curArmor,
+        playerPower: st.combatPower,
+        playerWeapons: getPlayerEquippedWeaponsList(),
+        enemyName: amb.enemy.name,
+        enemyImg: amb.enemy.img,
+        enemyMaxPool: Math.max(90, Math.round(amb.enemyPower * 1.35)),
+        enemyArmor: Math.round(amb.enemyPower * 0.45),
+        enemyPower: amb.enemyPower,
+        enemyWeapons: [amb.enemy.skill.split("(")[0].trim(), "Investida Blindada", "Descarga Térmica"],
+        forcedVictory: victory
+      });
+
+      const dmgDealt = simData.totalDmgDealt;
+      const dmgTaken = simData.totalDmgTaken;
 
       // Apply persistent damage (REQ 4: NOT auto repaired)
       const armorAbsorbed = Math.min(st.curArmor, Math.round(dmgTaken * 0.65));
@@ -1525,70 +2556,94 @@
       state.mechCondition.energyLost = Math.min(st.maxEnergy, state.mechCondition.energyLost + 24);
       state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 34);
 
+      let doubleCredits = 0;
+      let bonusCardHtml = "";
+      let xpGained = 0;
+
       if (victory) {
-        // REQ 19: Double credits + EXCLUSIVELY ONE of: scrap OR rare item OR pulsarium
-        const doubleCredits = amb.rewards.credits * 2;
+        doubleCredits = amb.rewards.credits * 2;
         state.credits += doubleCredits;
-        gainXp(65 + state.level * 8);
+        xpGained = 65 + state.level * 8;
+        gainXp(xpGained);
 
         const rollBonus = Math.random();
-        let bonusLine = "";
-        if (rollBonus < 0.16) {
-          // Rare item drop
-          const eligible = ITEM_CATALOG.filter(i => i.reqLevel <= state.level + 2);
+        if (amb.isBossEncounter) {
+          const bossItem = ITEM_CATALOG.find(i => i.id === "nucleo_imperador_verme") || ITEM_CATALOG[ITEM_CATALOG.length - 1];
+          state.inventory.push({ uid: "boss_" + Date.now(), itemId: bossItem.id });
+          state.normalMissionCombats = 0;
+          bonusCardHtml = `<div class="reward-card rc-pulsarium" style="border-color:#ffd166;"><div class="rc-label">👑 Espólio do Chefe (Alto Valor)</div><div class="rc-val" style="font-size:14px; color:#ffd166;">${bossItem.name}</div></div>`;
+        } else if (rollBonus < 0.16) {
+          const eligible = ITEM_CATALOG.filter(i => !i.specialBossLoot && i.reqLevel <= state.level + 2);
           const wonItem = eligible[Math.floor(Math.random() * eligible.length)];
           state.inventory.push({ uid: "drop_" + Date.now(), itemId: wonItem.id });
-          bonusLine = `🎁 <strong>Espólio Raro Exclusivo:</strong> Peça <em>${wonItem.name}</em> enviada ao inventário!`;
+          bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🎁 Espólio Raro</div><div class="rc-val" style="font-size:14px;">${wonItem.name}</div></div>`;
         } else if (rollBonus < 0.58) {
           const extraScrap = Math.round(amb.rewards.scrap * 2.2);
           state.scrap += extraScrap;
-          bonusLine = `🔩 <strong>Espólio Exclusivo:</strong> +${extraScrap} Sucata recuperada dos destroços!`;
+          bonusCardHtml = `<div class="reward-card rc-scrap"><div class="rc-label">🔩 Sucata Extra</div><div class="rc-val">+${extraScrap}</div></div>`;
         } else {
           const extraPuls = Math.max(2, Math.round(amb.rewards.pulsarium * 2.0));
           state.pulsarium += extraPuls;
-          bonusLine = `🔮 <strong>Espólio Exclusivo:</strong> +${extraPuls} Pulsarium extraído do núcleo!`;
+          bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Pulsarium Extra</div><div class="rc-val">+${extraPuls}</div></div>`;
         }
-
-        saveState();
-        renderAll();
-        showReportModal("🏆 Vitória no Encontro Hostil!", `
-          <div style="display:grid; grid-template-columns:140px 1fr; gap:14px; align-items:center;">
-            <img src="${amb.enemy.id.startsWith('verme') ? ASSETS.wormDefeated : amb.enemy.img}" style="width:140px; height:140px; object-fit:cover; border-radius:8px; border:2px solid #3fb97d;" />
-            <div>
-              <span class="badge-ok badge" style="margin-bottom:6px;">ALVO NEUTRALIZADO</span>
-              <h4 style="color:#fff; margin-bottom:4px;">${amb.enemy.name} Derrotado</h4>
-              <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-                Você superou a habilidade <em>${amb.enemy.skill}</em> com disparos concentrados.
-              </p>
-              <div style="font-size:12px; margin-bottom:8px;">
-                💥 <strong>Dano Causado:</strong> ${dmgDealt} &nbsp;|&nbsp; 🛡 <strong>Dano Sofrido:</strong> ${dmgTaken}
-              </div>
-              <div class="pill credits" style="margin-bottom:6px;">Créditos em Dobro: <strong>+${doubleCredits}</strong></div>
-              <div style="font-size:12px; color:#ffd166;">${bonusLine}</div>
-            </div>
-          </div>
-        `);
-      } else {
-        saveState();
-        renderAll();
-        const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
-        showReportModal("💀 Mech Avariado em Combate!", `
-          <div style="display:grid; grid-template-columns:140px 1fr; gap:14px; align-items:center;">
-            <img src="${ASSETS.mechDefeated}" style="width:140px; height:140px; object-fit:cover; border-radius:8px; border:2px solid #e04848;" />
-            <div>
-              <span class="badge-warn badge" style="margin-bottom:6px;">DERROTA TÁTICA</span>
-              <h4 style="color:#ff8585; margin-bottom:4px;">Seu Chassi Foi Sobrepujado</h4>
-              <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-                <strong>${amb.enemy.name}</strong> explorou <em>${amb.enemy.skill}</em> e forçou a ejeção da carga.
-              </p>
-              <div style="font-size:12px; margin-bottom:8px;">
-                💥 <strong>Dano Causado:</strong> ${dmgDealt} &nbsp;|&nbsp; 🛡 <strong>Dano Sofrido:</strong> ${dmgTaken}
-              </div>
-              <p style="font-size:12px; color:#f6c453;">⚠ Seu mech permanece danificado. Utilize o botão <strong>Consertar Mech</strong> no topo ou na oficina do mecânico.</p>
-            </div>
-          </div>
-        `);
       }
+
+      saveState();
+      renderAll();
+
+      startDynamicCombatModal({
+        title: `⚔ Interceptação Hostil — ${amb.mission.name}`,
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        enemyName: amb.enemy.name,
+        enemyImg: amb.enemy.img,
+        simData,
+        onFinishSummary: () => {
+          if (victory) {
+            showReportModal("🏆 Vitória no Encontro Hostil!", `
+              <div class="summary-hero-win">
+                <div style="display:grid; grid-template-columns:145px 1fr; gap:16px; align-items:center;">
+                  <img src="${amb.enemy.id.startsWith('verme') ? ASSETS.wormDefeated : amb.enemy.img}" style="width:145px; height:145px; object-fit:cover; border-radius:10px; border:2px solid #3fb97d; box-shadow:0 0 18px rgba(63,185,125,0.4);" />
+                  <div>
+                    <span class="badge-ok badge" style="margin-bottom:6px; font-size:12px;">ALVO NEUTRALIZADO</span>
+                    <h3 style="color:#ffffff; margin-bottom:4px; font-size:18px;">${amb.enemy.name} Derrotado!</h3>
+                    <p style="font-size:13px; color:#d2dce8;">
+                      Você superou <em>${amb.enemy.skill}</em> e garantiu os espólios dobrados da operação.
+                    </p>
+                  </div>
+                </div>
+                <div class="reward-grid">
+                  <div class="reward-card rc-dmg"><div class="rc-label">💥 Dano Causado</div><div class="rc-val">${dmgDealt}</div></div>
+                  <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff9e9e;">${dmgTaken}</div></div>
+                  <div class="reward-card rc-credits"><div class="rc-label">💰 Créditos (2x)</div><div class="rc-val">+${doubleCredits} cr</div></div>
+                  ${bonusCardHtml}
+                  <div class="reward-card"><div class="rc-label">⭐ Experiência</div><div class="rc-val" style="color:#6ee7b7;">+${xpGained} XP</div></div>
+                </div>
+              </div>
+            `);
+          } else {
+            showReportModal("💀 Mech Avariado em Combate!", `
+              <div class="summary-hero-lose">
+                <div style="display:grid; grid-template-columns:145px 1fr; gap:16px; align-items:center;">
+                  <img src="${ASSETS.mechDefeated}" style="width:145px; height:145px; object-fit:cover; border-radius:10px; border:2px solid #e04848; box-shadow:0 0 18px rgba(224,72,72,0.45);" />
+                  <div>
+                    <span class="badge-warn badge" style="margin-bottom:6px; font-size:12px;">DERROTA TÁTICA</span>
+                    <h3 style="color:#ff9e9e; margin-bottom:4px; font-size:18px;">Seu Chassi Foi Sobrepujado</h3>
+                    <p style="font-size:13px; color:#e5d4d6;">
+                      <strong>${amb.enemy.name}</strong> explorou <em>${amb.enemy.skill}</em> e forçou a ejeção da carga.
+                    </p>
+                  </div>
+                </div>
+                <div class="reward-grid">
+                  <div class="reward-card rc-dmg"><div class="rc-label">💥 Dano Causado</div><div class="rc-val">${dmgDealt}</div></div>
+                  <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff8585;">${dmgTaken}</div></div>
+                </div>
+                <p style="font-size:12px; color:#ffd66b; margin-top:12px;">⚠ Seu mech permanece danificado. Utilize o botão <strong>Consertar Mech</strong> no topo ou na oficina do mecânico.</p>
+              </div>
+            `);
+          }
+        }
+      });
     }
 
     /* =========================================================================
@@ -1651,8 +2706,25 @@
       const oppScore = opp.power * (0.9 + Math.random() * 0.25);
       const win = myScore >= oppScore;
 
-      const dmgDealt = Math.round(myScore * 0.8);
-      const dmgTaken = Math.round(oppScore * (win ? 0.45 : 0.82));
+      const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
+      const simData = buildTurnByTurnCombat({
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        playerMaxPool: st.curHp + st.curArmor,
+        playerArmor: st.curArmor,
+        playerPower: st.combatPower,
+        playerWeapons: getPlayerEquippedWeaponsList(),
+        enemyName: `${opp.name} (${opp.mechDef.name})`,
+        enemyImg: opp.img,
+        enemyMaxPool: opp.mechDef.baseHp + opp.mechDef.baseArmor,
+        enemyArmor: opp.mechDef.baseArmor,
+        enemyPower: opp.power,
+        enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"],
+        forcedVictory: win
+      });
+
+      const dmgDealt = simData.totalDmgDealt;
+      const dmgTaken = simData.totalDmgTaken;
 
       // Persistent damage (REQ 4)
       const armorAbs = Math.min(st.curArmor, Math.round(dmgTaken * 0.6));
@@ -1671,47 +2743,69 @@
         }
       }
 
+      let lootedCredits = 0;
+      let xpGained = 0;
       if (win) {
-        // REQ 6: Surprise loot of 8% of opponent's hidden credits (capped at 1000 + lvl*10)
         const cap = 1000 + state.level * 10;
-        const lootedCredits = Math.min(cap, Math.round(opp.hiddenCredits * 0.08));
+        lootedCredits = Math.min(cap, Math.round(opp.hiddenCredits * 0.08));
         state.credits += lootedCredits;
-        gainXp(50 + opp.level * 6);
-        saveState();
-        renderAll();
-        showReportModal("⚔ Vitória na Arena PVP!", `
-          <div style="display:grid; grid-template-columns:140px 1fr; gap:14px; align-items:center;">
-            <img src="${opp.img}" style="width:140px; height:140px; object-fit:cover; border-radius:8px; border:2px solid #3fb97d; filter:grayscale(0.6) brightness(0.8);" />
-            <div>
-              <span class="badge-ok badge" style="margin-bottom:6px;">ADVERSÁRIO DERROTADO</span>
-              <h4 style="color:#fff; margin-bottom:4px;">${opp.name} (Nível ${opp.level})</h4>
-              <div style="font-size:12px; margin-bottom:8px;">
-                💥 <strong>Dano Causado:</strong> ${dmgDealt} &nbsp;|&nbsp; 🛡 <strong>Dano Sofrido:</strong> ${dmgTaken}
-              </div>
-              <div class="pill credits" style="margin-bottom:6px;">Pilhagem Surpresa (8%): <strong>+${lootedCredits} Créditos</strong></div>
-              ${pulsariumDelta > 0 ? `<div class="pill pulsarium">Aposta Vencida: <strong>+${pulsariumDelta} Pulsarium</strong></div>` : ""}
-            </div>
-          </div>
-        `);
-      } else {
-        saveState();
-        renderAll();
-        const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
-        showReportModal("💥 Derrota na Arena PVP!", `
-          <div style="display:grid; grid-template-columns:140px 1fr; gap:14px; align-items:center;">
-            <img src="${ASSETS.mechDefeated}" style="width:140px; height:140px; object-fit:cover; border-radius:8px; border:2px solid #e04848;" />
-            <div>
-              <span class="badge-warn badge" style="margin-bottom:6px;">CHASSI ABATIDO</span>
-              <h4 style="color:#ff8585; margin-bottom:4px;">Derrotado por ${opp.name}</h4>
-              <div style="font-size:12px; margin-bottom:8px;">
-                💥 <strong>Dano Causado:</strong> ${dmgDealt} &nbsp;|&nbsp; 🛡 <strong>Dano Sofrido:</strong> ${dmgTaken}
-              </div>
-              ${pulsariumDelta < 0 ? `<div class="pill pulsarium" style="margin-bottom:6px;">Aposta Perdida: <strong>${pulsariumDelta} Pulsarium</strong></div>` : ""}
-              <p style="font-size:12px; color:#f6c453;">⚠ Repare seu mech no Hangar antes do próximo duelo.</p>
-            </div>
-          </div>
-        `);
+        xpGained = 50 + opp.level * 6;
+        gainXp(xpGained);
       }
+
+      saveState();
+      renderAll();
+
+      startDynamicCombatModal({
+        title: `⚔ Duelo na Arena PVP — vs ${opp.name}`,
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        enemyName: `${opp.name} (${opp.mechDef.name})`,
+        enemyImg: opp.img,
+        simData,
+        onFinishSummary: () => {
+          if (win) {
+            showReportModal("⚔ Vitória na Arena PVP!", `
+              <div class="summary-hero-win">
+                <div style="display:grid; grid-template-columns:145px 1fr; gap:16px; align-items:center;">
+                  <img src="${opp.img}" style="width:145px; height:145px; object-fit:cover; border-radius:10px; border:2px solid #3fb97d; filter:grayscale(0.55) brightness(0.85);" />
+                  <div>
+                    <span class="badge-ok badge" style="margin-bottom:6px; font-size:12px;">ADVERSÁRIO DERROTADO</span>
+                    <h3 style="color:#ffffff; margin-bottom:4px; font-size:18px;">${opp.name} (Nível ${opp.level})</h3>
+                    <p style="font-size:13px; color:#d2dce8;">Duelo concluído na Arena com superioridade tática e pilhagem garantida.</p>
+                  </div>
+                </div>
+                <div class="reward-grid">
+                  <div class="reward-card rc-dmg"><div class="rc-label">💥 Dano Causado</div><div class="rc-val">${dmgDealt}</div></div>
+                  <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff9e9e;">${dmgTaken}</div></div>
+                  <div class="reward-card rc-credits"><div class="rc-label">💰 Pilhagem (8%)</div><div class="rc-val">+${lootedCredits} cr</div></div>
+                  ${pulsariumDelta > 0 ? `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Aposta Vencida</div><div class="rc-val">+${pulsariumDelta} Pul</div></div>` : ""}
+                  <div class="reward-card"><div class="rc-label">⭐ Experiência</div><div class="rc-val" style="color:#6ee7b7;">+${xpGained} XP</div></div>
+                </div>
+              </div>
+            `);
+          } else {
+            showReportModal("💥 Derrota na Arena PVP!", `
+              <div class="summary-hero-lose">
+                <div style="display:grid; grid-template-columns:145px 1fr; gap:16px; align-items:center;">
+                  <img src="${ASSETS.mechDefeated}" style="width:145px; height:145px; object-fit:cover; border-radius:10px; border:2px solid #e04848; box-shadow:0 0 18px rgba(224,72,72,0.45);" />
+                  <div>
+                    <span class="badge-warn badge" style="margin-bottom:6px; font-size:12px;">CHASSI ABATIDO</span>
+                    <h3 style="color:#ff9e9e; margin-bottom:4px; font-size:18px;">Derrotado por ${opp.name}</h3>
+                    <p style="font-size:13px; color:#e5d4d6;">Seu mech sofreu danos severos no confronto da Arena.</p>
+                  </div>
+                </div>
+                <div class="reward-grid">
+                  <div class="reward-card rc-dmg"><div class="rc-label">💥 Dano Causado</div><div class="rc-val">${dmgDealt}</div></div>
+                  <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff8585;">${dmgTaken}</div></div>
+                  ${pulsariumDelta < 0 ? `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Aposta Perdida</div><div class="rc-val">${pulsariumDelta} Pul</div></div>` : ""}
+                </div>
+                <p style="font-size:12px; color:#ffd66b; margin-top:12px;">⚠ Repare seu mech no Hangar antes do próximo duelo.</p>
+              </div>
+            `);
+          }
+        }
+      });
     }
 
     /* =========================================================================
@@ -1869,7 +2963,7 @@
         title: "Executando simulação neural de combate...",
         subtitle: `${def.name} → Nível ${curLvl + 1}`,
         doneText: "Habilidade aprimorada!",
-        img: ASSETS.pilot,
+        img: getPilotPortraitUrl(),
         onComplete: () => {
           state.credits -= cost;
           state.skills[skillKey] = curLvl + 1;
@@ -2015,6 +3109,166 @@
       document.getElementById(tabId).classList.add("active");
       if (btn) btn.classList.add("active");
       renderAll();
+    }
+
+
+    setInterval(() => {
+      if (!state || !state.activeMission) return;
+      const remSec = Math.max(0, Math.ceil((state.activeMission.endTs - Date.now()) / 1000));
+      const mins = String(Math.floor(remSec / 60)).padStart(2, "0");
+      const secs = String(remSec % 60).padStart(2, "0");
+      const cdEl = document.getElementById("missionLiveCountdown");
+      if (cdEl) cdEl.textContent = `${mins}:${secs}`;
+      const btnEl = document.getElementById("claimMissionBtn");
+      if (btnEl && remSec === 0 && btnEl.disabled) {
+        btnEl.disabled = false;
+        btnEl.textContent = "Finalizar & Colher Espólios";
+      }
+    }, 1000);
+
+
+    /* =========================================================================
+       ARENA RANKING & PILOT DOSSIER (MECH + SKILLS ONLY)
+    ========================================================================= */
+    let arenaLeaderboardPilots = [];
+
+    function getArenaTopPilots() {
+      const st = getComputedStats();
+      if (!arenaLeaderboardPilots.length) {
+        const baseRoster = [
+          { name: "Marechal Kael", level: Math.max(5, state.level + 3), faction: "Ordem da Hegemonia", mechId: "pesado", skills: { gunnery: 6, armorMastery: 5, thermalControl: 4, tactics: 5 } },
+          { name: "Valkiria_Zero", level: Math.max(4, state.level + 2), faction: "Irmandade Rebelde", mechId: "medio", skills: { gunnery: 5, armorMastery: 4, thermalControl: 5, tactics: 6 } },
+          { name: "TitanBreaker", level: Math.max(3, state.level + 1), faction: "Ordem da Hegemonia", mechId: "pesado", skills: { gunnery: 5, armorMastery: 6, thermalControl: 4, tactics: 3 } },
+          { name: "FerragemViva", level: Math.max(2, state.level), faction: "Irmandade Rebelde", mechId: "medio", skills: { gunnery: 4, armorMastery: 4, thermalControl: 4, tactics: 4 } },
+          { name: "Sentinela_07", level: Math.max(1, state.level - 1), faction: "Ordem da Hegemonia", mechId: "leve", skills: { gunnery: 3, armorMastery: 3, thermalControl: 3, tactics: 3 } }
+        ];
+        arenaLeaderboardPilots = baseRoster.map((p, i) => {
+          const mDef = MECH_CATALOG.find(x => x.id === p.mechId) || MECH_CATALOG[0];
+          const pwr = Math.round(
+            (p.skills.gunnery * 24) +
+            (p.skills.armorMastery * 18) +
+            (p.skills.thermalControl * 14) +
+            (p.skills.tactics * 16) +
+            (mDef.baseHp * 0.28)
+          );
+          return Object.assign({}, p, {
+            id: "rank_p_" + i,
+            mechName: mDef.name,
+            mechImg: ASSETS.mechs[mDef.id].neutral,
+            power: pwr
+          });
+        });
+      }
+
+      const factionNames = { neutral: "Neutro", rebel: "Irmandade Rebelde", order: "Ordem da Hegemonia" };
+      const meEntry = {
+        id: "rank_me",
+        name: `${state.username} (Você)`,
+        level: state.level,
+        faction: factionNames[state.faction] || "Neutro",
+        mechId: st.mech.id,
+        mechName: st.mech.name,
+        mechImg: ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral,
+        skills: Object.assign({}, state.skills),
+        power: st.combatPower
+      };
+
+      return [meEntry, ...arenaLeaderboardPilots].sort((a, b) => b.power - a.power);
+    }
+
+    function openArenaRankingModal() {
+      const list = getArenaTopPilots();
+      document.getElementById("arenaTopPilotsList").innerHTML = list.map((p, idx) => `
+        <div class="arena-rank-row" onclick="openPilotDossier('${p.id}')">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="badge">#${idx + 1}</span>
+            <img src="${p.mechImg}" alt="${p.mechName}" style="width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid var(--border);" />
+            <div>
+              <strong style="font-size:13px; color:#fff;">${p.name}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">Nível ${p.level} • ${p.faction} • ${p.mechName}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13px; font-weight:700; color:var(--accent);">⚡ ${p.power}</div>
+            <div style="font-size:10px; color:#ffd166;">Ver Ficha ➔</div>
+          </div>
+        </div>
+      `).join("");
+      document.getElementById("arenaRankingModal").classList.add("open");
+    }
+
+    function closeArenaRankingModal() {
+      document.getElementById("arenaRankingModal").classList.remove("open");
+    }
+
+    function openPilotDossier(pilotId) {
+      const list = getArenaTopPilots();
+      const p = list.find(x => x.id === pilotId);
+      if (!p) return;
+      closeArenaRankingModal();
+
+      const sk = p.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 };
+      document.getElementById("dossierTitle").textContent = `🪪 Ficha do Piloto — ${p.name}`;
+      document.getElementById("dossierBody").innerHTML = `
+        <div class="dossier-grid">
+          <div style="text-align:center;">
+            <img src="${p.mechImg}" alt="${p.mechName}" style="width:100%; border-radius:10px; border:2px solid var(--accent); background:#0c0e11;" />
+            <div style="font-size:12px; color:#ffd166; font-weight:700; margin-top:8px;">${p.mechName}</div>
+            <div style="font-size:11px; color:var(--text-muted);">⚡ Poder de Combate: <strong>${p.power}</strong></div>
+          </div>
+          <div>
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:12px;">
+              <div><strong>Piloto:</strong> ${p.name}</div>
+              <div><strong>Nível:</strong> ${p.level}</div>
+              <div><strong>Facção:</strong> ${p.faction}</div>
+              <div><strong>Mech Equipado:</strong> ${p.mechName}</div>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:6px;">Habilidades do Piloto</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+              <div class="pill">🎯 Artilharia: <strong>Nv.${sk.gunnery || 1}</strong></div>
+              <div class="pill">🛡 Blindagem: <strong>Nv.${sk.armorMastery || 1}</strong></div>
+              <div class="pill">🌡 Térmica: <strong>Nv.${sk.thermalControl || 1}</strong></div>
+              <div class="pill">⚙ Tática: <strong>Nv.${sk.tactics || 1}</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("pilotDossierModal").classList.add("open");
+    }
+
+    function closePilotDossierModal() {
+      document.getElementById("pilotDossierModal").classList.remove("open");
+    }
+
+    /* =========================================================================
+       SHOP ITEM HOVER PREVIEW CARD
+    ========================================================================= */
+    function showShopItemHover(itemId) {
+      const it = ITEM_CATALOG.find(x => x.id === itemId);
+      if (!it) return;
+      const sc = getScaledItemValues(it);
+      document.getElementById("hoverItemImg").src = it.img;
+      document.getElementById("hoverItemName").textContent = it.name;
+      document.getElementById("hoverItemLevel").textContent = `Nv.${sc.level}`;
+
+      const lines = [
+        `<div><strong>Tipo:</strong> ${it.type.toUpperCase()}</div>`,
+        `<div><strong>Requisito:</strong> Nível ${it.reqLevel}</div>`,
+        `<div><strong>Peso:</strong> ${it.weight} t</div>`,
+        `<div><strong>Preço Base:</strong> ${it.price.toLocaleString("pt-BR")} Créditos</div>`
+      ];
+      if (sc.dmg) lines.push(`<div style="color:#ff9e9e;"><strong>Dano:</strong> ${sc.dmg} pts</div>`);
+      if (sc.armorBonus) lines.push(`<div style="color:#8ec5ff;"><strong>Bônus de Blindagem:</strong> +${sc.armorBonus}</div>`);
+      if (sc.coolBonus) lines.push(`<div style="color:#ffd166;"><strong>Dissipação Térmica:</strong> +${sc.coolBonus}</div>`);
+      if (sc.energyBonus) lines.push(`<div style="color:#d8a8ff;"><strong>Capacidade de Energia:</strong> +${sc.energyBonus}</div>`);
+
+      document.getElementById("hoverItemStats").innerHTML = lines.join("");
+      document.getElementById("shopItemHoverCard").classList.add("visible");
+    }
+
+    function hideShopItemHover() {
+      const card = document.getElementById("shopItemHoverCard");
+      if (card) card.classList.remove("visible");
     }
 
     function renderAll() {
@@ -2214,6 +3468,14 @@
     }
 
     function renderPilotSheet(st) {
+      const activePort = PILOT_PORTRAITS.find(p => p.id === (state.pilotPortraitId || "pilot_default")) || PILOT_PORTRAITS[0];
+      const mainImgEl = document.getElementById("pilotMainPortraitImg");
+      if (mainImgEl) mainImgEl.src = getPilotPortraitUrl();
+      const lblEl = document.getElementById("pilotPortraitActiveLabel");
+      if (lblEl) lblEl.textContent = activePort.name;
+
+
+
       // REQ 15: Summary Card between portrait and skill list
       document.getElementById("pilotBonusSummaryGrid").innerHTML = `
         <div class="pill">Poder de Combate: <strong>${st.combatPower}</strong></div>
@@ -2236,42 +3498,68 @@
         fBox.innerHTML = `<div class="badge" style="width:100%; text-align:center;">${state.faction === "rebel" ? "Irmandade Rebelde" : "Ordem da Hegemonia"}</div>`;
       }
 
-      document.getElementById("pilotSkillsList").innerHTML = PILOT_SKILLS_DEF.map(s => {
+      const skillIcons = {
+        gunnery: "🎯",
+        armorMastery: "🛡",
+        thermalControl: "🌡",
+        tactics: "⚙"
+      };
+
+      document.getElementById("pilotSkillsList").innerHTML = `<div class="mech-skill-rack">` + PILOT_SKILLS_DEF.map(s => {
         const lvl = state.skills[s.key] || 1;
         const curBonus = (lvl - 1) * s.perLevelPct;
         const nextBonus = lvl * s.perLevelPct;
         const cost = Math.round(s.baseCost * Math.pow(1.45, lvl - 1));
+        const barPct = Math.min(100, Math.max(12, lvl * 10));
+        const icon = skillIcons[s.key] || "⚙";
         return `
-          <div class="item-row">
-            <div>
-              <strong style="font-size:13px; color:#fff;">${s.name} — Nível ${lvl}</strong>
-              <div style="font-size:12px; color:var(--text-muted);">${s.desc}</div>
-              <div style="font-size:11px; color:#6ee7b7; margin-top:2px;">
-                Bônus Atual: <strong>+${curBonus}%</strong> → Próximo Nível: <strong>+${nextBonus}% (+${s.perLevelPct}%)</strong>
+          <div class="mech-skill-row">
+            <div class="mech-skill-left">
+              <div class="mech-skill-crest" aria-hidden="true">${icon}</div>
+              <div class="mech-skill-blade-wrap">
+                <span class="mech-skill-level-num">${lvl}</span>
+                <div class="mech-hydraulic-bar" title="Nível ${lvl}">
+                  <div class="mech-hydraulic-fill" style="width:${barPct}%;"></div>
+                </div>
               </div>
             </div>
             <button class="btn-primary" onclick="upgradePilotSkill('${s.key}')">Evoluir (${cost} cr)</button>
+
+            <div class="mech-skill-hover-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                <strong style="font-size:13px; color:#ffd166;">${s.name}</strong>
+                <span class="badge">Nível ${lvl}</span>
+              </div>
+              <div style="font-size:12px; color:#dce5f0; margin-bottom:5px;">${s.desc}</div>
+              <div style="font-size:11px; color:#6ee7b7;">
+                Bônus Atual: <strong>+${curBonus}%</strong> → Próximo Nível: <strong>+${nextBonus}% (+${s.perLevelPct}%)</strong> • Custo: <strong>${cost} cr</strong>
+              </div>
+            </div>
           </div>
         `;
-      }).join("");
+      }).join("") + `</div>`;
     }
 
     function renderMissions(st) {
       document.getElementById("missionsUsedCount").textContent = state.missionsToday;
 
-      // Active Mission Timer
+      // Active Mission Live Countdown Timer
       const activeBox = document.getElementById("activeMissionBox");
       if (state.activeMission) {
         const m = MISSIONS_DATA.find(x => x.id === state.activeMission.missionId);
         const remSec = Math.max(0, Math.ceil((state.activeMission.endTs - Date.now()) / 1000));
+        const mins = String(Math.floor(remSec / 60)).padStart(2, "0");
+        const secs = String(remSec % 60).padStart(2, "0");
         activeBox.style.display = "block";
         activeBox.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-              <strong style="color:var(--accent);">Missão em Andamento: ${m.name}</strong>
-              <div style="font-size:12px; color:var(--text-muted);">Tempo restante: ${Math.floor(remSec / 60)}m ${remSec % 60}s</div>
+              <strong style="color:var(--accent);">Missão em Andamento: ${m ? m.name : "Operação"}</strong>
+              <div style="font-size:13px; color:#ffd166; font-weight:700; margin-top:2px;">
+                ⏳ Contagem regressiva: <span id="missionLiveCountdown">${mins}:${secs}</span>
+              </div>
             </div>
-            <button class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimMissionResult()">
+            <button id="claimMissionBtn" class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimMissionResult()">
               ${remSec > 0 ? "Aguardando Conclusão..." : "Finalizar & Colher Espólios"}
             </button>
           </div>
@@ -2303,6 +3591,7 @@
                 <h4 style="margin:4px 0;">${pendingAmbush.enemy.name}</h4>
                 <div style="font-size:13px; color:#ff9e9e;">⚡ <strong>Poder Estimado:</strong> ${pendingAmbush.enemyPower}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:2px;"><strong>Habilidade:</strong> ${pendingAmbush.enemy.skill}</div>
+                ${pendingAmbush.enemy.story ? `<p style="font-size:12px; color:#e6edf3; font-style:italic; margin-top:6px; border-top:1px dashed rgba(255,255,255,0.12); padding-top:6px;">"${pendingAmbush.enemy.story}"</p>` : ""}
               </div>
             </div>
           </div>
@@ -2417,7 +3706,7 @@
 
       const filtered = ITEM_CATALOG.filter(i => shopCategoryFilter === "all" || i.type === shopCategoryFilter);
       document.getElementById("shopItemsList").innerHTML = filtered.map(it => `
-        <div class="item-row">
+        <div class="item-row" onmouseenter="showShopItemHover('${it.id}')" onmouseleave="hideShopItemHover()">
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="${it.img}" alt="${it.name}" />
             <div>
