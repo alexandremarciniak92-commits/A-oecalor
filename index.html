@@ -79,16 +79,7 @@
 
     .auth-backdrop {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at center, rgba(12,14,17,0.52), rgba(7,9,12,0.92)),
-                  url('https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02') center/cover no-repeat;
-    }
-    .auth-mech-left {
-      position: absolute; left: 2%; bottom: 0; height: 82vh; max-height: 680px; opacity: 0.85; pointer-events: none;
-      filter: drop-shadow(0 0 24px rgba(224,72,72,0.35));
-    }
-    .auth-mech-right {
-      position: absolute; right: 2%; bottom: 0; height: 82vh; max-height: 680px; opacity: 0.85; pointer-events: none;
-      filter: drop-shadow(0 0 24px rgba(59,130,246,0.35));
+      background: url('https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4') center / cover no-repeat;
     }
     .auth-card {
       position: relative; z-index: 4; width: 92%; max-width: 430px;
@@ -107,7 +98,7 @@
     }
 
     /* MAIN APP */
-    #appContainer { max-width: 1280px; margin: 0 auto; padding: 12px 16px 48px; display: none; }
+    #appContainer { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 12px 16px 48px; display: none; }
 
     /* GAME HEADER BANNER (REQ 25) */
     .game-banner-wrap {
@@ -439,9 +430,18 @@
     }
 
     body {
-      background:
-        var(--mech-grid-pattern),
-        radial-gradient(circle at top, #18202c 0%, #0b0e13 70%);
+      position: relative;
+      min-height: 100vh;
+      background: url('https://github.com/user-attachments/assets/5ced2b91-1b87-4fa2-a499-282870a04cb0') center center / cover no-repeat fixed;
+      background-color: #0c0e11;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: url('https://github.com/user-attachments/assets/5ced2b91-1b87-4fa2-a499-282870a04cb0') center center / cover no-repeat;
+      pointer-events: none;
     }
 
     .panel {
@@ -617,8 +617,8 @@
     @media (max-width: 620px) { .dossier-grid { grid-template-columns: 1fr; } }
 
     #shopItemHoverCard {
-      position: fixed; right: 20px; bottom: 20px; z-index: 1200;
-      width: 310px; max-width: calc(100vw - 32px);
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1200;
+      width: 340px; max-width: calc(100vw - 32px);
       background: linear-gradient(180deg, rgba(22, 28, 38, 0.98) 0%, rgba(12, 16, 22, 0.99) 100%);
       border: 2px solid #ffd166; border-radius: 12px; padding: 14px;
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88);
@@ -677,8 +677,6 @@
   <div id="authScreen">
 
     <div class="auth-backdrop"></div>
-    <img class="auth-mech-left" src="https://github.com/user-attachments/assets/875b0bd7-6811-4791-ae50-0ff78c98a372" alt="Mech Irmandade Rebelde" />
-    <img class="auth-mech-right" src="https://github.com/user-attachments/assets/2879abeb-6474-4acf-b8eb-efc46b682a21" alt="Mech Ordem da Hegemonia" />
 
     <div class="auth-card">
       <img class="auth-header-img" src="https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02" alt="Aço & Calor" />
@@ -852,7 +850,7 @@
         </div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" alt="Mecânico Chefe" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" alt="Mecânico Chefe" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#fff;">Mestre Garrick</strong><br/>Engenheiro Chefe de Hangar
             </div>
@@ -1023,7 +1021,7 @@
         <div class="panel-title"><span>🏦 Cofre Central &amp; Agiota do Subsolo</span></div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" id="bankerPortraitImg" alt="Banqueiro Agiota" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" id="bankerPortraitImg" alt="Banqueiro Agiota" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#f6c453;">Vesper "Dente-de-Ferro"</strong><br/>Corretor de Cofres &amp; Agiota
             </div>
@@ -1221,8 +1219,8 @@
       pulsarium: "https://github.com/user-attachments/assets/6740cf64-d3ee-419e-8268-fae162727476",
       pulsariumSuporte: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793",
       fichaAnalise: "https://github.com/user-attachments/assets/bb36d0d4-ec36-4c81-af6d-828775d67620",
-      mechanicNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
-      bankerNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
+      mechanicNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
+      bankerNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
       wormDefeated: "https://github.com/user-attachments/assets/f9873c72-9ae1-42d5-8dd9-2ef7679a7450",
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
@@ -1466,10 +1464,11 @@
     ];
 
     const PILOT_SKILLS_DEF = [
-      { key: "gunnery", name: "Artilharia Pesada", desc: "Aumenta o dano final de todas as armas equipadas.", perLevelPct: 6, baseCost: 300 },
-      { key: "armorMastery", name: "Engenharia de Blindagem", desc: "Aumenta a absorção e integridade da blindagem.", perLevelPct: 6, baseCost: 300 },
-      { key: "thermalControl", name: "Controle Térmico", desc: "Aumenta a dissipação de calor e reduz superaquecimento.", perLevelPct: 7, baseCost: 280 },
-      { key: "tactics", name: "Tática & Evasão", desc: "Aumenta chance de crítico, fuga e bônus de espólios.", perLevelPct: 5, baseCost: 320 }
+      { key: "gunnery", name: "Artilharia Pesada", desc: "Aumenta o dano final de todas as armas equipadas.", perLevelPct: 0.8, baseCost: 300 },
+      { key: "armorMastery", name: "Engenharia de Blindagem", desc: "Aumenta a absorção e integridade da blindagem.", perLevelPct: 0.8, baseCost: 300 },
+      { key: "thermalControl", name: "Controle Térmico", desc: "Aumenta a dissipação de calor e reduz superaquecimento.", perLevelPct: 0.9, baseCost: 280 },
+      { key: "tactics", name: "Tática & Evasão", desc: "Aumenta chance de crítico, fuga e bônus de espólios.", perLevelPct: 0.5, baseCost: 320 },
+      { key: "structuralReinforcement", name: "Reforço Estrutural", desc: "Adiciona um multiplicador de carga máxima do mech e vida máxima.", perLevelPct: 1.0, baseCost: 340 }
     ];
 
     const WORK_STORIES = [
@@ -1524,7 +1523,7 @@
         inventory: [
           { uid: "inv_1", itemId: "dissipador_1" }
         ],
-        skills: { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 },
+        skills: { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1, structuralReinforcement: 1 },
         missionsToday: 0,
         normalMissionCombats: 0,
         activeMission: null,
@@ -1550,6 +1549,8 @@
         const merged = Object.assign(defaultPilotState(username), parsed);
         if (!merged.itemLevels || typeof merged.itemLevels !== "object") merged.itemLevels = {};
         if (typeof merged.normalMissionCombats !== "number") merged.normalMissionCombats = 0;
+        if (!merged.skills || typeof merged.skills !== "object") merged.skills = {};
+        if (typeof merged.skills.structuralReinforcement !== "number") merged.skills.structuralReinforcement = 1;
         return merged;
       }
       return defaultPilotState(username);
@@ -1877,12 +1878,14 @@
         if (sc.dmg) totalDmg += sc.dmg;
       });
 
-      const gunMult = 1 + (state.skills.gunnery - 1) * 0.06;
-      const armMult = 1 + (state.skills.armorMastery - 1) * 0.06;
-      const thermMult = 1 + (state.skills.thermalControl - 1) * 0.07;
-      const tacMult = 1 + (state.skills.tactics - 1) * 0.05;
+      const gunMult = 1 + ((state.skills.gunnery || 1) - 1) * 0.008;
+      const armMult = 1 + ((state.skills.armorMastery || 1) - 1) * 0.008;
+      const thermMult = 1 + ((state.skills.thermalControl || 1) - 1) * 0.009;
+      const tacMult = 1 + ((state.skills.tactics || 1) - 1) * 0.005;
+      const structMult = 1 + ((state.skills.structuralReinforcement || 1) - 1) * 0.01;
 
-      const maxHp = mech.baseHp;
+      const effectiveMaxWeight = Math.round(mech.maxWeight * structMult);
+      const maxHp = Math.round(mech.baseHp * structMult);
       const maxArmor = Math.round((mech.baseArmor + bonusArmor) * armMult);
       const maxEnergy = mech.baseEnergy + bonusEnergy;
       const maxHeat = Math.round((mech.baseHeatCap + bonusCool) * thermMult);
@@ -1900,11 +1903,12 @@
       );
 
       return {
-        mech, slots, maxHp, maxArmor, maxEnergy, maxHeat,
+        mech: Object.assign({}, mech, { maxWeight: effectiveMaxWeight }),
+        slots, maxHp, maxArmor, maxEnergy, maxHeat,
         curHp, curArmor, curEnergy, curHeat,
         totalDmg: Math.round(totalDmg * gunMult),
         totalWeight, totalEquipPrice,
-        gunMult, armMult, thermMult, tacMult,
+        gunMult, armMult, thermMult, tacMult, structMult,
         combatPower
       };
     }
@@ -2109,28 +2113,44 @@
       if (m.specialty === "pulsarium") pulsarium = Math.max(1, Math.round(pulsarium * 1.50));
       if (m.specialty === "sucata") scrap = Math.round(scrap * 1.55);
 
-      // REQ 14 & 19: +30% ambush chance + 15% if combat specialty
-      const baseAmbushChance = 0.25 + 0.30 + (m.ambushBonus || 0);
-      if (Math.random() < baseAmbushChance) {
-        state.normalMissionCombats = (state.normalMissionCombats || 0) + 1;
-        const isBoss = state.normalMissionCombats >= 50;
-        const enemy = isBoss
-          ? Object.assign({}, WORM_BOSS_DEF)
-          : ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
-        const enemyPower = isBoss
-          ? Math.round(enemy.powerBase * (1.15 + state.level * 0.16))
-          : Math.round(enemy.powerBase * (0.85 + state.level * 0.14));
-        pendingAmbush = {
-          mission: m,
-          enemy,
-          enemyPower,
-          isBossEncounter: isBoss,
-          rewards: { credits, pulsarium, scrap }
-        };
-        saveState();
-        renderAll();
-        return;
-      }
+      // Mandatory encounter at end of mission: dynamic difficulty scaling from pilot level, skills, and combat power
+      state.normalMissionCombats = (state.normalMissionCombats || 0) + 1;
+      const isBoss = state.normalMissionCombats >= 50;
+      const enemy = isBoss
+        ? Object.assign({}, WORM_BOSS_DEF)
+        : ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
+
+      const stPilot = getComputedStats();
+      const skillSum =
+        (state.skills.gunnery || 1) +
+        (state.skills.armorMastery || 1) +
+        (state.skills.thermalControl || 1) +
+        (state.skills.tactics || 1) +
+        (state.skills.structuralReinforcement || 1);
+      const skillBonusFactor = Math.max(0, (skillSum - 5) * 0.008);
+      const powerRatio = stPilot.combatPower / Math.max(60, enemy.powerBase * (0.85 + state.level * 0.12));
+      const powerScalingFactor = Math.max(0.95, Math.min(1.65, 0.85 + powerRatio * 0.28));
+      const tierThreatFactor = Math.max(0.95, enemy.powerBase / 160);
+
+      const enemyPower = isBoss
+        ? Math.max(
+            Math.round(stPilot.combatPower * 1.38),
+            Math.round(enemy.powerBase * (1.25 + state.level * 0.18 + skillBonusFactor) * powerScalingFactor)
+          )
+        : Math.max(
+            Math.round(stPilot.combatPower * (0.72 * tierThreatFactor)),
+            Math.round(enemy.powerBase * (0.90 + state.level * 0.15 + skillBonusFactor) * powerScalingFactor * tierThreatFactor)
+          );
+      pendingAmbush = {
+        mission: m,
+        enemy,
+        enemyPower,
+        isBossEncounter: isBoss,
+        rewards: { credits, pulsarium, scrap }
+      };
+      saveState();
+      renderAll();
+      return;
 
       // Normal mission completion without ambush
       state.credits += credits;
@@ -2677,26 +2697,49 @@
       const st = getComputedStats();
       state.arenaAp -= 1;
 
-      const myScore = st.combatPower * (0.9 + Math.random() * 0.25);
-      const oppScore = opp.power * (0.9 + Math.random() * 0.25);
-      const win = myScore >= oppScore;
-
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
-      const simData = buildTurnByTurnCombat({
+      const pPool = Math.max(40, st.curHp + st.curArmor);
+      const ePool = Math.max(40, opp.mechDef.baseHp + opp.mechDef.baseArmor);
+
+      // Simulate organic turn-by-turn fight first so outcome reflects damage dealt and pilot survival
+      const rawSim = buildTurnByTurnCombat({
         playerName: `${state.username} (${st.mech.name})`,
         playerImg: myMechImg,
-        playerMaxPool: st.curHp + st.curArmor,
+        playerMaxPool: pPool,
         playerArmor: st.curArmor,
         playerPower: st.combatPower,
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: `${opp.name} (${opp.mechDef.name})`,
         enemyImg: opp.img,
-        enemyMaxPool: opp.mechDef.baseHp + opp.mechDef.baseArmor,
+        enemyMaxPool: ePool,
         enemyArmor: opp.mechDef.baseArmor,
         enemyPower: opp.power,
         enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"],
-        forcedVictory: win
+        forcedVictory: false
       });
+
+      const lastTurn = rawSim.turns[rawSim.turns.length - 1] || { pHp: pPool, eHp: ePool };
+      const playerSurvived = lastTurn.pHp > 0;
+      const enemyDefeated = lastTurn.eHp <= 0;
+      const win = (playerSurvived && enemyDefeated) || (playerSurvived && rawSim.totalDmgDealt >= rawSim.totalDmgTaken);
+
+      const simData = win
+        ? buildTurnByTurnCombat({
+            playerName: `${state.username} (${st.mech.name})`,
+            playerImg: myMechImg,
+            playerMaxPool: pPool,
+            playerArmor: st.curArmor,
+            playerPower: Math.max(st.combatPower, opp.power),
+            playerWeapons: getPlayerEquippedWeaponsList(),
+            enemyName: `${opp.name} (${opp.mechDef.name})`,
+            enemyImg: opp.img,
+            enemyMaxPool: ePool,
+            enemyArmor: opp.mechDef.baseArmor,
+            enemyPower: opp.power,
+            enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"],
+            forcedVictory: true
+          })
+        : rawSim;
 
       const dmgDealt = simData.totalDmgDealt;
       const dmgTaken = simData.totalDmgTaken;
@@ -3429,10 +3472,11 @@
       // REQ 15: Summary Card between portrait and skill list
       document.getElementById("pilotBonusSummaryGrid").innerHTML = `
         <div class="pill">Poder de Combate: <strong>${st.combatPower}</strong></div>
-        <div class="pill">Dano Total Armamento: <strong>${st.totalDmg} (+${Math.round((st.gunMult - 1) * 100)}%)</strong></div>
-        <div class="pill">Bônus Blindagem: <strong>+${Math.round((st.armMult - 1) * 100)}%</strong></div>
-        <div class="pill">Dissipação Térmica: <strong>+${Math.round((st.thermMult - 1) * 100)}%</strong></div>
-        <div class="pill">Eficiência Tática: <strong>+${Math.round((st.tacMult - 1) * 100)}%</strong></div>
+        <div class="pill">Dano Total Armamento: <strong>${st.totalDmg} (+${Number(((st.gunMult - 1) * 100).toFixed(1))}%)</strong></div>
+        <div class="pill">Bônus Blindagem: <strong>+${Number(((st.armMult - 1) * 100).toFixed(1))}%</strong></div>
+        <div class="pill">Dissipação Térmica: <strong>+${Number(((st.thermMult - 1) * 100).toFixed(1))}%</strong></div>
+        <div class="pill">Eficiência Tática: <strong>+${Number(((st.tacMult - 1) * 100).toFixed(1))}%</strong></div>
+        <div class="pill">Reforço Estrutural: <strong>+${Number(((st.structMult - 1) * 100).toFixed(1))}% (Carga &amp; HP)</strong></div>
       `;
 
       const fBox = document.getElementById("factionChoiceBox");
@@ -3452,13 +3496,14 @@
         gunnery: "🎯",
         armorMastery: "🛡",
         thermalControl: "🌡",
-        tactics: "⚙"
+        tactics: "⚙",
+        structuralReinforcement: "🏗"
       };
 
       document.getElementById("pilotSkillsList").innerHTML = `<div class="mech-skill-rack">` + PILOT_SKILLS_DEF.map(s => {
         const lvl = state.skills[s.key] || 1;
-        const curBonus = (lvl - 1) * s.perLevelPct;
-        const nextBonus = lvl * s.perLevelPct;
+        const curBonus = Number(((lvl - 1) * s.perLevelPct).toFixed(1));
+        const nextBonus = Number((lvl * s.perLevelPct).toFixed(1));
         const cost = Math.round(s.baseCost * Math.pow(1.45, lvl - 1));
         const barPct = Math.min(100, Math.max(12, lvl * 10));
         const icon = skillIcons[s.key] || "⚙";
@@ -3531,7 +3576,7 @@
               <h4 style="margin:6px 0;">${st.mech.name}</h4>
               <div style="font-size:13px;">⚡ <strong>Poder de Combate:</strong> ${st.combatPower}</div>
               <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                <strong>Habilidades:</strong> Artilharia +${Math.round((st.gunMult - 1) * 100)}%, Blindagem +${Math.round((st.armMult - 1) * 100)}%, Tática +${Math.round((st.tacMult - 1) * 100)}%
+                <strong>Habilidades:</strong> Artilharia +${Number(((st.gunMult - 1) * 100).toFixed(1))}%, Blindagem +${Number(((st.armMult - 1) * 100).toFixed(1))}%, Tática +${Number(((st.tacMult - 1) * 100).toFixed(1))}%
               </div>
             </div>
             <div style="background:var(--bg-card); border:1px solid #e04848; border-radius:8px; padding:12px; display:flex; gap:10px; align-items:center;">
