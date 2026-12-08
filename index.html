@@ -599,39 +599,6 @@
       display: block;
     }
 
-
-    /* ARENA RANKING & PILOT DOSSIER MODAL */
-    .arena-rank-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.16s ease;
-    }
-    .arena-rank-row:hover {
-      border-color: #ffd166;
-      background: rgba(224, 159, 62, 0.12);
-      transform: translateX(3px);
-    }
-    .dossier-grid {
-      display: grid; grid-template-columns: 185px 1fr; gap: 16px; align-items: start;
-    }
-    @media (max-width: 620px) { .dossier-grid { grid-template-columns: 1fr; } }
-
-    /* SHOP HOVER FLOATING PREVIEW CARD */
-    #shopItemHoverCard {
-      position: fixed; right: 20px; bottom: 20px; z-index: 1200;
-      width: 310px; max-width: calc(100vw - 32px);
-      background: linear-gradient(180deg, rgba(22, 28, 38, 0.98) 0%, rgba(12, 16, 22, 0.99) 100%);
-      border: 2px solid #ffd166; border-radius: 12px; padding: 14px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88);
-      display: none; pointer-events: none;
-    }
-    #shopItemHoverCard.visible { display: block; }
-    #shopItemHoverCard img {
-      width: 100%; height: 190px; object-fit: contain;
-      background: #0b0e13; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px; margin-bottom: 10px; display: block;
-    }
-
     /* MODALS / POPUPS (REQ 2, 3, 17, 20) */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 950; background: rgba(6, 8, 12, 0.84);
@@ -744,7 +711,7 @@
       <div style="display:flex; gap:6px; align-items:center;">
         <button class="btn-test" onclick="testLevelUp()">[Teste] +1 Nível</button>
         <button class="btn-test" onclick="testAddResources()">[Teste] +Recursos</button>
-        <button class="btn-danger" onclick="logoutPilot()">Encerrar Sessão</button>
+        <button onclick="logoutPilot()">Sair</button>
       </div>
     </div>
 
@@ -933,10 +900,9 @@
       <div class="panel">
         <div class="panel-title">
           <span>Arena de Combate PVP — Disputa de Glória &amp; Pilhagem</span>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button class="btn-primary" onclick="openArenaRankingModal()">🏆 Rank dos Melhores da Arena</button>
-            <button onclick="rerollArenaOpponents()">🔄 Buscar Novos Adversários</button>
+          <div style="display:flex; gap:6px; align-items:center;">
             <button class="btn-test" onclick="testRefillArenaAp()">[Teste] Recarregar 10 PA</button>
+            <button onclick="rerollArenaOpponents()">🔄 Buscar Novos Adversários</button>
           </div>
         </div>
 
@@ -1024,7 +990,7 @@
         <div class="panel-title"><span>🏦 Cofre Central &amp; Agiota do Subsolo</span></div>
         <div class="mechanic-grid">
           <div>
-            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" id="bankerPortraitImg" alt="Banqueiro Agiota" />
+            <img class="mechanic-portrait" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" id="bankerPortraitImg" alt="Banqueiro Agiota" />
             <div style="margin-top:8px; font-size:12px; color:var(--text-muted); text-align:center;">
               <strong style="color:#f6c453;">Vesper "Dente-de-Ferro"</strong><br/>Corretor de Cofres &amp; Agiota
             </div>
@@ -1088,45 +1054,6 @@
       </div>
     </div>
   </div>
-  <!-- ARENA TOP PILOTS RANKING MODAL -->
-  <div id="arenaRankingModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:560px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h3 style="color:var(--accent);">🏆 Rank dos Melhores da Arena</h3>
-        <button onclick="closeArenaRankingModal()">✕</button>
-      </div>
-      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-        Clique em qualquer piloto do ranking para inspecionar sua ficha de piloto, chassi equipado e habilidades.
-      </p>
-      <div id="arenaTopPilotsList"></div>
-    </div>
-  </div>
-
-  <!-- PILOT DOSSIER MODAL (MECH & SKILLS ONLY — NO ITEMS OR ACCOUNT BALANCE) -->
-  <div id="pilotDossierModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:540px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h3 id="dossierTitle" style="color:var(--accent);">🪪 Ficha do Piloto</h3>
-        <button onclick="closePilotDossierModal()">✕</button>
-      </div>
-      <div id="dossierBody"></div>
-      <div style="margin-top:14px; display:flex; justify-content:space-between;">
-        <button onclick="openArenaRankingModal()">◀ Voltar ao Rank</button>
-        <button class="btn-primary" onclick="closePilotDossierModal()">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FLOATING SHOP ITEM HOVER PREVIEW CARD -->
-  <div id="shopItemHoverCard" aria-hidden="true">
-    <img id="hoverItemImg" src="" alt="Item em Destaque" />
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-      <strong id="hoverItemName" style="font-size:15px; color:#ffd166;">—</strong>
-      <span class="badge" id="hoverItemLevel">Nv.1</span>
-    </div>
-    <div id="hoverItemStats" style="font-size:12px; color:#e6edf3; line-height:1.5;"></div>
-  </div>
-
   <!-- DYNAMIC TURN-BY-TURN COMBAT MODAL (ARENA PVP & MISSIONS) -->
   <div id="dynamicCombatModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:740px;">
@@ -1222,13 +1149,12 @@
       warzone: "https://github.com/user-attachments/assets/de53da21-5f39-402c-9ef2-3d9ddb43a810",
       bannerHome: "https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4",
       headerAcoCalor: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
-      fichaAnalise: "https://github.com/user-attachments/assets/bb36d0d4-ec36-4c81-af6d-828775d67620",
       pulsarium: "https://github.com/user-attachments/assets/6740cf64-d3ee-419e-8268-fae162727476",
       pulsariumSuporte: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793",
-      mechanicNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
-      bankerNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
+      fichaAnalise: "https://github.com/user-attachments/assets/bb36d0d4-ec36-4c81-af6d-828775d67620",
+      mechanicNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
+      bankerNpc: "https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87",
       wormDefeated: "https://github.com/user-attachments/assets/f9873c72-9ae1-42d5-8dd9-2ef7679a7450",
-      wormBoss: "https://github.com/user-attachments/assets/1281822e-7386-4466-a72e-a21016927528",
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
         leve: {
@@ -1253,30 +1179,11 @@
         }
       },
       enemies: {
-        verme_blindado: "https://github.com/user-attachments/assets/14ca2849-abd2-43f4-8589-eb5744442ab4",
-        verme_magma: "https://github.com/user-attachments/assets/4422cdd1-a50c-423f-aa4e-8a943be08497",
-        torres: "https://github.com/user-attachments/assets/542392f4-6db8-46dd-a018-cab67dd5f5e1",
-        batedor: "https://github.com/user-attachments/assets/e51070f4-da76-4cca-af3d-cb9a020d07c9",
-        mech_rival: "https://github.com/user-attachments/assets/48536bb1-d907-4ba8-8860-e3c88249f1e6",
-        verme_perfurador: "https://github.com/user-attachments/assets/14ca2849-abd2-43f4-8589-eb5744442ab4",
-        verme_cospe_acido: "https://github.com/user-attachments/assets/328d9840-c98f-4614-b75b-59a4c37d2f99",
-        verme_centopeia: "https://github.com/user-attachments/assets/d316a924-487c-4eae-b9ab-d7ddaafe6314",
-        verme_eletro_plasma: "https://github.com/user-attachments/assets/c6604e6c-ab2e-491e-aad6-a9cd7ff54f3e",
-        sanguessuga_escoria: "https://github.com/user-attachments/assets/6c0f3537-d5e9-4ff0-8b53-d4c483897413",
-        verme_criogenico: "https://github.com/user-attachments/assets/fdf5e566-527d-4599-a576-e85504f53380",
-        serpe_lodo: "https://github.com/user-attachments/assets/834e25b6-98e1-4bff-9c3f-810bb91e492e",
-        drone_serra: "https://github.com/user-attachments/assets/e73cda0f-e1aa-45fa-8c92-1d6c5f7dd352",
-        torre_morteiro: "https://github.com/user-attachments/assets/caac10e9-de9b-41e4-86d4-4f832c908a88",
-        drone_lanca_chamas: "https://github.com/user-attachments/assets/0fdc1236-7676-4f0c-86b1-8922fce714fa",
-        mech_impositor: "https://github.com/user-attachments/assets/b1d389fa-46de-4790-a60d-db3f174eb582",
-        mech_foguetes: "https://github.com/user-attachments/assets/d0499fbd-fdf5-46ef-9754-af5cd2557c2c",
-        robo_aranha: "https://github.com/user-attachments/assets/7f459305-361f-4ce8-b1fd-daa95c339bdf",
-        torre_tesla: "https://github.com/user-attachments/assets/bc7a9f3f-31bf-437a-9756-ed17b428db07",
-        strider_railgun: "https://github.com/user-attachments/assets/9d64005b-d477-4241-aec4-e34e5c55836f",
-        drone_bombas: "https://github.com/user-attachments/assets/dc0fe496-87f5-4add-8e89-cb6f9aac235b",
-        mech_fornalha: "https://github.com/user-attachments/assets/79dee413-a75f-4385-8a8a-561785832827",
-        torre_gatling: "https://github.com/user-attachments/assets/42f6a2d5-26f7-4dc3-a986-b75d3ae0ebb0",
-        mech_hazmat: "https://github.com/user-attachments/assets/9ccc1fa7-a088-466f-897b-a9046056c86c"
+        verme_blindado: "https://github.com/user-attachments/assets/ea8f1645-5aa9-4ecd-8454-ae89bc72b5fa",
+        verme_magma: "https://github.com/user-attachments/assets/ede8c880-dd99-4f3a-a944-d640ec992194",
+        torres: "https://github.com/user-attachments/assets/d630d3a1-c2fc-4e53-ba86-4e16e0899c8e",
+        batedor: "https://github.com/user-attachments/assets/4710911c-6c3c-4aad-8209-d86359e4f626",
+        mech_rival: "https://github.com/user-attachments/assets/daccaf36-4273-4a33-9aca-56201c92734f"
       }
     };
 
@@ -1433,9 +1340,8 @@
       { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "https://github.com/user-attachments/assets/0681f4bb-354f-4dae-b4a2-cbd0d964d472" },
 
       { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "https://github.com/user-attachments/assets/794a0d0e-889c-4b1a-8cca-dcc52c48ce98" },
-      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "https://github.com/user-attachments/assets/1f405e85-864b-4bd3-a15b-11cc17ce64f6" },
-      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 22, heatGen: 24, specialBossLoot: true, img: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793" }
-    ]];
+      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "https://github.com/user-attachments/assets/1f405e85-864b-4bd3-a15b-11cc17ce64f6" }
+    ];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
     const MISSIONS_DATA = [
@@ -1452,41 +1358,12 @@
       { id: "ord_patrulha", faction: "order", name: "Expurgo de Perímetro Hostil", specialty: "combate", tag: "+15% Chance Combate", baseCredits: 265, basePulsarium: 4, baseScrap: 20, ambushBonus: 0.15, desc: "Varredura ofensiva contra células insurgentes e criaturas do subsolo." }
     ];
 
-    const WORM_BOSS_DEF = {
-      id: "leviata_verme_supremo",
-      name: "Leviatã Verme Supremo",
-      isBoss: true,
-      powerBase: 265,
-      skill: "Cataclisma Magmático & Mandíbulas Sísmicas (alto impacto e calor extremo)",
-      story: "A terra ruge como um trovão contínuo e colunas inteiras desabam ao redor. Da cratera incandescente ergue-se o colosso ancestral dos túneis, com chifres de obsidiana e placas fundidas em magma puro. O próprio subsolo parece obedecer ao seu rugido ensurdecedor.",
-      img: ASSETS.wormBoss
-    };
-
     const ENEMIES_POOL = [
-      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara segundos antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto uma mandíbula gotejando ácido emerge da fenda. O verme já sente o calor do seu reator e bloqueia a rota de extração.", img: ASSETS.enemies.verme_blindado },
-      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar dentro do túnel fica irrespirável quando fendas incandescentes iluminam a rocha. Sob uma onda de calor sufocante, a criatura arrasta sua couraça vulcânica para cortar sua passagem, pronta para superaquecer seus sistemas antes do primeiro disparo.", img: ASSETS.enemies.verme_magma },
-      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores infravermelhos varrem a névoa cinzenta e travam na silhueta do seu chassi. Três cúpulas blindadas emergem do concreto com um zumbido hidráulico, cruzando miras laser sobre a sua rota de retorno. Não há como passar sem enfrentar fogo pesado.", img: ASSETS.enemies.torres },
-      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma sombra ágil salta dos destroços enquanto um drone de reconhecimento mergulha dos céus marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade, tentando imobilizar seus propulsores antes que você alcance a zona segura.", img: ASSETS.enemies.batedor },
-      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge detrás de um contêiner tombado, já com os canhões em posição de tiro. Pelo canal aberto, uma voz rouca avisa que a carga agora pertence ao esquadrão dele — e abre fogo sem esperar resposta.", img: ASSETS.enemies.mech_rival },
-      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico ensurdecedor vibra nos pedais da cabine segundos antes da parede explodir em estilhaços. Mandíbulas rotativas de aço trituram concreto e vergalhões enquanto a criatura avança em linha reta, transformando o corredor em uma armadilha sem saída.", img: ASSETS.enemies.verme_perfurador },
-      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o pavimento metálico ao redor dos seus pés. Das sombras do duto surgem bolsas bioluminescentes pulsando em verde tóxico, seguidas por um silvo agudo que anuncia uma rajada capaz de dissolver blindagens.", img: ASSETS.enemies.verme_cospe_acido },
-      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio abandonado. Uma criatura grotesca, coberta por chapas de tanques soldados à própria carapaça, serpenteia entre as ruínas e bloqueia o portão com suas mandíbulas de ferro.", img: ASSETS.enemies.verme_centopeia },
-      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água acumulada no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores destruídos, o verme absorve descargas elétricas e dispara arcos de plasma diretamente contra os sensores do seu mech.", img: ASSETS.enemies.verme_eletro_plasma },
-      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma e se ergue em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas tentando agarrar seu chassi e drenar a energia do núcleo.", img: ASSETS.enemies.sanguessuga_escoria },
-      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela instantaneamente a umidade na sua viseira. Entre estalactites e dutos rompidos, a fera blindada libera jatos de pressão criogênica, pronta para travar suas articulações hidráulicas no frio extremo.", img: ASSETS.enemies.verme_criogenico },
-      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha violentamente antes que uma cabeça couraçada rompa a superfície viscosa. Olhos âmbar brilham em meio ao lodo corrosivo enquanto a criatura chicoteia a cauda, espalhando detritos químicos contra sua blindagem.", img: ASSETS.enemies.serpe_lodo },
-      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando em alta rotação corta o silêncio da poeira. Equipado com holofotes duplos e propulsores traseiros, o drone mergulha em rasante por entre os escombros, buscando rasgar as juntas das pernas do seu mech.", img: ASSETS.enemies.drone_serra },
-      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras de sacos de areia quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam lentamente sobre a base fortificada, preparando uma barragem capaz de abalar todo o terreno.", img: ASSETS.enemies.torre_morteiro },
-      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas incendiadas. Com dois projetores inclinados, o drone varre o solo com jatos contínuos de fogo líquido para forçar seu chassi ao superaquecimento.", img: ASSETS.enemies.drone_lanca_chamas },
-      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer o asfalto encharcado da viela industrial. Avançando atrás de um enorme escudo de aço rebitado, a unidade de contenção ergue seu bastão eletrificado e bloqueia completamente a passagem estreita.", img: ASSETS.enemies.mech_impositor },
-      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um único visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar toda a área com explosões em cadeia.", img: ASSETS.enemies.mech_foguetes },
-      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e pilhas de peças desmontadas, seis pernas articuladas se erguem do piso gradeado da oficina. O autômato abandona a chapa que soldava e vira seus sensores alaranjados para defender seu território de sucata.", img: ASSETS.enemies.robo_aranha },
-      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto avançado fica carregado de estática até os cabelos arrepiarem. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em uma zona mortal de alta voltagem.", img: ASSETS.enemies.torre_tesla },
-      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas e esguias no alto da escarpa, um feixe vermelho de telemetria encontra o centro do seu cockpit. O atirador de elite estabiliza seu longo canhão eletromagnético, pronto para disparar projéteis hipersônicos à distância.", img: ASSETS.enemies.strider_railgun },
-      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores protegidos por gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam presos sob sua fuselagem. O drone mergulha em rota de colisão calculada, tentando detonar sua carga bem ao lado do seu chassi.", img: ASSETS.enemies.drone_bombas },
-      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso industrial. Arrastando um martelo de escória do tamanho de um vagão, o bruto avança por entre as caldeiras para esmagar sua blindagem no combate corpo a corpo.", img: ASSETS.enemies.mech_fornalha },
-      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por uma couraça angular e alimentado por longas fitas de munição, o canhão rotativo começa a girar com um rugido ensurdecedor. Traçantes cortam a fumaça do campo de batalha tentando perfurar sua armadura sob uma chuva de projéteis.", img: ASSETS.enemies.torre_gatling },
-      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra do corredor devastado enquanto um cilindro de fluido tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo nos ombros, o autômato avança para neutralizar qualquer intruso.", img: ASSETS.enemies.mech_hazmat }
+      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", img: ASSETS.enemies.verme_blindado },
+      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", img: ASSETS.enemies.verme_magma },
+      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", img: ASSETS.enemies.torres },
+      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", img: ASSETS.enemies.batedor },
+      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", img: ASSETS.enemies.mech_rival }
     ];
 
     const PILOT_SKILLS_DEF = [
@@ -1550,7 +1427,6 @@
         ],
         skills: { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 },
         missionsToday: 0,
-        normalMissionCombats: 0,
         activeMission: null,
         activeWork: null,
         arenaAp: 10,
@@ -1573,7 +1449,6 @@
         const parsed = JSON.parse(raw);
         const merged = Object.assign(defaultPilotState(username), parsed);
         if (!merged.itemLevels || typeof merged.itemLevels !== "object") merged.itemLevels = {};
-        if (typeof merged.normalMissionCombats !== "number") merged.normalMissionCombats = 0;
         return merged;
       }
       return defaultPilotState(username);
@@ -1655,20 +1530,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const savedSessionUser = localStorage.getItem("acocalor_active_session_user");
-      if (savedSessionUser) {
-        currentUser = savedSessionUser;
-        state = loadState(savedSessionUser);
-        saveState();
-        document.getElementById("authScreen").style.display = "none";
-        document.getElementById("appContainer").style.display = "block";
-        applyFactionTheme();
-        processPassiveRegenAndTimers();
-        rerollArenaOpponents(true);
-        renderAll();
-        return;
-      }
-
       const vid = document.getElementById("introVideo");
       const noticeEl = document.getElementById("introFallbackNotice");
       if (vid) {
@@ -1712,7 +1573,6 @@
       if (localStorage.getItem("acocalor_v11_acc_" + u)) return alert("Este codinome já está registrado.");
       localStorage.setItem("acocalor_v11_acc_" + u, JSON.stringify({ user: u, pass: p }));
       currentUser = u;
-      localStorage.setItem('acocalor_active_session_user', u);
       state = defaultPilotState(u);
       saveState();
       enterGame();
@@ -1731,7 +1591,6 @@
         if (acc.pass && p && acc.pass !== p) return alert("Senha incorreta.");
       }
       currentUser = u;
-      localStorage.setItem('acocalor_active_session_user', u);
       state = loadState(u);
       saveState();
       enterGame();
@@ -1739,7 +1598,6 @@
 
     function logoutPilot() {
       saveState();
-      localStorage.removeItem('acocalor_active_session_user');
       currentUser = null;
       document.getElementById("appContainer").style.display = "none";
       document.getElementById("authScreen").style.display = "flex";
@@ -2137,19 +1995,12 @@
       // REQ 14 & 19: +30% ambush chance + 15% if combat specialty
       const baseAmbushChance = 0.25 + 0.30 + (m.ambushBonus || 0);
       if (Math.random() < baseAmbushChance) {
-        state.normalMissionCombats = (state.normalMissionCombats || 0) + 1;
-        const isBoss = state.normalMissionCombats >= 50;
-        const enemy = isBoss
-          ? Object.assign({}, WORM_BOSS_DEF)
-          : ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
-        const enemyPower = isBoss
-          ? Math.round(enemy.powerBase * (1.15 + state.level * 0.16))
-          : Math.round(enemy.powerBase * (0.85 + state.level * 0.14));
+        const enemy = ENEMIES_POOL[Math.floor(Math.random() * ENEMIES_POOL.length)];
+        const enemyPower = Math.round(enemy.powerBase * (0.85 + state.level * 0.14));
         pendingAmbush = {
           mission: m,
           enemy,
           enemyPower,
-          isBossEncounter: isBoss,
           rewards: { credits, pulsarium, scrap }
         };
         saveState();
@@ -2567,13 +2418,8 @@
         gainXp(xpGained);
 
         const rollBonus = Math.random();
-        if (amb.isBossEncounter) {
-          const bossItem = ITEM_CATALOG.find(i => i.id === "nucleo_imperador_verme") || ITEM_CATALOG[ITEM_CATALOG.length - 1];
-          state.inventory.push({ uid: "boss_" + Date.now(), itemId: bossItem.id });
-          state.normalMissionCombats = 0;
-          bonusCardHtml = `<div class="reward-card rc-pulsarium" style="border-color:#ffd166;"><div class="rc-label">👑 Espólio do Chefe (Alto Valor)</div><div class="rc-val" style="font-size:14px; color:#ffd166;">${bossItem.name}</div></div>`;
-        } else if (rollBonus < 0.16) {
-          const eligible = ITEM_CATALOG.filter(i => !i.specialBossLoot && i.reqLevel <= state.level + 2);
+        if (rollBonus < 0.16) {
+          const eligible = ITEM_CATALOG.filter(i => i.reqLevel <= state.level + 2);
           const wonItem = eligible[Math.floor(Math.random() * eligible.length)];
           state.inventory.push({ uid: "drop_" + Date.now(), itemId: wonItem.id });
           bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🎁 Espólio Raro</div><div class="rc-val" style="font-size:14px;">${wonItem.name}</div></div>`;
@@ -3111,166 +2957,6 @@
       renderAll();
     }
 
-
-    setInterval(() => {
-      if (!state || !state.activeMission) return;
-      const remSec = Math.max(0, Math.ceil((state.activeMission.endTs - Date.now()) / 1000));
-      const mins = String(Math.floor(remSec / 60)).padStart(2, "0");
-      const secs = String(remSec % 60).padStart(2, "0");
-      const cdEl = document.getElementById("missionLiveCountdown");
-      if (cdEl) cdEl.textContent = `${mins}:${secs}`;
-      const btnEl = document.getElementById("claimMissionBtn");
-      if (btnEl && remSec === 0 && btnEl.disabled) {
-        btnEl.disabled = false;
-        btnEl.textContent = "Finalizar & Colher Espólios";
-      }
-    }, 1000);
-
-
-    /* =========================================================================
-       ARENA RANKING & PILOT DOSSIER (MECH + SKILLS ONLY)
-    ========================================================================= */
-    let arenaLeaderboardPilots = [];
-
-    function getArenaTopPilots() {
-      const st = getComputedStats();
-      if (!arenaLeaderboardPilots.length) {
-        const baseRoster = [
-          { name: "Marechal Kael", level: Math.max(5, state.level + 3), faction: "Ordem da Hegemonia", mechId: "pesado", skills: { gunnery: 6, armorMastery: 5, thermalControl: 4, tactics: 5 } },
-          { name: "Valkiria_Zero", level: Math.max(4, state.level + 2), faction: "Irmandade Rebelde", mechId: "medio", skills: { gunnery: 5, armorMastery: 4, thermalControl: 5, tactics: 6 } },
-          { name: "TitanBreaker", level: Math.max(3, state.level + 1), faction: "Ordem da Hegemonia", mechId: "pesado", skills: { gunnery: 5, armorMastery: 6, thermalControl: 4, tactics: 3 } },
-          { name: "FerragemViva", level: Math.max(2, state.level), faction: "Irmandade Rebelde", mechId: "medio", skills: { gunnery: 4, armorMastery: 4, thermalControl: 4, tactics: 4 } },
-          { name: "Sentinela_07", level: Math.max(1, state.level - 1), faction: "Ordem da Hegemonia", mechId: "leve", skills: { gunnery: 3, armorMastery: 3, thermalControl: 3, tactics: 3 } }
-        ];
-        arenaLeaderboardPilots = baseRoster.map((p, i) => {
-          const mDef = MECH_CATALOG.find(x => x.id === p.mechId) || MECH_CATALOG[0];
-          const pwr = Math.round(
-            (p.skills.gunnery * 24) +
-            (p.skills.armorMastery * 18) +
-            (p.skills.thermalControl * 14) +
-            (p.skills.tactics * 16) +
-            (mDef.baseHp * 0.28)
-          );
-          return Object.assign({}, p, {
-            id: "rank_p_" + i,
-            mechName: mDef.name,
-            mechImg: ASSETS.mechs[mDef.id].neutral,
-            power: pwr
-          });
-        });
-      }
-
-      const factionNames = { neutral: "Neutro", rebel: "Irmandade Rebelde", order: "Ordem da Hegemonia" };
-      const meEntry = {
-        id: "rank_me",
-        name: `${state.username} (Você)`,
-        level: state.level,
-        faction: factionNames[state.faction] || "Neutro",
-        mechId: st.mech.id,
-        mechName: st.mech.name,
-        mechImg: ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral,
-        skills: Object.assign({}, state.skills),
-        power: st.combatPower
-      };
-
-      return [meEntry, ...arenaLeaderboardPilots].sort((a, b) => b.power - a.power);
-    }
-
-    function openArenaRankingModal() {
-      const list = getArenaTopPilots();
-      document.getElementById("arenaTopPilotsList").innerHTML = list.map((p, idx) => `
-        <div class="arena-rank-row" onclick="openPilotDossier('${p.id}')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="badge">#${idx + 1}</span>
-            <img src="${p.mechImg}" alt="${p.mechName}" style="width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid var(--border);" />
-            <div>
-              <strong style="font-size:13px; color:#fff;">${p.name}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">Nível ${p.level} • ${p.faction} • ${p.mechName}</div>
-            </div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:13px; font-weight:700; color:var(--accent);">⚡ ${p.power}</div>
-            <div style="font-size:10px; color:#ffd166;">Ver Ficha ➔</div>
-          </div>
-        </div>
-      `).join("");
-      document.getElementById("arenaRankingModal").classList.add("open");
-    }
-
-    function closeArenaRankingModal() {
-      document.getElementById("arenaRankingModal").classList.remove("open");
-    }
-
-    function openPilotDossier(pilotId) {
-      const list = getArenaTopPilots();
-      const p = list.find(x => x.id === pilotId);
-      if (!p) return;
-      closeArenaRankingModal();
-
-      const sk = p.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 };
-      document.getElementById("dossierTitle").textContent = `🪪 Ficha do Piloto — ${p.name}`;
-      document.getElementById("dossierBody").innerHTML = `
-        <div class="dossier-grid">
-          <div style="text-align:center;">
-            <img src="${p.mechImg}" alt="${p.mechName}" style="width:100%; border-radius:10px; border:2px solid var(--accent); background:#0c0e11;" />
-            <div style="font-size:12px; color:#ffd166; font-weight:700; margin-top:8px;">${p.mechName}</div>
-            <div style="font-size:11px; color:var(--text-muted);">⚡ Poder de Combate: <strong>${p.power}</strong></div>
-          </div>
-          <div>
-            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:12px;">
-              <div><strong>Piloto:</strong> ${p.name}</div>
-              <div><strong>Nível:</strong> ${p.level}</div>
-              <div><strong>Facção:</strong> ${p.faction}</div>
-              <div><strong>Mech Equipado:</strong> ${p.mechName}</div>
-            </div>
-            <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:6px;">Habilidades do Piloto</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
-              <div class="pill">🎯 Artilharia: <strong>Nv.${sk.gunnery || 1}</strong></div>
-              <div class="pill">🛡 Blindagem: <strong>Nv.${sk.armorMastery || 1}</strong></div>
-              <div class="pill">🌡 Térmica: <strong>Nv.${sk.thermalControl || 1}</strong></div>
-              <div class="pill">⚙ Tática: <strong>Nv.${sk.tactics || 1}</strong></div>
-            </div>
-          </div>
-        </div>
-      `;
-      document.getElementById("pilotDossierModal").classList.add("open");
-    }
-
-    function closePilotDossierModal() {
-      document.getElementById("pilotDossierModal").classList.remove("open");
-    }
-
-    /* =========================================================================
-       SHOP ITEM HOVER PREVIEW CARD
-    ========================================================================= */
-    function showShopItemHover(itemId) {
-      const it = ITEM_CATALOG.find(x => x.id === itemId);
-      if (!it) return;
-      const sc = getScaledItemValues(it);
-      document.getElementById("hoverItemImg").src = it.img;
-      document.getElementById("hoverItemName").textContent = it.name;
-      document.getElementById("hoverItemLevel").textContent = `Nv.${sc.level}`;
-
-      const lines = [
-        `<div><strong>Tipo:</strong> ${it.type.toUpperCase()}</div>`,
-        `<div><strong>Requisito:</strong> Nível ${it.reqLevel}</div>`,
-        `<div><strong>Peso:</strong> ${it.weight} t</div>`,
-        `<div><strong>Preço Base:</strong> ${it.price.toLocaleString("pt-BR")} Créditos</div>`
-      ];
-      if (sc.dmg) lines.push(`<div style="color:#ff9e9e;"><strong>Dano:</strong> ${sc.dmg} pts</div>`);
-      if (sc.armorBonus) lines.push(`<div style="color:#8ec5ff;"><strong>Bônus de Blindagem:</strong> +${sc.armorBonus}</div>`);
-      if (sc.coolBonus) lines.push(`<div style="color:#ffd166;"><strong>Dissipação Térmica:</strong> +${sc.coolBonus}</div>`);
-      if (sc.energyBonus) lines.push(`<div style="color:#d8a8ff;"><strong>Capacidade de Energia:</strong> +${sc.energyBonus}</div>`);
-
-      document.getElementById("hoverItemStats").innerHTML = lines.join("");
-      document.getElementById("shopItemHoverCard").classList.add("visible");
-    }
-
-    function hideShopItemHover() {
-      const card = document.getElementById("shopItemHoverCard");
-      if (card) card.classList.remove("visible");
-    }
-
     function renderAll() {
       if (!state) return;
       const st = getComputedStats();
@@ -3543,23 +3229,19 @@
     function renderMissions(st) {
       document.getElementById("missionsUsedCount").textContent = state.missionsToday;
 
-      // Active Mission Live Countdown Timer
+      // Active Mission Timer
       const activeBox = document.getElementById("activeMissionBox");
       if (state.activeMission) {
         const m = MISSIONS_DATA.find(x => x.id === state.activeMission.missionId);
         const remSec = Math.max(0, Math.ceil((state.activeMission.endTs - Date.now()) / 1000));
-        const mins = String(Math.floor(remSec / 60)).padStart(2, "0");
-        const secs = String(remSec % 60).padStart(2, "0");
         activeBox.style.display = "block";
         activeBox.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
-              <strong style="color:var(--accent);">Missão em Andamento: ${m ? m.name : "Operação"}</strong>
-              <div style="font-size:13px; color:#ffd166; font-weight:700; margin-top:2px;">
-                ⏳ Contagem regressiva: <span id="missionLiveCountdown">${mins}:${secs}</span>
-              </div>
+              <strong style="color:var(--accent);">Missão em Andamento: ${m.name}</strong>
+              <div style="font-size:12px; color:var(--text-muted);">Tempo restante: ${Math.floor(remSec / 60)}m ${remSec % 60}s</div>
             </div>
-            <button id="claimMissionBtn" class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimMissionResult()">
+            <button class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimMissionResult()">
               ${remSec > 0 ? "Aguardando Conclusão..." : "Finalizar & Colher Espólios"}
             </button>
           </div>
@@ -3591,7 +3273,6 @@
                 <h4 style="margin:4px 0;">${pendingAmbush.enemy.name}</h4>
                 <div style="font-size:13px; color:#ff9e9e;">⚡ <strong>Poder Estimado:</strong> ${pendingAmbush.enemyPower}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:2px;"><strong>Habilidade:</strong> ${pendingAmbush.enemy.skill}</div>
-                ${pendingAmbush.enemy.story ? `<p style="font-size:12px; color:#e6edf3; font-style:italic; margin-top:6px; border-top:1px dashed rgba(255,255,255,0.12); padding-top:6px;">"${pendingAmbush.enemy.story}"</p>` : ""}
               </div>
             </div>
           </div>
@@ -3706,7 +3387,7 @@
 
       const filtered = ITEM_CATALOG.filter(i => shopCategoryFilter === "all" || i.type === shopCategoryFilter);
       document.getElementById("shopItemsList").innerHTML = filtered.map(it => `
-        <div class="item-row" onmouseenter="showShopItemHover('${it.id}')" onmouseleave="hideShopItemHover()">
+        <div class="item-row">
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="${it.img}" alt="${it.name}" />
             <div>
