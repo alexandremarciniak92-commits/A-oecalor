@@ -45,7 +45,7 @@
 <img width="1024" height="1024" alt="enemy-mech-rival" src="https://github.com/user-attachments/assets/48536bb1-d907-4ba8-8860-e3c88249f1e6" />
 <img width="1024" height="1024" alt="enemy-torres-emboscada" src="https://github.com/user-attachments/assets/542392f4-6db8-46dd-a018-cab67dd5f5e1" />
 <img width="1024" height="1024" alt="enemy-verme-magma" src="https://github.com/user-attachments/assets/4422cdd1-a50c-423f-aa4e-8a943be08497" />
-<img width="1024" height="1024" alt="leviata-verme-supremo-boss" src="https://github.com/user-attachments/assets/d893da5f-20e5-4b9c-bd28-e1b6a91ad789" />
+<img width="2048" height="2048" alt="leviata-verme-supremo-boss" src="https://github.com/user-attachments/assets/1281822e-7386-4466-a72e-a21016927528" />
 <img width="1024" height="1024" alt="mech-bruto-fornalha-termica" src="https://github.com/user-attachments/assets/79dee413-a75f-4385-8a8a-561785832827" />
 <img width="1024" height="1024" alt="mech-caminhante-lanca-foguetes" src="https://github.com/user-attachments/assets/d0499fbd-fdf5-46ef-9754-af5cd2557c2c" />
 <img width="1024" height="1024" alt="mech-contencao-biologica-hazmat" src="https://github.com/user-attachments/assets/9ccc1fa7-a088-466f-897b-a9046056c86c" />
