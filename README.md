@@ -28,8 +28,8 @@
 <img width="896" height="1200" alt="mech-pesado-evo-rebelde" src="https://github.com/user-attachments/assets/b1fc9f2e-05e8-4328-be80-127dc7f3a2ab" />
 <img width="896" height="1200" alt="mech-pesado-ordem" src="https://github.com/user-attachments/assets/7e5d7ccf-2549-41c2-a260-df1c4537314d" />
 <img width="896" height="1200" alt="mech-pesado-rebelde" src="https://github.com/user-attachments/assets/1494d5c4-e568-4553-be08-ec6e60722cfc" />
-<img width="1024" height="1024" alt="npc-banqueiro" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" />
-<img width="1024" height="1024" alt="npc-mecanico" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" />
+<img width="1024" height="1024" alt="npc-mecanico" src="https://github.com/user-attachments/assets/f2c7ff69-dbf7-471a-beec-52db04fabb87" />
+<img width="1024" height="1024" alt="npc-banqueiro" src="https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2" />
 <img width="1024" height="1024" alt="pilot-portrait" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" />
 <img width="1376" height="768" alt="banner-home" src="https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4" />
 <img width="1376" height="768" alt="bg-battlefield" src="https://github.com/user-attachments/assets/5ced2b91-1b87-4fa2-a499-282870a04cb0" />
