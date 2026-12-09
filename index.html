@@ -1246,13 +1246,65 @@
         }
       },
       enemies: {
-        verme_blindado: "https://github.com/user-attachments/assets/ea8f1645-5aa9-4ecd-8454-ae89bc72b5fa",
-        verme_magma: "https://github.com/user-attachments/assets/ede8c880-dd99-4f3a-a944-d640ec992194",
-        torres: "https://github.com/user-attachments/assets/d630d3a1-c2fc-4e53-ba86-4e16e0899c8e",
-        batedor: "https://github.com/user-attachments/assets/4710911c-6c3c-4aad-8209-d86359e4f626",
-        mech_rival: "https://github.com/user-attachments/assets/daccaf36-4273-4a33-9aca-56201c92734f"
+        verme_blindado: "./inimigos/verme-blindado-subterraneo.jpg",
+        verme_magma: "./inimigos/verme-de-carapaca-ignea.jpg",
+        torres: "./inimigos/bateria-de-torres-automatizadas.jpg",
+        batedor: "./inimigos/mech-batedor-drone-de-assalto.jpg",
+        mech_rival: "./inimigos/mech-mercenario-veterano.jpg"
       }
     };
+
+
+    function getAlternateImageExt(src) {
+      if (!src || typeof src !== "string") return "";
+      const clean = src.split("?")[0];
+      if (/\.jpg$/i.test(clean)) return clean.replace(/\.jpg$/i, ".png");
+      if (/\.jpeg$/i.test(clean)) return clean.replace(/\.jpeg$/i, ".png");
+      if (/\.png$/i.test(clean)) return clean.replace(/\.png$/i, ".jpg");
+      if (/\.webp$/i.test(clean)) return clean.replace(/\.webp$/i, ".png");
+      return "";
+    }
+
+    function applyResilientImgSrc(imgEl, primarySrc, fallbackSrc) {
+      if (!imgEl) return;
+      const altExt = getAlternateImageExt(primarySrc);
+      const candidates = [primarySrc, altExt, fallbackSrc, getAlternateImageExt(fallbackSrc), ASSETS.battlefield]
+        .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+      let step = 0;
+      imgEl.onerror = function() {
+        step += 1;
+        if (step < candidates.length) {
+          this.src = candidates[step];
+        } else {
+          this.onerror = null;
+        }
+      };
+      imgEl.src = candidates[0] || "";
+    }
+
+    function bindAllResilientImages() {
+      document.querySelectorAll("img").forEach(img => {
+        if (img.dataset.resilientBound) return;
+        img.dataset.resilientBound = "1";
+        img.addEventListener("error", function() {
+          const cur = this.getAttribute("src") || "";
+          const triedAlt = this.dataset.triedAltFormat === "1";
+          const triedFallback = this.dataset.triedFallback === "1";
+          if (!triedAlt) {
+            const alt = getAlternateImageExt(cur);
+            if (alt && alt !== cur) {
+              this.dataset.triedAltFormat = "1";
+              this.src = alt;
+              return;
+            }
+          }
+          if (!triedFallback && typeof ASSETS !== "undefined" && ASSETS.battlefield && cur !== ASSETS.battlefield) {
+            this.dataset.triedFallback = "1";
+            this.src = ASSETS.battlefield;
+          }
+        });
+      });
+    }
 
     const PILOT_PORTRAITS = [
       // Base Portraits (Available from Level 1)
@@ -1433,34 +1485,34 @@
       powerBase: 265,
       skill: "Cataclisma Magmático de Três Cabeças (chamas em todas as direções)",
       story: "A superfície de uma cidade destruída ruge quando três cabeças blindadas em tons de magma e fogo rompem o asfalto entre mechs destroçados. Cada cabeça lança labaredas em direções opostas enquanto destroços incandescentes caem ao redor do seu chassi.",
-      img: "https://github.com/user-attachments/assets/1281822e-7386-4466-a72e-a21016927528"
+      img: "./inimigos/leviata-verme-supremo.jpg"
     };
 
     const ENEMIES_POOL = [
-      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto mandíbulas gotejando ácido emergem da fenda e bloqueiam sua rota de extração.", img: ASSETS.enemies.verme_blindado },
-      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar no túnel fica sufocante quando fendas incandescentes iluminam a rocha. Sob uma onda de calor intensa, a criatura arrasta sua couraça vulcânica para fechar sua passagem antes do disparo.", img: ASSETS.enemies.verme_magma },
-      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores térmicos varrem a névoa cinzenta e travam na silhueta do seu chassi. Cúpulas blindadas emergem do concreto com zumbido hidráulico, cruzando miras sobre a sua rota de retorno.", img: ASSETS.enemies.torres },
-      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma silhueta ágil salta dos destroços enquanto um drone mergulha marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade tentando travar seus propulsores antes da zona segura.", img: ASSETS.enemies.batedor },
-      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge atrás de um contêiner tombado com os canhões alinhados. Pelo canal aberto, o mercenário reivindica sua carga e abre fogo sem aviso.", img: ASSETS.enemies.mech_rival },
-      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico vibra nos pedais da cabine antes da parede explodir em estilhaços. Mandíbulas rotativas trituram concreto e vergalhões enquanto o verme avança em linha reta pelo corredor.", img: "https://github.com/user-attachments/assets/14ca2849-abd2-43f4-8589-eb5744442ab4" },
-      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o aço ao redor dos seus pés. Bolsas bioluminescentes pulsando em verde tóxico surgem nas sombras antes de uma rajada corrosiva.", img: "https://github.com/user-attachments/assets/328d9840-c98f-4614-b75b-59a4c37d2f99" },
-      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio. Uma criatura coberta por chapas de tanques soldados serpenteia entre as ruínas bloqueando o portão.", img: "https://github.com/user-attachments/assets/d316a924-487c-4eae-b9ab-d7ddaafe6314" },
-      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores, o verme dispara arcos de plasma contra os sensores do seu mech.", img: "https://github.com/user-attachments/assets/c6604e6c-ab2e-491e-aad6-a9cd7ff54f3e" },
-      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas contra o seu chassi.", img: "https://github.com/user-attachments/assets/6c0f3537-d5e9-4ff0-8b53-d4c483897413" },
-      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela a umidade na sua viseira. Entre dutos rompidos, a fera blindada libera jatos criogênicos para travar as juntas do seu mech.", img: "https://github.com/user-attachments/assets/fdf5e566-527d-4599-a576-e85504f53380" },
-      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha antes de uma cabeça couraçada romper a superfície viscosa. Olhos âmbar brilham em meio ao lodo enquanto a cauda chicoteia contra sua blindagem.", img: "https://github.com/user-attachments/assets/834e25b6-98e1-4bff-9c3f-810bb91e492e" },
-      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando corta a poeira. Com holofotes duplos e propulsores traseiros, o drone mergulha em rasante entre os escombros mirando as articulações das pernas.", img: "https://github.com/user-attachments/assets/e73cda0f-e1aa-45fa-8c92-1d6c5f7dd352" },
-      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam sobre o bunker preparando uma barragem explosiva.", img: "https://github.com/user-attachments/assets/caac10e9-de9b-41e4-86d4-4f832c908a88" },
-      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas. Dois projetores inclinados varrem o terreno com chamas contínuas para elevar o calor.", img: "https://github.com/user-attachments/assets/0fdc1236-7676-4f0c-86b1-8922fce714fa" },
-      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer a viela industrial. Avançando atrás de um escudo de aço rebitado, a unidade ergue o bastão eletrificado e bloqueia a passagem estreita.", img: "https://github.com/user-attachments/assets/b1d389fa-46de-4790-a60d-db3f174eb582" },
-      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar a área.", img: "https://github.com/user-attachments/assets/d0499fbd-fdf5-46ef-9754-af5cd2557c2c" },
-      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e peças desmontadas, seis pernas articuladas se erguem na oficina. O autômato abandona a solda e vira seus sensores alaranjados contra o seu chassi.", img: "https://github.com/user-attachments/assets/7f459305-361f-4ce8-b1fd-daa95c339bdf" },
-      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto fica carregado de estática. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em zona de alta voltagem.", img: "https://github.com/user-attachments/assets/bc7a9f3f-31bf-437a-9756-ed17b428db07" },
-      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas no alto da escarpa, um feixe vermelho encontra o centro do seu cockpit. O atirador estabiliza seu canhão eletromagnético para um disparo hipersônico à distância.", img: "https://github.com/user-attachments/assets/9d64005b-d477-4241-aec4-e34e5c55836f" },
-      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores em gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam sob a fuselagem. O drone mergulha em rota de colisão calculada ao lado do seu mech.", img: "https://github.com/user-attachments/assets/dc0fe496-87f5-4add-8e89-cb6f9aac235b" },
-      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso. Arrastando um martelo de escória colossal, o bruto avança entre as caldeiras para esmagar sua blindagem.", img: "https://github.com/user-attachments/assets/79dee413-a75f-4385-8a8a-561785832827" },
-      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por couraça angular e fitas de munição, o canhão rotativo gira com rugido ensurdecedor. Traçantes cortam a fumaça tentando perfurar sua armadura sob chuva de projéteis.", img: "https://github.com/user-attachments/assets/42f6a2d5-26f7-4dc3-a986-b75d3ae0ebb0" },
-      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra enquanto um cilindro tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo, o autômato avança contra você.", img: "https://github.com/user-attachments/assets/9ccc1fa7-a088-466f-897b-a9046056c86c" }
+      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto mandíbulas gotejando ácido emergem da fenda e bloqueiam sua rota de extração.", img: "./inimigos/verme-blindado-subterraneo.jpg" },
+      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar no túnel fica sufocante quando fendas incandescentes iluminam a rocha. Sob uma onda de calor intensa, a criatura arrasta sua couraça vulcânica para fechar sua passagem antes do disparo.", img: "./inimigos/verme-de-carapaca-ignea.jpg" },
+      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores térmicos varrem a névoa cinzenta e travam na silhueta do seu chassi. Cúpulas blindadas emergem do concreto com zumbido hidráulico, cruzando miras sobre a sua rota de retorno.", img: "./inimigos/bateria-de-torres-automatizadas.jpg" },
+      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma silhueta ágil salta dos destroços enquanto um drone mergulha marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade tentando travar seus propulsores antes da zona segura.", img: "./inimigos/mech-batedor-drone-de-assalto.jpg" },
+      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge atrás de um contêiner tombado com os canhões alinhados. Pelo canal aberto, o mercenário reivindica sua carga e abre fogo sem aviso.", img: "./inimigos/mech-mercenario-veterano.jpg" },
+      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico vibra nos pedais da cabine antes da parede explodir em estilhaços. Mandíbulas rotativas trituram concreto e vergalhões enquanto o verme avança em linha reta pelo corredor.", img: "./inimigos/verme-perfurador-de-tuneis.jpg" },
+      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o aço ao redor dos seus pés. Bolsas bioluminescentes pulsando em verde tóxico surgem nas sombras antes de uma rajada corrosiva.", img: "./inimigos/verme-cospe-acido.jpg" },
+      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio. Uma criatura coberta por chapas de tanques soldados serpenteia entre as ruínas bloqueando o portão.", img: "./inimigos/verme-centopeia-blindado-de-sucata.jpg" },
+      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores, o verme dispara arcos de plasma contra os sensores do seu mech.", img: "./inimigos/verme-eletro-plasma.jpg" },
+      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas contra o seu chassi.", img: "./inimigos/sanguessuga-de-escoria-fundida.jpg" },
+      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela a umidade na sua viseira. Entre dutos rompidos, a fera blindada libera jatos criogênicos para travar as juntas do seu mech.", img: "./inimigos/verme-de-ventilacao-criogenica.jpg" },
+      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha antes de uma cabeça couraçada romper a superfície viscosa. Olhos âmbar brilham em meio ao lodo enquanto a cauda chicoteia contra sua blindagem.", img: "./inimigos/serpe-de-lodo-toxico.jpg" },
+      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando corta a poeira. Com holofotes duplos e propulsores traseiros, o drone mergulha em rasante entre os escombros mirando as articulações das pernas.", img: "./inimigos/drone-stalker-de-serra-circular.jpg" },
+      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam sobre o bunker preparando uma barragem explosiva.", img: "./inimigos/torre-bunker-de-morteiro-pesado.jpg" },
+      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas. Dois projetores inclinados varrem o terreno com chamas contínuas para elevar o calor.", img: "./inimigos/drone-de-assalto-lanca-chamas.jpg" },
+      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer a viela industrial. Avançando atrás de um escudo de aço rebitado, a unidade ergue o bastão eletrificado e bloqueia a passagem estreita.", img: "./inimigos/mech-impositor-com-escudo-de-choque.jpg" },
+      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar a área.", img: "./inimigos/mech-caminhante-de-lanca-foguetes-pesados.jpg" },
+      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e peças desmontadas, seis pernas articuladas se erguem na oficina. O autômato abandona a solda e vira seus sensores alaranjados contra o seu chassi.", img: "./inimigos/robo-aranha-soldador-de-sucata.jpg" },
+      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto fica carregado de estática. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em zona de alta voltagem.", img: "./inimigos/torre-pilone-de-arco-tesla.jpg" },
+      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas no alto da escarpa, um feixe vermelho encontra o centro do seu cockpit. O atirador estabiliza seu canhão eletromagnético para um disparo hipersônico à distância.", img: "./inimigos/strider-franco-atirador-de-railgun.jpg" },
+      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores em gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam sob a fuselagem. O drone mergulha em rota de colisão calculada ao lado do seu mech.", img: "./inimigos/drone-quadrirotor-porta-bombas.jpg" },
+      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso. Arrastando um martelo de escória colossal, o bruto avança entre as caldeiras para esmagar sua blindagem.", img: "./inimigos/mech-bruto-de-fornalha-termica.jpg" },
+      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por couraça angular e fitas de munição, o canhão rotativo gira com rugido ensurdecedor. Traçantes cortam a fumaça tentando perfurar sua armadura sob chuva de projéteis.", img: "./inimigos/emplacement-antiaereo-gatling.jpg" },
+      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra enquanto um cilindro tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo, o autômato avança contra você.", img: "./inimigos/mech-de-contencao-biologica-hazmat.jpg" }
     ];
 
     const PILOT_SKILLS_DEF = [
@@ -1632,6 +1684,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      bindAllResilientImages();
       const persistedUser = localStorage.getItem("acocalor_active_session_user");
       if (persistedUser) {
         currentUser = persistedUser;
@@ -3265,6 +3318,7 @@
     }
 
     function renderAll() {
+      bindAllResilientImages();
       if (!state) return;
       const st = getComputedStats();
       const factionNames = { neutral: "Neutro", rebel: "Irmandade Rebelde", order: "Ordem da Hegemonia" };
