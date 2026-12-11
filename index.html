@@ -830,6 +830,15 @@
         </div>
       </div>
 
+      <!-- HANGAR EXPANSION PANEL (2 LEVELS: CAP 1 -> 2 -> 3, +5%/H REGEN/LVL, LINE GATING) -->
+      <div class="panel" id="hangarExpansionPanel">
+        <div class="panel-title">
+          <span>🏗 Expansão do Hangar — Capacidade, Regeneração &amp; Liberação de Linhas</span>
+          <span class="badge" id="hangarCapacityBadge">Hangar Nv.0 • 1/1 Mechs • +10%/h</span>
+        </div>
+        <div id="hangarExpansionBox"></div>
+      </div>
+
       <!-- EQUIPPED & INVENTORY -->
       <div class="grid-2">
         <div class="panel">
@@ -1059,6 +1068,56 @@
     </div>
   </div>
 
+
+
+  <!-- CENTERED POPUP: NO HANGAR CAPACITY WHEN BUYING A MECH -->
+  <div id="hangarFullModal" class="modal-backdrop" style="z-index:1160;">
+    <div class="modal-box" style="max-width:460px; text-align:center; border:2px solid #e04848;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:#ff8585; font-size:16px;">🏗 Hangar Sem Espaço Disponível</h3>
+        <button onclick="closeHangarFullModal()">✕</button>
+      </div>
+      <p id="hangarFullModalMsg" style="font-size:13px; color:#e6edf3; margin-bottom:10px; line-height:1.5;">
+        Você não possui espaço livre no seu hangar para adquirir outro mech no momento.
+      </p>
+      <div style="background:rgba(224,159,62,0.14); border:1px solid var(--accent); border-radius:8px; padding:10px 12px; font-size:12px; color:#ffd166; margin-bottom:14px;">
+        Para liberar vaga e comprar um novo chassi, você deve <strong>vender o mech atual</strong> (ou outro chassi do hangar) ou <strong>evoluir o hangar</strong>.
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="goToHangarUpgradeFromModal()">🏗 Evoluir Hangar</button>
+        <button onclick="closeHangarFullModal()">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTERED POPUP: PERMANENT EXTRA EQUIPMENT SLOT CHOICE ON SHOP PURCHASE -->
+  <div id="mechSlotChoiceModal" class="modal-backdrop" style="z-index:1150;">
+    <div class="modal-box" style="max-width:470px; text-align:center; border:2px solid #ffd166;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:#ffd166; font-size:16px;">⚙ Escolha Irreversível de Slot Extra</h3>
+        <button onclick="closeMechSlotChoiceModal()">✕</button>
+      </div>
+      <p id="slotChoiceMechTitle" style="font-size:14px; font-weight:700; color:#fff; margin-bottom:6px;"></p>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        Esta evolução concede <strong>+1 slot extra de equipamento</strong>. Selecione qual tipo de equipamento deseja liberar:
+      </p>
+      <div style="background:rgba(217,78,78,0.16); border:1px solid #d94e4e; border-radius:8px; padding:8px 10px; font-size:12px; color:#ffb4b4; margin-bottom:14px;">
+        ⚠ <strong>Atenção:</strong> A escolha é <strong>irreversível</strong> para este mech. Se desejar um slot extra de outro equipamento no futuro, será necessário adquirir outro mech.
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="confirmMechSlotChoiceAndBuy('armor')">
+          🛡 Slot Extra de Blindagem (+1 Encaixe de Blindagem)
+        </button>
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="confirmMechSlotChoiceAndBuy('cell')">
+          ⚡ Slot Extra de Energia (+1 Encaixe de Célula de Energia)
+        </button>
+        <button class="btn-primary" style="width:100%; padding:10px;" onclick="confirmMechSlotChoiceAndBuy('heatsink')">
+          🌡 Slot Extra de Dissipador (+1 Encaixe de Dissipador)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- REQ 17: UNIVERSAL ACTION PROGRESS MODAL (< 1s) -->
   <div id="actionProgressModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:440px; text-align:center;">
@@ -1225,24 +1284,49 @@
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
         leve: {
-          neutral: "https://github.com/user-attachments/assets/d8874695-1dc7-4fd9-84e2-38fbebb21f46",
-          rebel: "https://github.com/user-attachments/assets/3c3f0a68-f6f9-4deb-a4d1-4be65a4e27e6",
-          order: "https://github.com/user-attachments/assets/c52156bb-576f-43c7-855a-851a850cc183"
+          neutral: "./mechs/leve/mech-leve.webp",
+          rebel: "./mechs/leve/mech-leve-rebelde.webp",
+          order: "./mechs/leve/mech-leve-ordem.webp"
         },
         medio: {
-          neutral: "https://github.com/user-attachments/assets/68cb8d02-8faa-467d-b581-87c78f37cbc2",
-          rebel: "https://github.com/user-attachments/assets/814507df-a7a4-4a5f-93e3-03aad986059c",
-          order: "https://github.com/user-attachments/assets/d5e3fb1f-cfce-4386-bd67-43fba386ae12"
+          neutral: "./mechs/medio/mech-medio.webp",
+          rebel: "./mechs/medio/mech-medio-rebelde.webp",
+          order: "./mechs/medio/mech-medio-ordem.webp"
+        },
+        leve_evo_1: {
+          neutral: "./mechs/leve/mech-leve-evo-1.webp",
+          rebel: "./mechs/leve/mech-leve-evo-1-rebelde.webp",
+          order: "./mechs/leve/mech-leve-evo-1-ordem.webp"
+        },
+        medio_evo_1: {
+          neutral: "./mechs/medio/mech-medio-evo-1.webp",
+          rebel: "./mechs/medio/mech-medio-evo-1-rebelde.webp",
+          order: "./mechs/medio/mech-medio-evo-1-ordem.webp"
+        },
+        leve_evo_2: {
+          neutral: "./mechs/leve/mech-leve-evo-2.webp",
+          rebel: "./mechs/leve/mech-leve-evo-2-rebelde.webp",
+          order: "./mechs/leve/mech-leve-evo-2-ordem.webp"
+        },
+        medio_evo_2: {
+          neutral: "./mechs/medio/mech-medio-evo-2.webp",
+          rebel: "./mechs/medio/mech-medio-evo-2-rebelde.webp",
+          order: "./mechs/medio/mech-medio-evo-2-ordem.webp"
         },
         pesado: {
-          neutral: "https://github.com/user-attachments/assets/ca01e446-dfa1-4942-8e59-6601a191ab5c",
-          rebel: "https://github.com/user-attachments/assets/1494d5c4-e568-4553-be08-ec6e60722cfc",
-          order: "https://github.com/user-attachments/assets/7e5d7ccf-2549-41c2-a260-df1c4537314d"
+          neutral: "./mechs/pesado/mech-pesado.webp",
+          rebel: "./mechs/pesado/mech-pesado-rebelde.webp",
+          order: "./mechs/pesado/mech-pesado-ordem.webp"
         },
-        pesado_evo: {
-          neutral: "https://github.com/user-attachments/assets/f20abced-9af2-4f91-9642-6a17e3318186",
-          rebel: "https://github.com/user-attachments/assets/b1fc9f2e-05e8-4328-be80-127dc7f3a2ab",
-          order: "https://github.com/user-attachments/assets/2bdd4d92-bc3d-4e94-951c-fee40a3c97be"
+        leve_evo_3: {
+          neutral: "./mechs/leve/mech-leve-evo-3.webp",
+          rebel: "./mechs/leve/mech-leve-evo-3-rebelde.webp",
+          order: "./mechs/leve/mech-leve-evo-3-ordem.webp"
+        },
+        medio_evo_3: {
+          neutral: "./mechs/medio/mech-medio-evo-3.webp",
+          rebel: "./mechs/medio/mech-medio-evo-3-rebelde.webp",
+          order: "./mechs/medio/mech-medio-evo-3-ordem.webp"
         }
       },
       enemies: {
@@ -1255,52 +1339,77 @@
     };
 
 
-    function getAlternateImageExt(src) {
-      if (!src || typeof src !== "string") return "";
+    const IMAGE_EXT_PRIORITY = [".webp", ".png", ".jpg", ".jpeg"];
+
+    function getImageFormatCandidates(src) {
+      if (!src || typeof src !== "string") return [];
       const clean = src.split("?")[0];
-      if (/\.jpg$/i.test(clean)) return clean.replace(/\.jpg$/i, ".png");
-      if (/\.jpeg$/i.test(clean)) return clean.replace(/\.jpeg$/i, ".png");
-      if (/\.png$/i.test(clean)) return clean.replace(/\.png$/i, ".jpg");
-      if (/\.webp$/i.test(clean)) return clean.replace(/\.webp$/i, ".png");
+      const match = clean.match(/^(.*?)(\.(?:webp|png|jpe?g))$/i);
+      if (!match) return [src];
+      const prefix = match[1];
+      const queryPart = src.slice(clean.length);
+      return IMAGE_EXT_PRIORITY.map(ext => `${prefix}${ext}${queryPart}`);
+    }
+
+    function getAlternateImageExt(src) {
+      const candidates = getImageFormatCandidates(src);
+      for (const c of candidates) {
+        if (c !== src) return c;
+      }
       return "";
     }
 
     function applyResilientImgSrc(imgEl, primarySrc, fallbackSrc) {
       if (!imgEl) return;
-      const altExt = getAlternateImageExt(primarySrc);
-      const candidates = [primarySrc, altExt, fallbackSrc, getAlternateImageExt(fallbackSrc), ASSETS.battlefield]
-        .filter((v, idx, arr) => v && arr.indexOf(v) === idx);
-      let step = 0;
+      const candidates = [
+        ...getImageFormatCandidates(primarySrc),
+        ...getImageFormatCandidates(fallbackSrc),
+        (typeof ASSETS !== "undefined" ? ASSETS.battlefield : "")
+      ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+
+      if (!candidates.length) return;
+      imgEl.dataset.extQueue = JSON.stringify(candidates);
+      imgEl.dataset.extStep = "0";
       imgEl.onerror = function() {
-        step += 1;
-        if (step < candidates.length) {
-          this.src = candidates[step];
+        let queue = [];
+        try { queue = JSON.parse(this.dataset.extQueue || "[]"); } catch (e) {}
+        const nextStep = parseInt(this.dataset.extStep || "0", 10) + 1;
+        if (nextStep < queue.length) {
+          this.dataset.extStep = String(nextStep);
+          this.src = queue[nextStep];
         } else {
           this.onerror = null;
         }
       };
-      imgEl.src = candidates[0] || "";
+      imgEl.src = candidates[0];
     }
 
     function bindAllResilientImages() {
       document.querySelectorAll("img").forEach(img => {
-        if (img.dataset.resilientBound) return;
+        const curSrc = img.getAttribute("src") || "";
+        if (img.dataset.lastBoundSrc !== curSrc) {
+          img.dataset.lastBoundSrc = curSrc;
+          delete img.dataset.extQueue;
+          delete img.dataset.extStep;
+        }
+        if (img.dataset.resilientBound === "1") return;
         img.dataset.resilientBound = "1";
         img.addEventListener("error", function() {
           const cur = this.getAttribute("src") || "";
-          const triedAlt = this.dataset.triedAltFormat === "1";
-          const triedFallback = this.dataset.triedFallback === "1";
-          if (!triedAlt) {
-            const alt = getAlternateImageExt(cur);
-            if (alt && alt !== cur) {
-              this.dataset.triedAltFormat = "1";
-              this.src = alt;
-              return;
-            }
+          if (!cur) return;
+          if (!this.dataset.extQueue) {
+            const baseList = getImageFormatCandidates(cur);
+            const fbList = (typeof ASSETS !== "undefined" && ASSETS.battlefield) ? [ASSETS.battlefield] : [];
+            const fullQueue = [...baseList, ...fbList].filter((v, i, a) => v && a.indexOf(v) === i);
+            this.dataset.extQueue = JSON.stringify(fullQueue);
+            this.dataset.extStep = String(Math.max(0, fullQueue.indexOf(cur)));
           }
-          if (!triedFallback && typeof ASSETS !== "undefined" && ASSETS.battlefield && cur !== ASSETS.battlefield) {
-            this.dataset.triedFallback = "1";
-            this.src = ASSETS.battlefield;
+          let queue = [];
+          try { queue = JSON.parse(this.dataset.extQueue || "[]"); } catch (e) {}
+          const nextStep = parseInt(this.dataset.extStep || "0", 10) + 1;
+          if (nextStep < queue.length) {
+            this.dataset.extStep = String(nextStep);
+            this.src = queue[nextStep];
           }
         });
       });
@@ -1423,44 +1532,110 @@
         id: "leve", name: "Chassi Leve 'Falcão'", reqLevel: 1, price: 2500,
         baseHp: 120, baseArmor: 60, baseEnergy: 100, baseHeatCap: 90,
         maxWeight: 35, speed: 18,
-        slots: { weapon: 2, armor: 1, heatsink: 1, cell: 1 }
+        slots: { weapon: 2, armor: 1, heatsink: 1, cell: 1 },
+        evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 5, price: 9500,
+        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 5, price: 6500,
         baseHp: 240, baseArmor: 140, baseEnergy: 160, baseHeatCap: 140,
         maxWeight: 60, speed: 13,
-        slots: { weapon: 3, armor: 2, heatsink: 2, cell: 1 }
+        slots: { weapon: 3, armor: 2, heatsink: 2, cell: 1 },
+        evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "pesado", name: "Chassi Pesado 'Colosso'", reqLevel: 10, price: 26000,
+        id: "leve_evo_1", name: "Mech Leve Evo 1", reqLevel: 9, price: 12000,
+        baseHp: 165, baseArmor: 95, baseEnergy: 125, baseHeatCap: 110,
+        maxWeight: 42, speed: 17,
+        slots: { weapon: 3, armor: 1, heatsink: 1, cell: 1 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 0 }
+      },
+      {
+        id: "medio_evo_1", name: "Mech Médio Evo 1", reqLevel: 14, price: 19500,
+        baseHp: 300, baseArmor: 180, baseEnergy: 190, baseHeatCap: 165,
+        maxWeight: 70, speed: 13,
+        slots: { weapon: 4, armor: 2, heatsink: 2, cell: 1 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 0 }
+      },
+      {
+        id: "leve_evo_2", name: "Mech Leve Evo 2", reqLevel: 18, price: 29000,
+        baseHp: 220, baseArmor: 135, baseEnergy: 155, baseHeatCap: 135,
+        maxWeight: 49, speed: 16,
+        slots: { weapon: 3, armor: 1, heatsink: 1, cell: 1 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
+      },
+      {
+        id: "medio_evo_2", name: "Mech Médio Evo 2", reqLevel: 22, price: 41000,
+        baseHp: 375, baseArmor: 230, baseEnergy: 225, baseHeatCap: 195,
+        maxWeight: 80, speed: 12,
+        slots: { weapon: 4, armor: 2, heatsink: 2, cell: 1 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
+      },
+      {
+        id: "pesado", name: "Chassi Pesado 'Colosso'", reqLevel: 27, price: 56000,
         baseHp: 420, baseArmor: 260, baseEnergy: 230, baseHeatCap: 200,
         maxWeight: 95, speed: 9,
-        slots: { weapon: 4, armor: 3, heatsink: 2, cell: 2 }
+        slots: { weapon: 4, armor: 3, heatsink: 2, cell: 2 },
+        evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "pesado_evo", name: "Assalto Evoluído 'Titã Prime'", reqLevel: 16, price: 62000,
-        baseHp: 680, baseArmor: 410, baseEnergy: 320, baseHeatCap: 280,
-        maxWeight: 135, speed: 11,
-        slots: { weapon: 5, armor: 4, heatsink: 3, cell: 2 }
+        id: "leve_evo_3", name: "Mech Leve Evo 3", reqLevel: 31, price: 74000,
+        baseHp: 295, baseArmor: 185, baseEnergy: 190, baseHeatCap: 165,
+        maxWeight: 56, speed: 15,
+        slots: { weapon: 4, armor: 1, heatsink: 1, cell: 1 },
+        evoBonus: { extraWeapons: 2, extraEquipChoices: 1 }
+      },
+      {
+        id: "medio_evo_3", name: "Mech Médio Evo 3", reqLevel: 35, price: 96000,
+        baseHp: 470, baseArmor: 295, baseEnergy: 265, baseHeatCap: 230,
+        maxWeight: 90, speed: 12,
+        slots: { weapon: 5, armor: 2, heatsink: 2, cell: 1 },
+        evoBonus: { extraWeapons: 2, extraEquipChoices: 1 }
       }
     ];
 
     const ITEM_CATALOG = [
-      { id: "laser_mk1", name: "Canhão Laser Tático", type: "weapon", reqLevel: 1, price: 600, weight: 6, dmg: 26, energyCost: 12, heatGen: 14, img: "https://github.com/user-attachments/assets/9b70fd50-2efb-44d7-844f-be1037cb3c61" },
-      { id: "auto_rot", name: "Canhão Automático Rotativo", type: "weapon", reqLevel: 3, price: 1400, weight: 10, dmg: 42, energyCost: 10, heatGen: 20, img: "https://github.com/user-attachments/assets/239541f2-544a-448e-9eb0-ffcd9c86b6d2" },
-      { id: "missil_pod", name: "Lançador de Mísseis Salva", type: "weapon", reqLevel: 6, price: 3200, weight: 14, dmg: 68, energyCost: 18, heatGen: 26, img: "https://github.com/user-attachments/assets/df211154-9afa-477d-b9ae-7202815aff02" },
-      { id: "canhao_pesado", name: "Canhão Pesado de Cerco", type: "weapon", reqLevel: 10, price: 6800, weight: 20, dmg: 105, energyCost: 26, heatGen: 36, img: "https://github.com/user-attachments/assets/866c95c9-f61e-4ce4-bae0-d93f184c1812" },
+      // CANHÕES (Dano de Projétil — Níveis 1, 6, 12)
+      { id: "canhao_mk1", name: "Canhão Cinético Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 1, price: 650, weight: 6, dmg: 28, energyCost: 8, heatGen: 14, img: "./itens/armas/canhao-mk1.webp" },
+      { id: "canhao_mk2", name: "Canhão Cinético Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 6, price: 2400, weight: 9, dmg: 56, energyCost: 12, heatGen: 22, img: "./itens/armas/canhao-mk2.webp" },
+      { id: "canhao_mk3", name: "Canhão Cinético Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 12, price: 6800, weight: 13, dmg: 105, energyCost: 18, heatGen: 32, img: "./itens/armas/canhao-mk3.webp" },
 
-      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, img: "https://github.com/user-attachments/assets/eb38c263-e61e-4991-a2de-943ad813ffd0" },
-      { id: "chapa_media", name: "Chapa Composta Média", type: "armor", reqLevel: 5, price: 1800, weight: 11, armorBonus: 110, img: "https://github.com/user-attachments/assets/e4467bc5-7c68-46ea-8170-1e608157041e" },
-      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", reqLevel: 9, price: 4500, weight: 18, armorBonus: 210, img: "https://github.com/user-attachments/assets/cc271819-8938-498e-94b4-31101f2f91b5" },
+      // METRALHADORAS ROTATIVAS (+3 de nível em cada faixa: 4, 8, 14)
+      { id: "auto_rot_mk1", name: "Metralhadora Rotativa Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 4, price: 600, weight: 5, dmg: 22, energyCost: 6, heatGen: 15, img: "./itens/armas/metralhadora-mk1.webp" },
+      { id: "auto_rot_mk2", name: "Metralhadora Rotativa Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 8, price: 2100, weight: 8, dmg: 46, energyCost: 10, heatGen: 24, img: "./itens/armas/metralhadora-mk2.webp" },
+      { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 88, energyCost: 15, heatGen: 34, img: "./itens/armas/metralhadora-mk3.webp" },
 
-      { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "https://github.com/user-attachments/assets/da52cf89-00bc-4175-ac2d-6752458764bf" },
-      { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "https://github.com/user-attachments/assets/0681f4bb-354f-4dae-b4a2-cbd0d964d472" },
+      // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
+      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 36, energyCost: 10, heatGen: 18, img: "./itens/armas/missil-mk1.webp" },
+      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 11, price: 3500, weight: 12, dmg: 74, energyCost: 15, heatGen: 28, img: "./itens/armas/missil-mk2.webp" },
+      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 18, price: 9200, weight: 16, dmg: 135, energyCost: 22, heatGen: 38, img: "./itens/armas/missil-mk3.webp" },
 
-      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "https://github.com/user-attachments/assets/794a0d0e-889c-4b1a-8cca-dcc52c48ce98" },
-      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "https://github.com/user-attachments/assets/1f405e85-864b-4bd3-a15b-11cc17ce64f6" },
-      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 22, heatGen: 24, specialBossLoot: true, img: "https://github.com/user-attachments/assets/bd801d80-9e67-4c69-b8d8-b536f9636793" }
+      // CANHÕES DE LASER (Dano de Laser — Liberado no Nível 9, +5 níveis por evolução: 9, 14, 19)
+      { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/laser-mk1.webp" },
+      { id: "laser_mk2", name: "Canhão de Laser Mk.II", type: "weapon", damageType: "laser", tier: 2, reqLevel: 14, price: 4900, weight: 9, dmg: 88, energyCost: 32, heatGen: 27, img: "./itens/armas/laser-mk2.webp" },
+      { id: "laser_mk3", name: "Canhão de Laser Mk.III", type: "weapon", damageType: "laser", tier: 3, reqLevel: 19, price: 11500, weight: 12, dmg: 142, energyCost: 44, heatGen: 37, img: "./itens/armas/laser-mk3.webp" },
+
+      // BLINDAGENS (Defesa fixa contra Dano de Projétil, ocupa slot 'armor')
+      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 12, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-leve.webp" },
+      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-composta.webp" },
+      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-reativa.webp" },
+
+      // ESCUDOS DE PLASMA (Defesa fixa contra Dano de Laser, ocupa slot 'armor', gasta energia fixa por turno ativo)
+      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 9, price: 2400, weight: 6, plasmaBlockFixed: 24, energyDrainPerTurn: 12, img: "./itens/blindagem/escudo-plasma-mk1.webp" },
+      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 14, price: 6400, weight: 9, plasmaBlockFixed: 48, energyDrainPerTurn: 20, img: "./itens/blindagem/escudo-plasma-mk2.webp" },
+      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 19, price: 13800, weight: 13, plasmaBlockFixed: 82, energyDrainPerTurn: 30, img: "./itens/blindagem/escudo-plasma-mk3.webp" },
+
+      // DISSIPADORES TÉRMICOS
+      { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "./itens/dissipadores/dissipador-simples.webp" },
+      { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "./itens/dissipadores/dissipador-criogenico.webp" },
+      { id: "dissipador_3", name: "Radiador de Câmara a Vácuo", type: "heatsink", reqLevel: 12, price: 6500, weight: 11, coolBonus: 110, img: "./itens/dissipadores/dissipador-vacuo.webp" },
+
+      // CÉLULAS DE ENERGIA
+      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "./itens/energ-cell/celula-padrao.webp" },
+      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "./itens/energ-cell/celula-pulsarium.webp" },
+      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/celula-overdrive.webp" },
+
+      // LOOT ESPECIAL DE CHEFE
+      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", damageType: "laser", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 26, heatGen: 24, specialBossLoot: true, img: "./itens/armas/nucleo-leviata.webp" }
     ];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
@@ -1553,6 +1728,7 @@
         scrap: 450,
         bankStored: 0,
         equippedMechId: "leve",
+        hangarLevel: 0,
         ownedMechs: ["leve"],
         mechEvolutions: {
           leve: { armor: 0, energyOrHeat: 0, weapon: 0 },
@@ -1603,6 +1779,7 @@
         if (typeof merged.normalMissionCombats !== "number") merged.normalMissionCombats = 0;
         if (!merged.skills || typeof merged.skills !== "object") merged.skills = {};
         if (typeof merged.skills.structuralReinforcement !== "number") merged.skills.structuralReinforcement = 1;
+        if (typeof merged.hangarLevel !== "number") merged.hangarLevel = 0;
         return merged;
       }
       return defaultPilotState(username);
@@ -1903,14 +2080,87 @@
       return MECH_CATALOG.find(m => m.id === state.equippedMechId) || MECH_CATALOG[0];
     }
 
+
+    function ensureMechEvolutionEntry(mechId) {
+      if (!state.mechEvolutions) state.mechEvolutions = {};
+      if (!state.mechEvolutions[mechId]) {
+        state.mechEvolutions[mechId] = { armor: 0, energyOrHeat: 0, weapon: 0, chosenEquipSlot: null };
+      } else if (!("chosenEquipSlot" in state.mechEvolutions[mechId])) {
+        state.mechEvolutions[mechId].chosenEquipSlot = null;
+      }
+      return state.mechEvolutions[mechId];
+    }
+
     function getMechEffectiveSlots(mechId) {
       const m = MECH_CATALOG.find(x => x.id === mechId) || MECH_CATALOG[0];
-      const evo = state.mechEvolutions[mechId] || { armor: 0, energyOrHeat: 0, weapon: 0 };
+      const evo = ensureMechEvolutionEntry(mechId);
+      const extraArmorFromChoice = evo.chosenEquipSlot === "armor" ? 1 : 0;
+      const extraCellFromChoice = evo.chosenEquipSlot === "cell" ? 1 : 0;
+      const extraHeatsinkFromChoice = evo.chosenEquipSlot === "heatsink" ? 1 : 0;
+
       return {
         weapon: m.slots.weapon + (evo.weapon > 0 ? 1 : 0),
-        armor: m.slots.armor + (evo.armor > 0 ? 1 : 0),
-        heatsink: m.slots.heatsink + (evo.energyOrHeat === 2 ? 1 : 0),
-        cell: m.slots.cell + (evo.energyOrHeat === 1 ? 1 : 0)
+        armor: m.slots.armor + (evo.armor > 0 ? 1 : 0) + extraArmorFromChoice,
+        heatsink: m.slots.heatsink + (evo.energyOrHeat === 2 ? 1 : 0) + extraHeatsinkFromChoice,
+        cell: m.slots.cell + (evo.energyOrHeat === 1 ? 1 : 0) + extraCellFromChoice
+      };
+    }
+
+    let pendingSlotChoiceMechId = null;
+
+    function mechRequiresEquipSlotChoiceOnBuy(mechDef) {
+      return !!(mechDef && mechDef.evoBonus && mechDef.evoBonus.extraEquipChoices > 0);
+    }
+
+    function openMechSlotChoiceModal(mechId) {
+      const m = MECH_CATALOG.find(x => x.id === mechId);
+      if (!m) return;
+      pendingSlotChoiceMechId = mechId;
+      document.getElementById("slotChoiceMechTitle").textContent = `${m.name} — Nível ${m.reqLevel} (${m.price.toLocaleString("pt-BR")} cr)`;
+      document.getElementById("mechSlotChoiceModal").classList.add("open");
+    }
+
+    function closeMechSlotChoiceModal() {
+      pendingSlotChoiceMechId = null;
+      document.getElementById("mechSlotChoiceModal").classList.remove("open");
+    }
+
+    function confirmMechSlotChoiceAndBuy(slotType) {
+      const mechId = pendingSlotChoiceMechId;
+      if (!mechId) return;
+      closeMechSlotChoiceModal();
+      executeBuyMech(mechId, slotType);
+    }
+
+
+    function getDefensiveLoadoutStats() {
+      let plateBlockFixed = 0;
+      let plasmaBlockFixed = 0;
+      let plasmaEnergyDrainPerTurn = 0;
+      let plateCount = 0;
+      let plasmaCount = 0;
+
+      state.equippedItems.forEach(eq => {
+        const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
+        if (!it || it.type !== "armor") return;
+        const lvl = getItemLevel(it.id);
+        const lvlStepBonus = Math.max(0, lvl - 1);
+        if (it.armorKind === "plasma") {
+          plasmaCount += 1;
+          plasmaBlockFixed += (it.plasmaBlockFixed || 24) + lvlStepBonus * 8;
+          plasmaEnergyDrainPerTurn += (it.energyDrainPerTurn || 12);
+        } else {
+          plateCount += 1;
+          plateBlockFixed += (it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25)) + lvlStepBonus * 6;
+        }
+      });
+
+      return {
+        plateBlockFixed,
+        plasmaBlockFixed,
+        plasmaEnergyDrainPerTurn,
+        plateCount,
+        plasmaCount
       };
     }
 
@@ -1986,9 +2236,80 @@
       saveState();
     }
 
+
+    const HANGAR_UPGRADES_DEF = [
+      {
+        targetLevel: 1,
+        name: "Expansão de Hangar Nível 1",
+        capacity: 2,
+        regenPctPerHour: 15,
+        cost: { credits: 18000, scrap: 650, pulsarium: 140 },
+        unlockDesc: "Libera compra de mechs da linha Média e guarda até 2 mechs.",
+        artUrl: "./hangar/hangar-nivel-1.webp"
+      },
+      {
+        targetLevel: 2,
+        name: "Expansão de Hangar Nível 2",
+        capacity: 3,
+        regenPctPerHour: 20,
+        cost: { credits: 45000, scrap: 1600, pulsarium: 360 },
+        unlockDesc: "Libera compra de mechs da linha Pesada e guarda até 3 mechs.",
+        artUrl: "./hangar/hangar-nivel-2.webp"
+      }
+    ];
+
+    function getHangarLevel() {
+      if (!state || typeof state.hangarLevel !== "number") return 0;
+      return Math.max(0, Math.min(2, state.hangarLevel));
+    }
+
+    function getHangarCapacity() {
+      return 1 + getHangarLevel();
+    }
+
+    function getHangarHourlyRegenPct() {
+      return 10 + getHangarLevel() * 5;
+    }
+
+    function getRequiredHangarLevelForMech(mechId) {
+      if (!mechId) return 0;
+      if (mechId.startsWith("pesado")) return 2;
+      if (mechId.startsWith("medio")) return 1;
+      return 0;
+    }
+
+    function upgradeHangarAction() {
+      const curLvl = getHangarLevel();
+      if (curLvl >= 2) return alert("Seu hangar já está no nível máximo (Nível 2 — até 3 mechs)!");
+      const upg = HANGAR_UPGRADES_DEF[curLvl];
+      if (!upg) return;
+
+      if (state.credits < upg.cost.credits || state.scrap < upg.cost.scrap || state.pulsarium < upg.cost.pulsarium) {
+        return alert(
+          `Recursos insuficientes para ${upg.name}!\n` +
+          `Necessário: ${upg.cost.credits.toLocaleString("pt-BR")} Créditos, ${upg.cost.scrap.toLocaleString("pt-BR")} Sucata e ${upg.cost.pulsarium.toLocaleString("pt-BR")} Pulsarium.`
+        );
+      }
+
+      runActionLoader({
+        title: `Executando obras no ${upg.name}...`,
+        subtitle: `Capacidade: ${upg.capacity} mechs • Regeneração: +${upg.regenPctPerHour}%/h`,
+        doneText: `${upg.name} concluída!`,
+        img: upg.artUrl || ASSETS.shopMedmex,
+        onComplete: () => {
+          state.credits -= upg.cost.credits;
+          state.scrap -= upg.cost.scrap;
+          state.pulsarium -= upg.cost.pulsarium;
+          state.hangarLevel = upg.targetLevel;
+          saveState();
+        }
+      });
+    }
+
     function applyHourlyRegen(hours) {
       const st = getComputedStats();
-      const pct = Math.min(1, 0.10 * hours);
+      const hourlyRate = getHangarHourlyRegenPct() / 100;
+      const pct = Math.min(1, hourlyRate * hours);
       state.mechCondition.hpLost = Math.max(0, Math.round(state.mechCondition.hpLost - st.maxHp * pct));
       state.mechCondition.armorLost = Math.max(0, Math.round(state.mechCondition.armorLost - st.maxArmor * pct));
       state.mechCondition.energyLost = Math.max(0, Math.round(state.mechCondition.energyLost - st.maxEnergy * pct));
@@ -2232,315 +2553,222 @@
         const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
         if (it && it.type === "weapon") {
           const sc = getScaledItemValues(it);
-          list.push({ name: it.name, dmg: sc.dmg });
+          list.push({
+            name: it.name,
+            dmg: sc.dmg,
+            damageType: it.damageType || (/laser/i.test(it.id) ? "laser" : "projectile"),
+            energyCost: it.energyCost || 10
+          });
         }
       });
       if (!list.length) {
-        list.push({ name: "Metralhadora Auxiliar de Chassi", dmg: Math.max(12, Math.round(getComputedStats().totalDmg * 0.5)) });
+        list.push({
+          name: "Metralhadora Auxiliar de Chassi",
+          dmg: Math.max(12, Math.round(getComputedStats().totalDmg * 0.5)),
+          damageType: "projectile",
+          energyCost: 6
+        });
       }
       return list;
     }
 
-    function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons, forcedVictory }) {
+    function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons }) {
       const turns = [];
-      let pHp = playerMaxPool;
-      let eHp = enemyMaxPool;
-      let pArmorRem = playerArmor;
-      let eArmorRem = enemyArmor;
+      const startPlayerHp = Math.max(1, Math.round(playerMaxPool));
+      const startEnemyHp = Math.max(1, Math.round(enemyMaxPool));
+      let pHp = startPlayerHp;
+      let eHp = startEnemyHp;
+      const defStats = getDefensiveLoadoutStats();
+      let pEnergyPool = Math.max(0, getComputedStats().curEnergy);
+      let eArmorRem = Math.max(0, Math.round(enemyArmor || 0));
       let totalDmgDealt = 0;
       let totalDmgTaken = 0;
 
-      const maxRounds = 10;
-      for (let r = 1; r <= maxRounds && pHp > 0 && eHp > 0; r++) {
+      const maxRounds = 60;
+      let r = 0;
+      while (r < maxRounds && pHp > 0 && eHp > 0) {
+        r += 1;
+
         // 1) Player Turn
         const pw = playerWeapons[(r - 1) % playerWeapons.length];
-        const pHitChance = Math.min(0.92, Math.max(0.68, 0.78 + (playerPower - enemyPower) / Math.max(200, playerPower + enemyPower) * 0.25));
-        const pHitRoll = Math.random();
-        if (pHitRoll > pHitChance && !(r === maxRounds && forcedVictory)) {
+        const pwDamageType = pw.damageType || "projectile";
+        const pwEnergyCost = pw.energyCost || (pwDamageType === "laser" ? 22 : 10);
+        const canFireWeapon = pEnergyPool >= pwEnergyCost;
+
+        if (!canFireWeapon) {
+          const fallbackDmg = Math.max(8, Math.round((pw.dmg * 0.45 + playerPower * 0.14) * (0.9 + Math.random() * 0.2)));
+          eHp = Math.max(0, eHp - fallbackDmg);
+          totalDmgDealt += fallbackDmg;
           turns.push({
             attacker: "player",
-            weapon: pw.name,
-            outcome: "miss",
+            weapon: `${pw.name} (Sem Energia)`,
+            damageType: pwDamageType,
+            outcome: "hit",
+            isCrit: false,
             blocked: 0,
-            dealt: 0,
-            pHp, eHp
+            dealt: fallbackDmg,
+            pHp,
+            eHp
           });
         } else {
-          const rawAtk = Math.round((pw.dmg + playerPower * 0.22) * (0.88 + Math.random() * 0.28) * (forcedVictory ? 1.12 : 0.92));
-          let blocked = 0;
-          let dealt = rawAtk;
-          // 22% chance on early turns for armor to absorb the entire blow if enemy still has armor
-          if (eArmorRem > 0 && r <= 2 && Math.random() < 0.24 && !forcedVictory) {
-            blocked = rawAtk;
-            dealt = 0;
-            eArmorRem = Math.max(0, eArmorRem - Math.round(rawAtk * 0.5));
-          } else if (eArmorRem > 0) {
-            blocked = Math.min(eArmorRem, Math.round(rawAtk * 0.35));
-            eArmorRem = Math.max(0, eArmorRem - blocked);
-            dealt = Math.max(4, rawAtk - blocked);
+          pEnergyPool = Math.max(0, pEnergyPool - pwEnergyCost);
+          const pHitChance = Math.min(0.94, Math.max(0.72, 0.82 + (playerPower - enemyPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+          if (Math.random() > pHitChance && eHp > 0) {
+            turns.push({
+              attacker: "player",
+              weapon: pw.name,
+              damageType: pwDamageType,
+              outcome: "miss",
+              blocked: 0,
+              dealt: 0,
+              pHp,
+              eHp
+            });
+          } else {
+            const baseSwing = Math.max(12, Math.round((pw.dmg + playerPower * 0.24) * (0.90 + Math.random() * 0.30)));
+            let blocked = 0;
+            let dealt = baseSwing;
+            if (eArmorRem > 0 && r <= 2 && Math.random() < 0.18) {
+              blocked = baseSwing;
+              dealt = 0;
+              eArmorRem = Math.max(0, eArmorRem - Math.round(baseSwing * 0.5));
+            } else if (eArmorRem > 0) {
+              blocked = Math.min(eArmorRem, Math.round(baseSwing * 0.32));
+              eArmorRem = Math.max(0, eArmorRem - blocked);
+              dealt = Math.max(6, baseSwing - blocked);
+            }
+            const isCrit = dealt > 0 && Math.random() < 0.28;
+            if (isCrit) dealt = Math.round(dealt * 1.45);
+            eHp = Math.max(0, eHp - dealt);
+            totalDmgDealt += dealt;
+            turns.push({
+              attacker: "player",
+              weapon: pw.name,
+              damageType: pwDamageType,
+              outcome: dealt === 0 ? "blocked" : "hit",
+              isCrit,
+              blocked,
+              dealt,
+              pHp,
+              eHp
+            });
           }
-          // Guarantee finish on final round if forcedVictory
-          if (r === maxRounds && forcedVictory && eHp > dealt) {
-            dealt = eHp;
-          }
-          const isCrit = dealt > 0 && Math.random() < 0.28;
-          if (isCrit) dealt = Math.round(dealt * 1.45);
-          eHp = Math.max(0, eHp - dealt);
-          totalDmgDealt += dealt;
-          turns.push({
-            attacker: "player",
-            weapon: pw.name,
-            outcome: dealt === 0 ? "blocked" : "hit",
-            isCrit,
-            blocked,
-            dealt,
-            pHp, eHp
-          });
         }
 
         if (eHp <= 0) break;
 
-        // 2) Enemy Turn
-        const ew = enemyWeapons[(r - 1) % enemyWeapons.length];
-        const eHitChance = Math.min(0.90, Math.max(0.65, 0.76 + (enemyPower - playerPower) / Math.max(200, playerPower + enemyPower) * 0.25));
-        const eHitRoll = Math.random();
-        if (eHitRoll > eHitChance && !(r === maxRounds && !forcedVictory)) {
+        // 2) Enemy Turn (projectile vs laser)
+        const ewRaw = enemyWeapons[(r - 1) % enemyWeapons.length];
+        const ewName = typeof ewRaw === "string" ? ewRaw : ewRaw.name;
+        const enemyDamageType = (typeof ewRaw === "object" && ewRaw.damageType)
+          ? ewRaw.damageType
+          : (/laser|plasma|arco|tesla|railgun|térmic/i.test(ewName) ? "laser" : "projectile");
+
+        // Plasma shield consumes fixed energy per active turn when equipped
+        let plasmaActiveThisTurn = false;
+        if (defStats.plasmaCount > 0 && defStats.plasmaEnergyDrainPerTurn > 0) {
+          if (pEnergyPool >= defStats.plasmaEnergyDrainPerTurn) {
+            pEnergyPool -= defStats.plasmaEnergyDrainPerTurn;
+            plasmaActiveThisTurn = true;
+          }
+        }
+
+        const eHitChance = Math.min(0.92, Math.max(0.68, 0.78 + (enemyPower - playerPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+        if (Math.random() > eHitChance && pHp > 0) {
           turns.push({
             attacker: "enemy",
-            weapon: ew,
+            weapon: ewName,
+            damageType: enemyDamageType,
+            defLabel: enemyDamageType === "laser" ? "escudo de plasma" : "blindagem",
+            plasmaDrained: plasmaActiveThisTurn ? defStats.plasmaEnergyDrainPerTurn : 0,
             outcome: "miss",
             blocked: 0,
             dealt: 0,
-            pHp, eHp
+            pHp,
+            eHp
           });
         } else {
-          const rawEnemyAtk = Math.round((enemyPower * 0.28) * (0.88 + Math.random() * 0.28) * (forcedVictory ? 0.85 : 1.15));
-          let blocked = 0;
-          let dealt = rawEnemyAtk;
-          if (pArmorRem > 0 && r <= 3 && Math.random() < 0.26) {
-            blocked = rawEnemyAtk;
-            dealt = 0;
-            pArmorRem = Math.max(0, pArmorRem - Math.round(rawEnemyAtk * 0.5));
-          } else if (pArmorRem > 0) {
-            blocked = Math.min(pArmorRem, Math.round(rawEnemyAtk * 0.42));
-            pArmorRem = Math.max(0, pArmorRem - blocked);
-            dealt = Math.max(3, rawEnemyAtk - blocked);
+          const baseEnemySwing = Math.max(8, Math.round((enemyPower * 0.26) * (0.90 + Math.random() * 0.30)));
+          const isCrit = Math.random() < 0.24;
+          const grossEnemyDmg = isCrit ? Math.round(baseEnemySwing * 1.45) : baseEnemySwing;
+
+          let fixedDef = 0;
+          let defLabel = "";
+          if (enemyDamageType === "laser") {
+            fixedDef = plasmaActiveThisTurn ? defStats.plasmaBlockFixed : 0;
+            defLabel = plasmaActiveThisTurn ? "escudo de plasma" : "sem escudo de plasma ativo";
+          } else {
+            fixedDef = defStats.plateBlockFixed;
+            defLabel = "blindagem";
           }
-          // Prevent player death if forcedVictory is true
-          if (forcedVictory && pHp - dealt <= 0) {
-            dealt = Math.max(1, pHp - Math.max(8, Math.round(playerMaxPool * 0.12)));
-          }
-          // Guarantee enemy wins if !forcedVictory on final round
-          if (!forcedVictory && r === maxRounds && pHp > dealt) {
-            dealt = pHp;
-          }
-          const isCrit = dealt > 0 && Math.random() < 0.25;
-          if (isCrit) dealt = Math.round(dealt * 1.45);
+
+          const blocked = Math.min(grossEnemyDmg, fixedDef);
+          const dealt = Math.max(0, grossEnemyDmg - blocked);
           pHp = Math.max(0, pHp - dealt);
           totalDmgTaken += dealt;
+
           turns.push({
             attacker: "enemy",
-            weapon: ew,
+            weapon: ewName,
+            damageType: enemyDamageType,
+            defLabel,
+            plasmaDrained: plasmaActiveThisTurn ? defStats.plasmaEnergyDrainPerTurn : 0,
             outcome: dealt === 0 ? "blocked" : "hit",
             isCrit,
             blocked,
             dealt,
-            pHp, eHp
+            pHp,
+            eHp
           });
         }
       }
 
+      if (pHp > 0 && eHp > 0) {
+        if (playerPower >= enemyPower) {
+          totalDmgDealt += eHp;
+          eHp = 0;
+          turns.push({
+            attacker: "player",
+            weapon: playerWeapons[0].name,
+            damageType: playerWeapons[0].damageType || "projectile",
+            outcome: "hit",
+            isCrit: true,
+            blocked: 0,
+            dealt: turns.length ? Math.max(10, turns[turns.length - 1].eHp) : startEnemyHp,
+            pHp,
+            eHp: 0
+          });
+        } else {
+          totalDmgTaken += pHp;
+          pHp = 0;
+          turns.push({
+            attacker: "enemy",
+            weapon: typeof enemyWeapons[0] === "string" ? enemyWeapons[0] : enemyWeapons[0].name,
+            damageType: "projectile",
+            outcome: "hit",
+            isCrit: true,
+            blocked: 0,
+            dealt: turns.length ? Math.max(10, turns[turns.length - 1].pHp) : startPlayerHp,
+            pHp: 0,
+            eHp
+          });
+        }
+      }
+
+      const finalPlayerHp = pHp;
+      const finalEnemyHp = eHp;
+      const victory = finalPlayerHp >= 1 && finalEnemyHp <= 0;
+
       return {
         turns,
+        finalPlayerHp,
+        finalEnemyHp,
+        victory,
         totalDmgDealt: Math.max(15, totalDmgDealt),
         totalDmgTaken: Math.max(8, totalDmgTaken),
-        playerMaxPool,
-        enemyMaxPool
+        playerMaxPool: startPlayerHp,
+        enemyMaxPool: startEnemyHp
       };
-    }
-
-    function triggerCombatVisualEffects(turn) {
-      const pWrap = document.getElementById("dynPlayerImgWrap");
-      const eWrap = document.getElementById("dynEnemyImgWrap");
-      const pFx = document.getElementById("dynPlayerFx");
-      const eFx = document.getElementById("dynEnemyFx");
-      const pDmgBadge = document.getElementById("dynPlayerDmgBadge");
-      const eDmgBadge = document.getElementById("dynEnemyDmgBadge");
-      if (!pWrap || !eWrap) return;
-
-      pWrap.classList.remove("anim-attack-right", "anim-hit-red", "anim-hit-crit", "anim-block-sparks", "anim-miss-dust");
-      eWrap.classList.remove("anim-attack-left", "anim-hit-red", "anim-hit-crit", "anim-block-sparks", "anim-miss-dust");
-      pFx.className = "fx-overlay";
-      pFx.textContent = "";
-      eFx.className = "fx-overlay";
-      eFx.textContent = "";
-      if (pDmgBadge) { pDmgBadge.className = "dmg-popup-badge"; pDmgBadge.textContent = ""; }
-      if (eDmgBadge) { eDmgBadge.className = "dmg-popup-badge"; eDmgBadge.textContent = ""; }
-      void pWrap.offsetWidth;
-
-      const attackerWrap = turn.attacker === "player" ? pWrap : eWrap;
-      const defenderWrap = turn.attacker === "player" ? eWrap : pWrap;
-      const defenderFx = turn.attacker === "player" ? eFx : pFx;
-      const defenderDmgBadge = turn.attacker === "player" ? eDmgBadge : pDmgBadge;
-
-      attackerWrap.classList.add(turn.attacker === "player" ? "anim-attack-right" : "anim-attack-left");
-
-      setTimeout(() => {
-        if (turn.outcome === "miss") {
-          defenderWrap.classList.add("anim-miss-dust");
-          defenderFx.textContent = "💨";
-          defenderFx.classList.add("fx-dust", "play");
-        } else if (turn.outcome === "blocked") {
-          defenderWrap.classList.add("anim-block-sparks");
-          defenderFx.textContent = "✨🛡";
-          defenderFx.classList.add("fx-sparks", "play");
-        } else {
-          defenderWrap.classList.add(turn.isCrit ? "anim-hit-crit" : "anim-hit-red");
-          defenderFx.textContent = turn.isCrit ? "⚡💥" : "💥";
-          defenderFx.classList.add("fx-hit", "play");
-          if (defenderDmgBadge) {
-            defenderDmgBadge.textContent = turn.isCrit ? `CRÍTICO! ${turn.dealt} de dano` : `${turn.dealt} de dano`;
-            defenderDmgBadge.className = "dmg-popup-badge show" + (turn.isCrit ? " crit" : "");
-            setTimeout(() => {
-              defenderDmgBadge.classList.remove("show", "crit");
-            }, 1000);
-          }
-        }
-      }, 160);
-    }
-
-    function appendCombatTurnLog(turn, turnNumber, playerName, enemyName) {
-      const feed = document.getElementById("dynCombatLogFeed");
-      const line = document.createElement("div");
-      const isPlayer = turn.attacker === "player";
-      line.className = "combat-log-line " + (isPlayer ? "" : "enemy-turn");
-
-      const atkLabel = isPlayer ? `🟢 <strong>${playerName}</strong>` : `🔴 <strong>${enemyName}</strong>`;
-      let detail = "";
-      if (turn.outcome === "miss") {
-        detail = `disparou <strong>${turn.weapon}</strong>, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)`;
-      } else if (turn.outcome === "blocked") {
-        detail = `disparou <strong>${turn.weapon}</strong> — <strong>BLOQUEADO TOTALMENTE</strong> pela blindagem (${turn.blocked} pts absorvidos, soltando faíscas)!`;
-      } else {
-        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} bloqueado pela blindagem)` : "";
-        const critPrefix = turn.isCrit ? `<strong style="color:#ffd166;">[ACERTO CRÍTICO!]</strong> ` : "";
-        detail = `disparou <strong>${turn.weapon}</strong> e <strong>ACERTOU</strong> ${critPrefix}causando <strong style="color:${turn.isCrit ? "#ffd166" : "#ff8585"};">${turn.dealt} de dano</strong>${blkInfo}!`;
-      }
-
-      line.innerHTML = `<span style="color:var(--text-muted);">[Turno ${turnNumber}]</span> ${atkLabel} ${detail}`;
-      feed.appendChild(line);
-      feed.scrollTop = feed.scrollHeight;
-    }
-
-    function startDynamicCombatModal({ title, playerName, playerImg, enemyName, enemyImg, simData, onFinishSummary }) {
-      if (activeCombatSession && activeCombatSession.timer) {
-        clearInterval(activeCombatSession.timer);
-      }
-
-      document.getElementById("dynCombatTitle").textContent = title;
-      document.getElementById("dynPlayerName").textContent = playerName;
-      document.getElementById("dynPlayerImg").src = playerImg;
-      document.getElementById("dynEnemyName").textContent = enemyName;
-      document.getElementById("dynEnemyImg").src = enemyImg;
-
-      document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${simData.playerMaxPool}/${simData.playerMaxPool}`;
-      document.getElementById("dynPlayerHpBar").style.width = "100%";
-      document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${simData.enemyMaxPool}/${simData.enemyMaxPool}`;
-      document.getElementById("dynEnemyHpBar").style.width = "100%";
-
-      const feed = document.getElementById("dynCombatLogFeed");
-      feed.innerHTML = `<div class="combat-log-line system-turn">⚡ Sensores travados! Iniciando troca de fogo entre ${playerName} e ${enemyName}...</div>`;
-
-      document.getElementById("skipDynCombatBtn").style.display = "inline-block";
-      document.getElementById("finishDynCombatBtn").style.display = "none";
-      document.getElementById("dynCombatTurnBadge").textContent = `Turno 0/${simData.turns.length}`;
-      document.getElementById("dynamicCombatModal").classList.add("open");
-
-      activeCombatSession = {
-        idx: 0,
-        simData,
-        playerName,
-        enemyName,
-        onFinishSummary,
-        timer: null
-      };
-
-      const executeStep = () => {
-        if (!activeCombatSession) return;
-        const s = activeCombatSession;
-        if (s.idx >= s.simData.turns.length) {
-          completeDynamicCombatPlayback();
-          return;
-        }
-        const turn = s.simData.turns[s.idx];
-        s.idx += 1;
-
-        document.getElementById("dynCombatTurnBadge").textContent = `Turno ${s.idx}/${s.simData.turns.length}`;
-        triggerCombatVisualEffects(turn);
-        appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
-
-        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
-        document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
-        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
-        document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
-
-        if (s.idx >= s.simData.turns.length) {
-          completeDynamicCombatPlayback();
-        }
-      };
-
-      // First turn fires after 600ms, then every 3000ms (3 seconds per hit)
-      setTimeout(() => {
-        if (!activeCombatSession) return;
-        executeStep();
-        if (activeCombatSession && activeCombatSession.idx < activeCombatSession.simData.turns.length) {
-          activeCombatSession.timer = setInterval(executeStep, 2000);
-        }
-      }, 600);
-    }
-
-    function completeDynamicCombatPlayback() {
-      if (!activeCombatSession) return;
-      if (activeCombatSession.timer) {
-        clearInterval(activeCombatSession.timer);
-        activeCombatSession.timer = null;
-      }
-      const feed = document.getElementById("dynCombatLogFeed");
-      const endLine = document.createElement("div");
-      endLine.className = "combat-log-line system-turn";
-      endLine.innerHTML = "🏁 Combate encerrado! Clique no botão abaixo para ver o resultado final e os espólios.";
-      feed.appendChild(endLine);
-      feed.scrollTop = feed.scrollHeight;
-
-      document.getElementById("dynCombatTurnBadge").textContent = "Combate Concluído";
-      document.getElementById("skipDynCombatBtn").style.display = "none";
-      document.getElementById("finishDynCombatBtn").style.display = "inline-block";
-    }
-
-    function skipDynamicCombat() {
-      if (!activeCombatSession) return;
-      const s = activeCombatSession;
-      if (s.timer) {
-        clearInterval(s.timer);
-        s.timer = null;
-      }
-      while (s.idx < s.simData.turns.length) {
-        const turn = s.simData.turns[s.idx];
-        s.idx += 1;
-        appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
-        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
-        document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
-        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
-        document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
-      }
-      completeDynamicCombatPlayback();
-    }
-
-    function proceedToCombatSummary() {
-      const cb = activeCombatSession ? activeCombatSession.onFinishSummary : null;
-      activeCombatSession = null;
-      document.getElementById("dynamicCombatModal").classList.remove("open");
-      if (cb) cb();
     }
 
     function resolveAmbushDecision(choice) {
@@ -2556,7 +2784,6 @@
         state.credits += c;
         state.pulsarium += p;
         state.scrap += s;
-        // Light escape damage (not auto-repaired!)
         state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + Math.round(st.maxArmor * 0.12));
         state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 25);
         saveState();
@@ -2571,36 +2798,32 @@
         return;
       }
 
-      // FIGHT AMBUSH WITH TURN-BY-TURN DYNAMIC REPORT!
-      const playerRoll = st.combatPower * (0.88 + Math.random() * 0.28);
-      const enemyRoll = amb.enemyPower * (0.88 + Math.random() * 0.28);
-      const victory = playerRoll >= enemyRoll;
-
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
       const simData = buildTurnByTurnCombat({
         playerName: `${state.username} (${st.mech.name})`,
         playerImg: myMechImg,
-        playerMaxPool: st.curHp + st.curArmor,
+        playerMaxPool: st.maxHp,
         playerArmor: st.curArmor,
         playerPower: st.combatPower,
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: amb.enemy.name,
         enemyImg: amb.enemy.img,
-        enemyMaxPool: Math.max(90, Math.round(amb.enemyPower * 1.35)),
+        enemyMaxPool: Math.max(100, Math.round(amb.enemyPower * 1.35)),
         enemyArmor: Math.round(amb.enemyPower * 0.45),
         enemyPower: amb.enemyPower,
-        enemyWeapons: [amb.enemy.skill.split("(")[0].trim(), "Investida Blindada", "Descarga Térmica"],
-        forcedVictory: victory
+        enemyWeapons: [amb.enemy.skill.split("(")[0].trim(), "Investida Blindada", "Descarga Térmica"]
       });
 
+      // Winner verification at the end of combat: winner = life >= 1
+      const victory = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
       const dmgDealt = simData.totalDmgDealt;
       const dmgTaken = simData.totalDmgTaken;
 
-      // Apply persistent damage (REQ 4: NOT auto repaired)
+      // Apply persistent damage (NOT auto repaired)
       const armorAbsorbed = Math.min(st.curArmor, Math.round(dmgTaken * 0.65));
-      const hpDamage = Math.max(5, dmgTaken - armorAbsorbed);
+      const hpDamage = victory ? Math.min(st.maxHp - 1, Math.max(5, dmgTaken - armorAbsorbed)) : st.maxHp;
       state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + armorAbsorbed);
-      state.mechCondition.hpLost = Math.min(st.maxHp - 1, state.mechCondition.hpLost + hpDamage);
+      state.mechCondition.hpLost = victory ? Math.min(st.maxHp - 1, Math.max(0, st.maxHp - simData.finalPlayerHp)) : st.maxHp;
       state.mechCondition.energyLost = Math.min(st.maxEnergy, state.mechCondition.energyLost + 24);
       state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 34);
 
@@ -2694,54 +2917,6 @@
       });
     }
 
-    /* =========================================================================
-       REQ 3, 6, 7, 21: ARENA PVP
-    ========================================================================= */
-    function rerollArenaOpponents(silent) {
-      const names = ["Kaelen_Vex", "DamaDeFerro", "Sombra09", "ExecutorPrime", "Valquiria_BR", "BarãoSucata"];
-      const st = getComputedStats();
-      arenaOpponentsCache = Array.from({ length: 3 }, (_, idx) => {
-        const oppLvl = Math.max(1, state.level + (idx - 1));
-        const mechDef = MECH_CATALOG[Math.min(MECH_CATALOG.length - 1, Math.floor(oppLvl / 5))];
-        const oppPower = Math.round(st.combatPower * (0.82 + idx * 0.16 + Math.random() * 0.1));
-        const oppSkills = {
-          gunnery: Math.max(1, oppLvl),
-          armorMastery: Math.max(1, Math.ceil(oppLvl * 0.9)),
-          thermalControl: Math.max(1, Math.ceil(oppLvl * 0.85)),
-          tactics: Math.max(1, Math.ceil(oppLvl * 0.95))
-        };
-        const betAccepted = Math.random() > 0.35;
-        const maxBet = betAccepted ? Math.max(3, Math.round(4 + oppLvl * 1.5)) : 0;
-        // Hidden credits pool (REQ 6: NOT displayed on card!)
-        const hiddenCredits = Math.random() < 0.25 ? Math.round(4500 + oppLvl * 900) : Math.round(450 + oppLvl * 120);
-        return {
-          id: "opp_" + idx + "_" + Date.now(),
-          name: names[(idx + Math.floor(Math.random() * names.length)) % names.length],
-          level: oppLvl,
-          mechDef,
-          power: oppPower,
-          skills: oppSkills,
-          betAccepted,
-          maxBet,
-          hiddenCredits,
-          img: ASSETS.mechs[mechDef.id][idx % 2 === 0 ? "rebel" : "order"]
-        };
-      });
-      if (!silent) renderAll();
-    }
-
-    function saveArenaBetConfig() {
-      state.arenaDefenseBet.enabled = document.getElementById("arenaBetEnabledChk").checked;
-      state.arenaDefenseBet.maxPulsarium = Math.max(1, parseInt(document.getElementById("arenaBetMaxInput").value || "10", 10));
-      saveState();
-    }
-
-    function testRefillArenaAp() {
-      state.arenaAp = 10;
-      saveState();
-      renderAll();
-    }
-
     function fightArenaOpponent(oppId) {
       if (state.arenaAp <= 0) return alert("Sem Pontos de Ação na Arena (recarrega 1 PA a cada 5 min).");
       const opp = arenaOpponentsCache.find(o => o.id === oppId);
@@ -2751,11 +2926,10 @@
       state.arenaAp -= 1;
 
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
-      const pPool = Math.max(40, st.curHp + st.curArmor);
-      const ePool = Math.max(40, opp.mechDef.baseHp + opp.mechDef.baseArmor);
+      const pPool = Math.max(40, st.maxHp);
+      const ePool = Math.max(40, opp.mechDef.baseHp);
 
-      // Simulate organic turn-by-turn fight first so outcome reflects damage dealt and pilot survival
-      const rawSim = buildTurnByTurnCombat({
+      const simData = buildTurnByTurnCombat({
         playerName: `${state.username} (${st.mech.name})`,
         playerImg: myMechImg,
         playerMaxPool: pPool,
@@ -2767,41 +2941,18 @@
         enemyMaxPool: ePool,
         enemyArmor: opp.mechDef.baseArmor,
         enemyPower: opp.power,
-        enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"],
-        forcedVictory: false
+        enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"]
       });
 
-      const lastTurn = rawSim.turns[rawSim.turns.length - 1] || { pHp: pPool, eHp: ePool };
-      const playerSurvived = lastTurn.pHp > 0;
-      const enemyDefeated = lastTurn.eHp <= 0;
-      const win = (playerSurvived && enemyDefeated) || (playerSurvived && rawSim.totalDmgDealt >= rawSim.totalDmgTaken);
-
-      const simData = win
-        ? buildTurnByTurnCombat({
-            playerName: `${state.username} (${st.mech.name})`,
-            playerImg: myMechImg,
-            playerMaxPool: pPool,
-            playerArmor: st.curArmor,
-            playerPower: Math.max(st.combatPower, opp.power),
-            playerWeapons: getPlayerEquippedWeaponsList(),
-            enemyName: `${opp.name} (${opp.mechDef.name})`,
-            enemyImg: opp.img,
-            enemyMaxPool: ePool,
-            enemyArmor: opp.mechDef.baseArmor,
-            enemyPower: opp.power,
-            enemyWeapons: ["Canhão Laser Tático", "Canhão Automático Rotativo", "Salva de Mísseis"],
-            forcedVictory: true
-          })
-        : rawSim;
-
+      // Winner verification at the end of combat: winner = life >= 1
+      const win = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
       const dmgDealt = simData.totalDmgDealt;
       const dmgTaken = simData.totalDmgTaken;
 
-      // Persistent damage (REQ 4)
+      // Persistent damage (NOT auto repaired)
       const armorAbs = Math.min(st.curArmor, Math.round(dmgTaken * 0.6));
-      const hpDmg = Math.max(4, dmgTaken - armorAbs);
       state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + armorAbs);
-      state.mechCondition.hpLost = Math.min(st.maxHp - 1, state.mechCondition.hpLost + hpDmg);
+      state.mechCondition.hpLost = win ? Math.min(st.maxHp - 1, Math.max(0, st.maxHp - simData.finalPlayerHp)) : st.maxHp;
       state.mechCondition.energyLost = Math.min(st.maxEnergy, state.mechCondition.energyLost + 20);
       state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 30);
 
@@ -2887,17 +3038,90 @@
       renderShop();
     }
 
+
+    function openHangarFullModal(ownedCount, cap) {
+      const msgEl = document.getElementById("hangarFullModalMsg");
+      if (msgEl) {
+        msgEl.innerHTML =
+          `Seu hangar está lotado (<strong>${ownedCount}/${cap} mechs</strong>) e não possui espaço para adquirir outro mech.<br/>` +
+          `Para prosseguir, <strong>venda o mech atual</strong> na loja ou <strong>evolua o hangar</strong>.`;
+      }
+      const m = document.getElementById("hangarFullModal");
+      if (m) m.classList.add("open");
+    }
+
+    function closeHangarFullModal() {
+      const m = document.getElementById("hangarFullModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function goToHangarUpgradeFromModal() {
+      closeHangarFullModal();
+      const hangarTabBtn = document.querySelector('.nav-tabs button[data-tab="tabHangar"]');
+      openTab("tabHangar", hangarTabBtn);
+      const expPanel = document.getElementById("hangarExpansionPanel");
+      if (expPanel) expPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function checkHangarHasSpaceForNewMech(mechId) {
+      if (state.ownedMechs.includes(mechId)) return true;
+      const cap = getHangarCapacity();
+      if (state.ownedMechs.length >= cap) {
+        openHangarFullModal(state.ownedMechs.length, cap);
+        return false;
+      }
+      return true;
+    }
+
+    function validateMechPurchaseEligibility(m) {
+      if (state.level < m.reqLevel) {
+        return `Requer Nível ${m.reqLevel} do piloto.`;
+      }
+      const reqHangar = getRequiredHangarLevelForMech(m.id);
+      const curHangar = getHangarLevel();
+      if (curHangar < reqHangar) {
+        const lineLabel = reqHangar >= 2 ? "linha Pesada" : "linha Média";
+        return `Para adquirir mechs da ${lineLabel}, é necessário ter Hangar Nível ${reqHangar} (atual: Nível ${curHangar}).`;
+      }
+      if (!state.ownedMechs.includes(m.id) && state.credits < m.price) {
+        return "Créditos insuficientes.";
+      }
+      return null;
+    }
+
     function buyMech(mechId) {
       const m = MECH_CATALOG.find(x => x.id === mechId);
       if (!m) return;
-      if (state.level < m.reqLevel) return alert(`Requer Nível ${m.reqLevel}.`);
       if (state.ownedMechs.includes(mechId)) {
         state.equippedMechId = mechId;
         saveState();
         renderAll();
         return;
       }
-      if (state.credits < m.price) return alert("Créditos insuficientes.");
+      if (!checkHangarHasSpaceForNewMech(mechId)) return;
+      const errMsg = validateMechPurchaseEligibility(m);
+      if (errMsg) return alert(errMsg);
+
+      if (mechRequiresEquipSlotChoiceOnBuy(m)) {
+        openMechSlotChoiceModal(mechId);
+        return;
+      }
+
+      executeBuyMech(mechId, null);
+    }
+
+    function executeBuyMech(mechId, chosenEquipSlot) {
+      const m = MECH_CATALOG.find(x => x.id === mechId);
+      if (!m) return;
+      if (state.ownedMechs.includes(mechId)) {
+        state.equippedMechId = mechId;
+        saveState();
+        renderAll();
+        return;
+      }
+      if (!checkHangarHasSpaceForNewMech(mechId)) return;
+      const errMsg = validateMechPurchaseEligibility(m);
+      if (errMsg) return alert(errMsg);
 
       runActionLoader({
         title: "Transportando mech até o hangar...",
@@ -2906,8 +3130,12 @@
         img: ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral,
         onComplete: () => {
           state.credits -= m.price;
-          state.ownedMechs.push(mechId);
+          if (!state.ownedMechs.includes(mechId)) state.ownedMechs.push(mechId);
           state.equippedMechId = mechId;
+          const evoEntry = ensureMechEvolutionEntry(mechId);
+          if (chosenEquipSlot && !evoEntry.chosenEquipSlot) {
+            evoEntry.chosenEquipSlot = chosenEquipSlot;
+          }
           state.mechCondition = { hpLost: 0, armorLost: 0, energyLost: 0, heatCurrent: 0 };
           saveState();
         }
@@ -3357,13 +3585,27 @@
     function renderMechSpecsHtml(mechId, includeSellBtn) {
       const m = MECH_CATALOG.find(x => x.id === mechId);
       const slots = getMechEffectiveSlots(mechId);
+      const evo = ensureMechEvolutionEntry(mechId);
       const isCurrent = state.equippedMechId === mechId;
       const curWeight = isCurrent ? getComputedStats().totalWeight : 0;
+      const slotChoiceLabels = {
+        armor: "Blindagem (+1)",
+        cell: "Energia (+1)",
+        heatsink: "Dissipador (+1)"
+      };
+      const extraChoiceRow = mechRequiresEquipSlotChoiceOnBuy(m)
+        ? `<div class="spec-row"><span>Slot Extra Equip.</span><strong style="color:#ffd166;">${evo.chosenEquipSlot ? slotChoiceLabels[evo.chosenEquipSlot] : "Escolher na compra"}</strong></div>`
+        : "";
+      const reqHangar = getRequiredHangarLevelForMech(m.id);
+      const hangarReqRow = reqHangar > 0
+        ? `<div class="spec-row"><span>Hangar Exigido</span><strong style="color:${getHangarLevel() >= reqHangar ? "#6ee7b7" : "#ff8585"};">Hangar Nível ${reqHangar}</strong></div>`
+        : `<div class="spec-row"><span>Hangar Exigido</span><strong>Qualquer Nível</strong></div>`;
       return `
         <div style="font-size:13px; font-weight:700; color:var(--accent); border-bottom:1px solid var(--border); padding-bottom:6px;">
           📋 Ficha Técnica — ${m.name}
         </div>
         <div class="spec-row"><span>Nível Mínimo</span><strong>Nível ${m.reqLevel}</strong></div>
+        ${hangarReqRow}
         <div class="spec-row"><span>Integridade Base</span><strong>${m.baseHp} HP</strong></div>
         <div class="spec-row"><span>Blindagem Base</span><strong>${m.baseArmor} pts</strong></div>
         <div class="spec-row"><span>Capacidade Energia</span><strong>${m.baseEnergy} EN</strong></div>
@@ -3374,6 +3616,7 @@
         <div class="spec-row"><span>Slots de Blindagem</span><strong>${slots.armor} encaixes</strong></div>
         <div class="spec-row"><span>Slots de Dissipadores</span><strong>${slots.heatsink} encaixes</strong></div>
         <div class="spec-row"><span>Slots Célula Energia</span><strong>${slots.cell} encaixes</strong></div>
+        ${extraChoiceRow}
         ${includeSellBtn && state.ownedMechs.includes(mechId) ? `
           <button class="btn-danger" style="margin-top:8px; width:100%;" onclick="sellMech('${mechId}')">
             Vender Chassi (30% = ${Math.round(m.price * 0.3)} cr)
@@ -3383,6 +3626,50 @@
     }
 
     function renderHangar(st, repairCost) {
+      const hLvl = getHangarLevel();
+      const hCap = getHangarCapacity();
+      const hRegen = getHangarHourlyRegenPct();
+      const badgeEl = document.getElementById("regenStatusBadge");
+      if (badgeEl) badgeEl.textContent = `Regeneração Passiva: +${hRegen}%/h no Hangar`;
+      const capBadgeEl = document.getElementById("hangarCapacityBadge");
+      if (capBadgeEl) capBadgeEl.textContent = `Hangar Nv.${hLvl} • ${state.ownedMechs.length}/${hCap} Mechs • +${hRegen}%/h`;
+
+      const expBox = document.getElementById("hangarExpansionBox");
+      if (expBox) {
+        const nextUpg = hLvl < 2 ? HANGAR_UPGRADES_DEF[hLvl] : null;
+        expBox.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; align-items:center;">
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12px;">
+              <div><strong>Nível Atual do Hangar:</strong> Nível ${hLvl} / 2</div>
+              <div><strong>Mechs Guardados:</strong> ${state.ownedMechs.length} / ${hCap} (Nv.0 = 1 • Nv.1 = 2 • Nv.2 = 3)</div>
+              <div><strong>Regeneração Horária:</strong> +${hRegen}% por hora (base 10% + 5% por evolução)</div>
+              <div style="margin-top:4px; color:var(--text-muted);">
+                <strong>Requisitos de Linha:</strong> Linha Média = Hangar Nv.1+ • Linha Pesada = Hangar Nv.2
+              </div>
+            </div>
+            <div style="background:var(--bg-card); border:1px solid ${nextUpg ? "#ffd166" : "#3fb97d"}; border-radius:8px; padding:12px;">
+              ${nextUpg ? `
+                <strong style="font-size:13px; color:#ffd166;">${nextUpg.name}</strong>
+                <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">${nextUpg.unlockDesc} Regeneração sobe para <strong>+${nextUpg.regenPctPerHour}%/h</strong>.</p>
+                <div style="font-size:12px; color:#f6c453; margin-bottom:8px;">
+                  Custo: <strong>${nextUpg.cost.credits.toLocaleString("pt-BR")} Cr</strong> •
+                  <strong style="color:var(--scrap);">${nextUpg.cost.scrap.toLocaleString("pt-BR")} Sucata</strong> •
+                  <strong style="color:var(--pulsarium);">${nextUpg.cost.pulsarium.toLocaleString("pt-BR")} Pulsarium</strong>
+                </div>
+                <button class="btn-primary" style="width:100%;" onclick="upgradeHangarAction()">
+                  🏗 Evoluir Hangar para Nível ${nextUpg.targetLevel}
+                </button>
+              ` : `
+                <strong style="font-size:13px; color:#6ee7b7;">✅ Hangar no Nível Máximo (Nível 2)</strong>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                  Capacidade máxima de <strong>3 mechs</strong>, regeneração de <strong>+20%/h</strong> e acesso total às linhas Média e Pesada.
+                </p>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
       document.getElementById("hangarMechTitle").textContent = st.mech.name;
       document.getElementById("hangarMechImg").src = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
 
@@ -3439,7 +3726,7 @@
         repairCost > 0 ? `Custo atual do reparo: ${repairCost} créditos (0,5% base: ${Math.round((st.mech.price + st.totalEquipPrice) * 0.005)} cr)` : "Chassi sem avarias no momento.";
       document.getElementById("mechanicRepairBtn").disabled = repairCost <= 0;
 
-      const evo = state.mechEvolutions[st.mech.id];
+      const evo = ensureMechEvolutionEntry(st.mech.id);
       const completedCount = (evo.armor > 0 ? 1 : 0) + (evo.energyOrHeat > 0 ? 1 : 0) + (evo.weapon > 0 ? 1 : 0);
       const nextCost = getEvolutionCosts(st.mech, completedCount);
       const costStr = `${nextCost.pulsarium} Pulsarium • ${nextCost.scrap} Sucata • ${nextCost.credits} Cr`;
