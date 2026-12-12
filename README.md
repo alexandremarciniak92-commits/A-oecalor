@@ -13,4 +13,6 @@
 <img width="1376" height="768" alt="bg-loja-medmex" src="https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792" />
 <img width="1376" height="768" alt="bg-oficina-evo" src="https://github.com/user-attachments/assets/911ff66e-1006-4db3-adb8-01c5797bb36f" />
 <img width="1376" height="768" alt="bg-warzone" src="https://github.com/user-attachments/assets/de53da21-5f39-402c-9ef2-3d9ddb43a810" />
+<img width="2720" height="1530" alt="bg-hangar-wide-evo-III" src="https://github.com/user-attachments/assets/7f17be47-1322-4e47-b34e-4febc0aac8ed" />
+<img width="2720" height="1530" alt="bg-hangar-wide-evo-II" src="https://github.com/user-attachments/assets/67db9924-6aa5-4f70-8e60-464a94c18476" />
 https://github.com/user-attachments/assets/599ede2a-75df-422e-aca7-7b7329b707df
