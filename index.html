@@ -4237,7 +4237,7 @@
     const SHOP_BG_WIDTH = 1376;
     const SHOP_BG_HEIGHT = 768;
     const SHOP_MECH_CENTER_X = 688;
-    const SHOP_MECH_BASE_Y = 500;
+    const SHOP_MECH_BASE_Y = 650;
 
     function alignShopMechToPlatform() {
       const stageEl = document.querySelector(".shop-mech-stage");
@@ -4263,7 +4263,8 @@
       const targetStageY = bgOffsetTop + SHOP_MECH_BASE_Y * coverScale;
 
       const relX = targetStageX - (frameRect.left - stageRect.left);
-      const relY = targetStageY - (frameRect.top - stageRect.top);
+      const rawRelY = targetStageY - (frameRect.top - stageRect.top);
+      const relY = Math.max(24, Math.min(frameRect.height - 8, rawRelY));
 
       // Fit proportionally inside frame without exceeding frame bounds
       const natW = mechImgEl.naturalWidth || 1024;
