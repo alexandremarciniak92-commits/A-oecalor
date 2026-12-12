@@ -224,30 +224,29 @@
     /* SHOP BANNER (REQ 22) */
     .shop-mech-stage {
       position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
-      background: url('https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792') center/cover no-repeat;
+      background: url('https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3') center/cover no-repeat;
       padding: 18px; margin-bottom: 14px;
     }
     .shop-mech-inner { position: relative; z-index: 2; }
     .shop-mech-frame {
-      position: relative; width: 100%; height: 420px; border-radius: 10px; overflow: hidden;
+      position: relative; width: 100%; height: 450px; border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border);
       background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      display: block;
     }
     .shop-mech-frame img.shop-mech-unit {
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: none;
-      height: 100%;
-      max-height: 100%;
+      position: absolute;
+      left: 50%;
+      top: 50%;
       width: auto;
+      height: auto;
       max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 10px 22px rgba(0,0,0,0.75));
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 14px 22px rgba(0,0,0,0.85));
     }
 
 
@@ -4234,6 +4233,64 @@
       `).join("");
     }
 
+    const SHOP_BG_URL = "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3";
+    const SHOP_BG_WIDTH = 1376;
+    const SHOP_BG_HEIGHT = 768;
+    const SHOP_MECH_CENTER_X = 688;
+    const SHOP_MECH_BASE_Y = 500;
+
+    function alignShopMechToPlatform() {
+      const stageEl = document.querySelector(".shop-mech-stage");
+      const frameEl = document.querySelector(".shop-mech-frame");
+      const mechImgEl = document.querySelector(".shop-mech-frame img.shop-mech-unit");
+      if (!stageEl || !frameEl || !mechImgEl) return;
+
+      const stageRect = stageEl.getBoundingClientRect();
+      const frameRect = frameEl.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height || !frameRect.width || !frameRect.height) return;
+
+      const bgW = SHOP_BG_WIDTH;
+      const bgH = SHOP_BG_HEIGHT;
+
+      // Map original background coordinates (x=688, y=500) through background-size: cover
+      const coverScale = Math.max(stageRect.width / bgW, stageRect.height / bgH);
+      const renderedBgW = bgW * coverScale;
+      const renderedBgH = bgH * coverScale;
+      const bgOffsetLeft = (stageRect.width - renderedBgW) * 0.5;
+      const bgOffsetTop = (stageRect.height - renderedBgH) * 0.5;
+
+      const targetStageX = bgOffsetLeft + SHOP_MECH_CENTER_X * coverScale;
+      const targetStageY = bgOffsetTop + SHOP_MECH_BASE_Y * coverScale;
+
+      const relX = targetStageX - (frameRect.left - stageRect.left);
+      const relY = targetStageY - (frameRect.top - stageRect.top);
+
+      // Fit proportionally inside frame without exceeding frame bounds
+      const natW = mechImgEl.naturalWidth || 1024;
+      const natH = mechImgEl.naturalHeight || 1024;
+      const maxAvailableH = Math.max(80, frameRect.height - 16);
+      const maxAvailableW = Math.max(80, frameRect.width - 16);
+      const fitScale = Math.min(1, maxAvailableW / natW, maxAvailableH / natH);
+
+      const finalW = Math.round(natW * fitScale);
+      const finalH = Math.round(natH * fitScale);
+
+      mechImgEl.style.width = `${finalW}px`;
+      mechImgEl.style.height = `${finalH}px`;
+      mechImgEl.style.maxWidth = "100%";
+      mechImgEl.style.maxHeight = "100%";
+      mechImgEl.style.left = `${relX}px`;
+      mechImgEl.style.top = `${relY}px`;
+      mechImgEl.style.transform = "translate(-50%, -100%)";
+    }
+
+    window.addEventListener("resize", () => {
+      const tabShop = document.getElementById("tabShop");
+      if (tabShop && tabShop.classList.contains("active")) {
+        alignShopMechToPlatform();
+      }
+    });
+
     function renderShop() {
       const m = MECH_CATALOG[shopMechIndex];
       const owned = state.ownedMechs.includes(m.id);
@@ -4241,7 +4298,7 @@
       const mechImg = ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral;
       const stageEl = document.querySelector(".shop-mech-stage");
       if (stageEl) {
-        stageEl.style.backgroundImage = `url('${ASSETS.shopMedmex}')`;
+        stageEl.style.backgroundImage = `url('${SHOP_BG_URL}')`;
       }
 
       document.getElementById("mechShopContent").innerHTML = `
@@ -4265,6 +4322,12 @@
           </button>
         </div>
       `;
+
+      const renderedMechImg = document.querySelector(".shop-mech-frame img.shop-mech-unit");
+      if (renderedMechImg) {
+        renderedMechImg.addEventListener("load", alignShopMechToPlatform, { once: true });
+      }
+      requestAnimationFrame(alignShopMechToPlatform);
 
       const filtered = ITEM_CATALOG.filter(i => shopCategoryFilter === "all" || i.type === shopCategoryFilter);
       document.getElementById("shopItemsList").innerHTML = filtered.map(it => `
