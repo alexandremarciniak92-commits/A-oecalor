@@ -191,6 +191,7 @@
 
     /* SIDE SPECS DRAWER / CARD (REQ 9) */
     .specs-sidebar {
+      position: relative; z-index: 4;
       background: var(--mech-plate-grad); border: 1px solid #455469; border-radius: 10px; padding: 14px;
       display: flex; flex-direction: column; gap: 8px;
     }
@@ -228,11 +229,9 @@
     }
     .shop-mech-inner { position: relative; z-index: 2; }
     .shop-mech-frame {
-      position: relative; width: 100%; height: 420px; border-radius: 10px; overflow: hidden;
-      border: 1px solid var(--border); display: block;
+      position: relative; width: 100%; height: 420px; border-radius: 10px; overflow: visible;
+      border: 1px solid var(--border);
       background: transparent;
-    }
-    .shop-mech-frame {
       display: flex;
       align-items: flex-end;
       justify-content: flex-end;
@@ -242,12 +241,14 @@
       position: relative;
       left: auto;
       top: auto;
-      transform: none;
+      transform: translateX(300px);
       height: 92%;
       max-height: 92%;
       width: auto;
-      max-width: 100%;
+      max-width: none;
       object-fit: contain;
+      pointer-events: none;
+      z-index: 2;
       filter: drop-shadow(0 14px 24px rgba(0,0,0,0.85));
     }
 
