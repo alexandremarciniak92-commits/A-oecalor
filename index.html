@@ -1632,9 +1632,9 @@
       { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 88, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
 
       // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
-      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 36, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
-      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 11, price: 3500, weight: 12, dmg: 74, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
-      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 18, price: 9200, weight: 16, dmg: 135, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
+      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 108, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
+      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 2, reqLevel: 11, price: 3500, weight: 12, dmg: 222, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
+      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 3, reqLevel: 18, price: 9200, weight: 16, dmg: 405, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
 
       // CANHÕES DE LASER (Dano de Laser — Liberado no Nível 9, +5 níveis por evolução: 9, 14, 19)
       { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/item-canhao-laser-mk-I.jpg" },
@@ -2068,12 +2068,61 @@
       return 1 + (Math.max(1, lvl) - 1) * 0.18;
     }
 
+    function getArmorFixedRangeForLevel(it, lvl, skillMult = 1) {
+      const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
+      const evoSteps = Math.max(0, safeLvl - 1);
+      const isPlasma = it.armorKind === "plasma";
+      const rawBaseMin = isPlasma
+        ? (it.plasmaBlockFixed || 24)
+        : (it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25));
+      // For standard chapa_leve (base 36 or scaled), at lvl 5 (4 steps) -> ~77..86
+      const stepMin = isPlasma ? 8 : Math.max(6, Math.round(rawBaseMin * (41 / 144)));
+      const stepSpan = isPlasma ? 4 : Math.max(2, Math.round(rawBaseMin * (9 / 144)));
+      const baseMin = rawBaseMin + evoSteps * stepMin;
+      const baseMax = baseMin + evoSteps * stepSpan;
+      const finalMin = Math.round(baseMin * skillMult);
+      const finalMax = Math.round(baseMax * skillMult);
+      return {
+        level: safeLvl,
+        baseMin,
+        baseMax,
+        finalMin,
+        finalMax,
+        sampled: finalMax > finalMin
+          ? (finalMin + Math.floor(Math.random() * (finalMax - finalMin + 1)))
+          : finalMin
+      };
+    }
+
+    function getWeaponDamageRangeForLevel(it, lvl, skillMult = 1) {
+      const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
+      const evoSteps = Math.max(0, safeLvl - 1);
+      const baseDmg = it.dmg || 20;
+      const lvlFactor = 1 + evoSteps * 0.18;
+      const baseMin = Math.round(baseDmg * lvlFactor * 0.92);
+      const baseMax = Math.round(baseDmg * lvlFactor * 1.08);
+      const finalMin = Math.round(baseMin * skillMult);
+      const finalMax = Math.round(baseMax * skillMult);
+      return {
+        level: safeLvl,
+        baseMin,
+        baseMax,
+        finalMin,
+        finalMax,
+        avgScaled: Math.round(baseDmg * lvlFactor),
+        finalAvg: Math.round(baseDmg * lvlFactor * skillMult)
+      };
+    }
+
     function getScaledItemValues(it, lvlOvr) {
       const lvl = lvlOvr || getItemLevel(it.id);
       const mult = getItemLevelMultiplier(lvl);
+      const wRange = it.type === "weapon" ? getWeaponDamageRangeForLevel(it, lvl, 1) : null;
       return {
         level: lvl,
-        dmg: it.dmg ? Math.round(it.dmg * mult) : 0,
+        dmg: it.dmg ? (wRange ? wRange.avgScaled : Math.round(it.dmg * mult)) : 0,
+        dmgMin: wRange ? wRange.baseMin : 0,
+        dmgMax: wRange ? wRange.baseMax : 0,
         armorBonus: it.armorBonus ? Math.round(it.armorBonus * mult) : 0,
         coolBonus: it.coolBonus ? Math.round(it.coolBonus * mult) : 0,
         energyBonus: it.energyBonus ? Math.round(it.energyBonus * mult) : 0
@@ -2175,8 +2224,9 @@
     }
 
     function getDefensiveLoadoutStats() {
-      let plateBlockFixed = 0;
-      let plasmaBlockFixed = 0;
+      const armSkillMult = 1 + (((state && state.skills && state.skills.armorMastery) || 1) - 1) * 0.008;
+      let plateBaseMin = 0, plateBaseMax = 0, plateFinalMin = 0, plateFinalMax = 0;
+      let plasmaBaseMin = 0, plasmaBaseMax = 0, plasmaFinalMin = 0, plasmaFinalMax = 0;
       let plasmaEnergyDrainPerTurn = 0;
       let plateCount = 0;
       let plasmaCount = 0;
@@ -2186,30 +2236,43 @@
         const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
         if (!it || it.type !== "armor") return;
         const lvl = getItemLevel(it.id);
-        const lvlStepBonus = Math.max(0, lvl - 1);
+        const rBase = getArmorFixedRangeForLevel(it, lvl, 1);
+        const rFinal = getArmorFixedRangeForLevel(it, lvl, armSkillMult);
         if (it.armorKind === "plasma") {
           plasmaCount += 1;
-          const baseBlock = it.plasmaBlockFixed || 24;
-          const totalFixed = baseBlock + lvlStepBonus * 8;
-          plasmaBlockFixed += totalFixed;
+          plasmaBaseMin += rBase.baseMin;
+          plasmaBaseMax += rBase.baseMax;
+          plasmaFinalMin += rFinal.finalMin;
+          plasmaFinalMax += rFinal.finalMax;
           plasmaEnergyDrainPerTurn += (it.energyDrainPerTurn || 12);
           armorBreakdown.push({
             name: it.name, kind: "plasma", level: lvl,
-            baseFixed: baseBlock, addedFromLevel: lvlStepBonus * 8, totalFixed
+            baseMin: rBase.baseMin, baseMax: rBase.baseMax,
+            finalMin: rFinal.finalMin, finalMax: rFinal.finalMax
           });
         } else {
           plateCount += 1;
-          const baseBlock = it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25);
-          const totalFixed = baseBlock + lvlStepBonus * 6;
-          plateBlockFixed += totalFixed;
+          plateBaseMin += rBase.baseMin;
+          plateBaseMax += rBase.baseMax;
+          plateFinalMin += rFinal.finalMin;
+          plateFinalMax += rFinal.finalMax;
           armorBreakdown.push({
             name: it.name, kind: "plate", level: lvl,
-            baseFixed: baseBlock, addedFromLevel: lvlStepBonus * 6, totalFixed
+            baseMin: rBase.baseMin, baseMax: rBase.baseMax,
+            finalMin: rFinal.finalMin, finalMax: rFinal.finalMax
           });
         }
       });
 
-      return { plateBlockFixed, plasmaBlockFixed, plasmaEnergyDrainPerTurn, plateCount, plasmaCount, armorBreakdown };
+      const plateBlockFixed = Math.round((plateFinalMin + plateFinalMax) / 2);
+      const plasmaBlockFixed = Math.round((plasmaFinalMin + plasmaFinalMax) / 2);
+
+      return {
+        plateBlockFixed, plasmaBlockFixed,
+        plateBaseMin, plateBaseMax, plateFinalMin, plateFinalMax,
+        plasmaBaseMin, plasmaBaseMax, plasmaFinalMin, plasmaFinalMax,
+        plasmaEnergyDrainPerTurn, plateCount, plasmaCount, armorBreakdown
+      };
     }
 
     function getComputedStats() {
@@ -2602,22 +2665,47 @@
         if (it && it.type === "weapon") {
           const sc = getScaledItemValues(it);
           list.push({
+            id: it.id,
             name: it.name,
             dmg: sc.dmg,
             damageType: it.damageType || (/laser/i.test(it.id) ? "laser" : "projectile"),
+            onceAtStart: !!(it.onceAtStart || it.weaponKind === "missile" || /missil/i.test(it.id)),
             energyCost: it.energyCost || 10
           });
         }
       });
       if (!list.length) {
         list.push({
+          id: "aux_chassis",
           name: "Metralhadora Auxiliar de Chassi",
           dmg: Math.max(12, Math.round(getComputedStats().totalDmg * 0.5)),
           damageType: "projectile",
+          onceAtStart: false,
           energyCost: 6
         });
       }
       return list;
+    }
+
+    function getLevelAppropriateWeaponsForLevel(lvl) {
+      const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
+      const eligible = ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= safeLvl);
+      const pool = eligible.length ? eligible : ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= 6);
+      // Prefer weapons near the combatant's level band
+      const nearBand = pool.filter(i => i.reqLevel >= Math.max(1, safeLvl - 6));
+      const chosenPool = nearBand.length ? nearBand : pool;
+      return chosenPool.slice(-4).map(it => {
+        const scaleMult = 1 + Math.max(0, safeLvl - it.reqLevel) * 0.08;
+        const isMissile = !!(it.onceAtStart || it.weaponKind === "missile" || /missil/i.test(it.id));
+        return {
+          id: it.id,
+          name: `${it.name} (Nv.${safeLvl})`,
+          dmg: Math.round((it.dmg || 25) * scaleMult),
+          damageType: it.damageType || (/laser/i.test(it.id) ? "laser" : "projectile"),
+          onceAtStart: isMissile,
+          energyCost: it.energyCost || 10
+        };
+      });
     }
 
     function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons }) {
@@ -2632,13 +2720,61 @@
       let totalDmgDealt = 0;
       let totalDmgTaken = 0;
 
+      const usedOncePlayerWeapons = new Set();
+      const usedOnceEnemyWeapons = new Set();
+      const repeatablePlayerWeapons = playerWeapons.filter(w => !(w.onceAtStart || /míssil|missil/i.test(w.name)));
+      const fallbackPlayerPool = repeatablePlayerWeapons.length ? repeatablePlayerWeapons : playerWeapons;
+
+      const normalizedEnemyWeapons = enemyWeapons.map((ewRaw, idx) => {
+        if (typeof ewRaw === "object" && ewRaw !== null) {
+          return {
+            id: ewRaw.id || ("ew_" + idx),
+            name: ewRaw.name || "Arma Hostil",
+            dmg: ewRaw.dmg || Math.max(14, Math.round(enemyPower * 0.24)),
+            damageType: ewRaw.damageType || (/laser|plasma|arco|tesla|railgun|térmic/i.test(ewRaw.name || "") ? "laser" : "projectile"),
+            onceAtStart: !!(ewRaw.onceAtStart || /míssil|missil/i.test(ewRaw.name || "")),
+            energyCost: ewRaw.energyCost || 10
+          };
+        }
+        const ewName = String(ewRaw || "Arma Hostil");
+        return {
+          id: "ew_str_" + idx,
+          name: ewName,
+          dmg: Math.max(14, Math.round(enemyPower * 0.24)),
+          damageType: /laser|plasma|arco|tesla|railgun|térmic/i.test(ewName) ? "laser" : "projectile",
+          onceAtStart: /míssil|missil/i.test(ewName),
+          energyCost: 10
+        };
+      });
+      const repeatableEnemyWeapons = normalizedEnemyWeapons.filter(w => !w.onceAtStart);
+      const fallbackEnemyPool = repeatableEnemyWeapons.length ? repeatableEnemyWeapons : normalizedEnemyWeapons;
+
+      function rollRolledBlock(minVal, maxVal) {
+        const lo = Math.max(0, parseInt(minVal || 0, 10));
+        const hi = Math.max(lo, parseInt(maxVal || lo, 10));
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+
       const maxRounds = 60;
       let r = 0;
+      let repPIdx = 0;
+      let repEIdx = 0;
       while (r < maxRounds && pHp > 0 && eHp > 0) {
         r += 1;
 
-        // 1) Player Turn
-        const pw = playerWeapons[(r - 1) % playerWeapons.length];
+        // 1) Player Turn (missiles fire once at start of combat)
+        let pw = null;
+        if (r === 1) {
+          const startMissile = playerWeapons.find(w => (w.onceAtStart || /míssil|missil/i.test(w.name)) && !usedOncePlayerWeapons.has(w.name));
+          if (startMissile) {
+            pw = startMissile;
+            usedOncePlayerWeapons.add(startMissile.name);
+          }
+        }
+        if (!pw) {
+          pw = fallbackPlayerPool[repPIdx % fallbackPlayerPool.length];
+          repPIdx += 1;
+        }
         const pwDamageType = pw.damageType || "projectile";
         const pwEnergyCost = pw.energyCost || (pwDamageType === "laser" ? 22 : 10);
         const canFireWeapon = pEnergyPool >= pwEnergyCost;
@@ -2705,12 +2841,21 @@
 
         if (eHp <= 0) break;
 
-        // 2) Enemy Turn (projectile vs laser)
-        const ewRaw = enemyWeapons[(r - 1) % enemyWeapons.length];
-        const ewName = typeof ewRaw === "string" ? ewRaw : ewRaw.name;
-        const enemyDamageType = (typeof ewRaw === "object" && ewRaw.damageType)
-          ? ewRaw.damageType
-          : (/laser|plasma|arco|tesla|railgun|térmic/i.test(ewName) ? "laser" : "projectile");
+        // 2) Enemy Turn (level-scaled enemy weapons; missiles fire once at start of combat; armor rolls evolved range + skill bonus)
+        let ew = null;
+        if (r === 1) {
+          const startEnemyMissile = normalizedEnemyWeapons.find(w => w.onceAtStart && !usedOnceEnemyWeapons.has(w.name));
+          if (startEnemyMissile) {
+            ew = startEnemyMissile;
+            usedOnceEnemyWeapons.add(startEnemyMissile.name);
+          }
+        }
+        if (!ew) {
+          ew = fallbackEnemyPool[repEIdx % fallbackEnemyPool.length];
+          repEIdx += 1;
+        }
+        const ewName = ew.name;
+        const enemyDamageType = ew.damageType;
 
         let plasmaActiveThisTurn = false;
         if (defStats.plasmaCount > 0 && defStats.plasmaEnergyDrainPerTurn > 0) {
@@ -2736,17 +2881,17 @@
           });
         } else {
           const hpPacingRatio = Math.max(1, startPlayerHp / Math.max(120, 120 + (state.level - 1) * 35));
-          const baseEnemySwing = Math.max(10, Math.round((enemyPower * 0.24) * Math.min(1.65, 0.85 + (hpPacingRatio - 1) * 0.35) * (0.90 + Math.random() * 0.30)));
+          const baseEnemySwing = Math.max(10, Math.round((ew.dmg * 0.85 + enemyPower * 0.16) * Math.min(1.65, 0.85 + (hpPacingRatio - 1) * 0.35) * (0.90 + Math.random() * 0.30)));
           const isCrit = Math.random() < 0.24;
           const grossEnemyDmg = isCrit ? Math.round(baseEnemySwing * 1.45) : baseEnemySwing;
 
           let fixedDef = 0;
           let defLabel = "";
           if (enemyDamageType === "laser") {
-            fixedDef = plasmaActiveThisTurn ? defStats.plasmaBlockFixed : 0;
+            fixedDef = plasmaActiveThisTurn ? rollRolledBlock(defStats.plasmaFinalMin, defStats.plasmaFinalMax) : 0;
             defLabel = plasmaActiveThisTurn ? "escudo de plasma" : "sem escudo de plasma ativo";
           } else {
-            fixedDef = defStats.plateBlockFixed;
+            fixedDef = rollRolledBlock(defStats.plateFinalMin, defStats.plateFinalMax);
             defLabel = "blindagem";
           }
 
@@ -3049,7 +3194,10 @@
         enemyMaxPool: Math.max(120, Math.round(amb.enemyPower * 1.85 + Math.max(0, (state.level - 1) * 65))),
         enemyArmor: Math.round(amb.enemyPower * 0.45),
         enemyPower: amb.enemyPower,
-        enemyWeapons: [amb.enemy.skill.split("(")[0].trim(), "Investida Blindada", "Descarga Térmica"]
+        enemyWeapons: [
+          { name: amb.enemy.skill.split("(")[0].trim(), damageType: /laser|térmic|plasma/i.test(amb.enemy.skill) ? "laser" : "projectile", onceAtStart: false },
+          ...getLevelAppropriateWeaponsForLevel(state.level)
+        ]
       });
 
       const victory = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
@@ -3226,7 +3374,7 @@
         enemyMaxPool: ePool,
         enemyArmor: opp.mechDef.baseArmor,
         enemyPower: opp.power,
-        enemyWeapons: ["Canhão de Laser Mk.I", "Metralhadora Rotativa Mk.I", "Lançador de Mísseis Mk.I"]
+        enemyWeapons: getLevelAppropriateWeaponsForLevel(opp.level)
       });
 
       const win = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
@@ -4159,7 +4307,7 @@
             `<strong>Proteção Fixa Base (Níveis/Evoluções):</strong> ${plateBase} pts (Projétil) • ${defStats.plasmaBlockFixed} pts (Plasma)`,
             `<strong>Proteção Final Estimada c/ Multiplicador:</strong> ${plateWithSkillMin}–${plateWithSkillMax} pts (inclui +${armSkillPct}% de habilidade e bônus de nível/evolução)`
           ].concat(defStats.armorBreakdown.map(b =>
-            `• <strong>${b.name} (Nv.${b.level}):</strong> base fixa ${b.baseFixed} (+${b.addedFromLevel} por evolução/nível = <strong>${b.totalFixed} fixo</strong>; c/ mult. skill: <strong>${Math.round(b.totalFixed * st.armMult)}</strong>)`
+            `• <strong>${b.name} (Nv.${b.level}):</strong> base do nível ${b.baseMin}–${b.baseMax} → c/ bônus de habilidade (+${armSkillPct}%): <strong>${b.finalMin}–${b.finalMax}</strong>`
           ))
         },
         weapon: {
@@ -4462,8 +4610,24 @@
       }
     });
 
+    function getNextAvailableMechForLevel(pilotLvl) {
+      const unlocked = MECH_CATALOG.filter(m => m.reqLevel <= pilotLvl);
+      if (!unlocked.length) return MECH_CATALOG[0];
+      return unlocked[unlocked.length - 1];
+    }
+
+    function getNextAvailableWeaponForLevel(pilotLvl) {
+      const allWeapons = ITEM_CATALOG.filter(i => i.type === "weapon");
+      const unlockedWeapons = allWeapons.filter(i => i.reqLevel <= pilotLvl);
+      if (!unlockedWeapons.length) return allWeapons[0];
+      return unlockedWeapons[unlockedWeapons.length - 1];
+    }
+
     function renderShop() {
-      const m = MECH_CATALOG[shopMechIndex];
+      const nextMech = getNextAvailableMechForLevel(state.level);
+      const nextMechIdx = MECH_CATALOG.findIndex(x => x.id === nextMech.id);
+      if (nextMechIdx >= 0) shopMechIndex = nextMechIdx;
+      const m = nextMech;
       const owned = state.ownedMechs.includes(m.id);
       const equipped = state.equippedMechId === m.id;
       const mechImg = ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral;
@@ -4480,9 +4644,8 @@
           <div class="specs-sidebar">${renderMechSpecsHtml(m.id, true)}</div>
         </div>
         <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button onclick="stepMechShop(-1)">◀ Trocar Mech (Anterior)</button>
-            <button onclick="stepMechShop(1)">Trocar Mech (Próximo) ▶</button>
+          <div style="font-size:12px; color:var(--text-muted);">
+            🔒 <span style="color:#ffd166;">Próximo Chassi Classificado</span> — libera conforme seu Nível avança
           </div>
           <div>
             <strong style="font-size:14px; color:#fff;">${m.name}</strong>
@@ -4500,8 +4663,15 @@
       }
       requestAnimationFrame(alignShopMechToPlatform);
 
-      const filtered = ITEM_CATALOG.filter(i => shopCategoryFilter === "all" || i.type === shopCategoryFilter);
-      document.getElementById("shopItemsList").innerHTML = filtered.map(it => `
+      const nextWeapon = getNextAvailableWeaponForLevel(state.level);
+      const filtered = ITEM_CATALOG.filter(i => {
+        if (i.type === "weapon") return i.id === nextWeapon.id;
+        return shopCategoryFilter === "all" || i.type === shopCategoryFilter;
+      });
+      const weaponSuspenseBanner = `<div style="background:rgba(224,159,62,0.12); border:1px dashed var(--accent); border-radius:8px; padding:8px 10px; font-size:11px; color:#ffd166; margin-bottom:4px;">
+        🎯 <strong>Arma Liberada no Nível Atual (${state.level}):</strong> Exibindo apenas a próxima arma disponível para manter o suspense das próximas evoluções.
+      </div>`;
+      document.getElementById("shopItemsList").innerHTML = weaponSuspenseBanner + filtered.map(it => `
         <div class="item-row" onmouseenter="showShopItemHover('${it.id}')" onmouseleave="hideShopItemHover()">
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="${it.img}" alt="${it.name}" />
