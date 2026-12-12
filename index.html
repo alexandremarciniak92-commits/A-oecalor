@@ -229,27 +229,25 @@
     }
     .shop-mech-inner { position: relative; z-index: 2; }
     .shop-mech-frame {
-      position: relative; width: 100%; height: 420px; border-radius: 10px; overflow: hidden;
+      position: relative; width: 100%; height: 450px; border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border);
-      background: transparent;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px 24px 36px 24px;
+      background: linear-gradient(180deg, rgba(8, 11, 16, 0.12) 0%, rgba(8, 11, 16, 0.28) 100%);
+      display: block;
     }
-    .shop-mech-frame img {
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: translateX(65px) translateY(-22px);
-      height: 75%;
-      max-height: 75%;
+    .shop-mech-frame img.shop-mech-unit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
       width: auto;
-      max-width: 85%;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
       pointer-events: none;
       z-index: 2;
-      filter: drop-shadow(0 16px 22px rgba(0,0,0,0.9));
+      filter: drop-shadow(0 18px 24px rgba(0,0,0,0.92));
     }
 
 
@@ -1277,6 +1275,8 @@
       hangarWide: "https://github.com/user-attachments/assets/b84e7c30-9e63-4e76-bba1-e44caa81bf02",
       shopMedmex: "https://github.com/user-attachments/assets/4b56813b-a7f4-4cea-a5ea-ecdbbf194792",
       officeEvo: "https://github.com/user-attachments/assets/911ff66e-1006-4db3-adb8-01c5797bb36f",
+      hangarEvo2: "https://github.com/user-attachments/assets/67db9924-6aa5-4f70-8e60-464a94c18476",
+      hangarEvo3: "https://github.com/user-attachments/assets/7f17be47-1322-4e47-b34e-4febc0aac8ed",
       warzone: "https://github.com/user-attachments/assets/de53da21-5f39-402c-9ef2-3d9ddb43a810",
       bannerHome: "https://github.com/user-attachments/assets/3aa484af-0b83-4a02-9ce4-cb5538950de4",
       headerAcoCalor: "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3",
@@ -2235,21 +2235,21 @@
     const HANGAR_UPGRADES_DEF = [
       {
         targetLevel: 1,
-        name: "Expansão de Hangar Nível 1",
+        name: "Expansão de Hangar Nível 1 (Evo II)",
         capacity: 2,
         regenPctPerHour: 15,
         cost: { credits: 18000, scrap: 650, pulsarium: 140 },
         unlockDesc: "Libera compra de mechs da linha Média e guarda até 2 mechs.",
-        artUrl: "./hangar/hangar-nivel-1.webp"
+        artUrl: ASSETS.hangarEvo2
       },
       {
         targetLevel: 2,
-        name: "Expansão de Hangar Nível 2",
+        name: "Expansão de Hangar Nível 2 (Evo III)",
         capacity: 3,
         regenPctPerHour: 20,
         cost: { credits: 45000, scrap: 1600, pulsarium: 360 },
         unlockDesc: "Libera compra de mechs da linha Pesada e guarda até 3 mechs.",
-        artUrl: "./hangar/hangar-nivel-2.webp"
+        artUrl: ASSETS.hangarEvo3
       }
     ];
 
@@ -4234,16 +4234,106 @@
       `).join("");
     }
 
+    function getShopHangarBgUrl() {
+      const hLvl = getHangarLevel();
+      if (hLvl >= 2) return ASSETS.hangarEvo3;
+      if (hLvl === 1) return ASSETS.hangarEvo2;
+      return "https://github.com/user-attachments/assets/bff98ceb-6283-4a35-af5a-2f5b2469b5a3";
+    }
+
+    function getMechPlatformScaleClass(mechId) {
+      if (!mechId) return "mech-scale-medium";
+      if (mechId.startsWith("pesado")) return "mech-scale-heavy";
+      if (mechId.startsWith("medio")) return "mech-scale-medium";
+      return "mech-scale-light";
+    }
+
+    const SHOP_BG_TARGET_X = 700;
+    const SHOP_BG_TARGET_Y = 280;
+    const shopBgDimensionCache = {};
+
+    function measureShopBackgroundAndAlign(bgUrl) {
+      const applyCoords = (natW, natH) => {
+        const stageEl = document.querySelector(".shop-mech-stage");
+        const frameEl = document.querySelector(".shop-mech-frame");
+        const mechImgEl = document.querySelector(".shop-mech-frame img.shop-mech-unit");
+        if (!stageEl || !frameEl || !mechImgEl) return;
+
+        const stageRect = stageEl.getBoundingClientRect();
+        const frameRect = frameEl.getBoundingClientRect();
+        if (!stageRect.width || !stageRect.height || !frameRect.width || !frameRect.height) return;
+
+        const imgW = natW || 2720;
+        const imgH = natH || 1530;
+
+        // Calculate background-size: cover mapping from original background coordinates (700, 280) to rendered stage
+        const coverScale = Math.max(stageRect.width / imgW, stageRect.height / imgH);
+        const renderedBgW = imgW * coverScale;
+        const renderedBgH = imgH * coverScale;
+        const bgOffsetLeft = (stageRect.width - renderedBgW) * 0.5;
+        const bgOffsetTop = (stageRect.height - renderedBgH) * 0.5;
+
+        const targetStageX = bgOffsetLeft + SHOP_BG_TARGET_X * coverScale;
+        const targetStageY = bgOffsetTop + SHOP_BG_TARGET_Y * coverScale;
+
+        // Convert stage coordinates to coordinates relative to .shop-mech-frame
+        const relX = targetStageX - (frameRect.left - stageRect.left);
+        const relY = targetStageY - (frameRect.top - stageRect.top);
+
+        // Preserve original aspect ratio while fitting inside .shop-mech-frame without exceeding frame bounds
+        const mNatW = mechImgEl.naturalWidth || 1024;
+        const mNatH = mechImgEl.naturalHeight || 1024;
+        const maxFitScale = Math.min(
+          1,
+          (frameRect.width * 0.92) / mNatW,
+          (frameRect.height * 0.92) / mNatH
+        );
+        const baseW = Math.round(mNatW * maxFitScale);
+        const baseH = Math.round(mNatH * maxFitScale);
+
+        mechImgEl.style.width = `${baseW}px`;
+        mechImgEl.style.height = `${baseH}px`;
+        mechImgEl.style.maxWidth = "100%";
+        mechImgEl.style.maxHeight = "100%";
+        mechImgEl.style.left = `${relX}px`;
+        mechImgEl.style.top = `${relY}px`;
+        mechImgEl.style.transform = "translate(-50%, -50%)";
+      };
+
+      if (shopBgDimensionCache[bgUrl]) {
+        applyCoords(shopBgDimensionCache[bgUrl].w, shopBgDimensionCache[bgUrl].h);
+        return;
+      }
+      applyCoords(2720, 1530);
+      const probe = new Image();
+      probe.onload = function() {
+        shopBgDimensionCache[bgUrl] = { w: probe.naturalWidth || 2720, h: probe.naturalHeight || 1530 };
+        applyCoords(shopBgDimensionCache[bgUrl].w, shopBgDimensionCache[bgUrl].h);
+      };
+      probe.src = bgUrl;
+    }
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("tabShop") && document.getElementById("tabShop").classList.contains("active")) {
+        measureShopBackgroundAndAlign(getShopHangarBgUrl());
+      }
+    });
+
     function renderShop() {
       const m = MECH_CATALOG[shopMechIndex];
       const owned = state.ownedMechs.includes(m.id);
       const equipped = state.equippedMechId === m.id;
       const mechImg = ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral;
+      const bgUrl = getShopHangarBgUrl();
+      const stageEl = document.querySelector(".shop-mech-stage");
+      if (stageEl) {
+        stageEl.style.backgroundImage = `url('${bgUrl}')`;
+      }
 
       document.getElementById("mechShopContent").innerHTML = `
         <div style="display:grid; grid-template-columns: 1fr 300px; gap:14px; align-items:stretch;">
           <div class="shop-mech-frame">
-            <img src="${mechImg}" alt="${m.name}" />
+            <img class="shop-mech-unit" src="${mechImg}" alt="${m.name}" />
           </div>
           <div class="specs-sidebar">${renderMechSpecsHtml(m.id, true)}</div>
         </div>
@@ -4275,6 +4365,12 @@
           <button class="btn-primary" onclick="buyItem('${it.id}')">${it.price} cr</button>
         </div>
       `).join("");
+
+      const renderedMechImg = document.querySelector(".shop-mech-frame img.shop-mech-unit");
+      if (renderedMechImg) {
+        renderedMechImg.addEventListener("load", () => measureShopBackgroundAndAlign(bgUrl), { once: true });
+      }
+      requestAnimationFrame(() => measureShopBackgroundAndAlign(bgUrl));
 
       document.getElementById("shopSellItemsList").innerHTML = state.inventory.length ? state.inventory.map(inv => {
         const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
