@@ -232,15 +232,21 @@
       border: 1px solid var(--border); display: block;
       background: transparent;
     }
+    .shop-mech-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
     .shop-mech-frame img {
-      position: absolute;
-      left: calc(50% + 180px);
-      top: 52%;
-      transform: translate(-50%, -52%);
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
       height: 100%;
       max-height: 100%;
       width: auto;
-      max-width: 90%;
+      max-width: 100%;
       object-fit: contain;
       filter: drop-shadow(0 10px 22px rgba(0,0,0,0.75));
     }
@@ -1282,49 +1288,49 @@
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
       mechs: {
         leve: {
-          neutral: "./mechs/leve/mech-leve.webp",
-          rebel: "./mechs/leve/mech-leve-rebelde.webp",
-          order: "./mechs/leve/mech-leve-ordem.webp"
+          neutral: "./mech/leve/mech-leve.png",
+          rebel: "./mech/leve/mech-leve-rebelde.png",
+          order: "./mech/leve/mech-leve.png"
         },
         medio: {
-          neutral: "./mechs/medio/mech-medio.webp",
-          rebel: "./mechs/medio/mech-medio-rebelde.webp",
-          order: "./mechs/medio/mech-medio-ordem.webp"
+          neutral: "./mech/medio/mech-medio.png",
+          rebel: "./mech/medio/mech-medio-rebelde.png",
+          order: "./mech/medio/mech-medio-ordem.png"
         },
         leve_evo_1: {
-          neutral: "./mechs/leve/mech-leve-evo-1.webp",
-          rebel: "./mechs/leve/mech-leve-evo-1-rebelde.webp",
-          order: "./mechs/leve/mech-leve-evo-1-ordem.webp"
+          neutral: "./mech/leve/mech-leve-evo-1.png",
+          rebel: "./mech/leve/mech-leve-evo-1-rebelde.png",
+          order: "./mech/leve/mech-leve-evo-1-ordem.png"
         },
         medio_evo_1: {
-          neutral: "./mechs/medio/mech-medio-evo-1.webp",
-          rebel: "./mechs/medio/mech-medio-evo-1-rebelde.webp",
-          order: "./mechs/medio/mech-medio-evo-1-ordem.webp"
+          neutral: "./mech/medio/mech-medio-evo-1.webp",
+          rebel: "./mech/medio/mech-medio-evo-1-rebelde.webp",
+          order: "./mech/medio/mech-medio-evo-1-ordem.webp"
         },
         leve_evo_2: {
-          neutral: "./mechs/leve/mech-leve-evo-2.webp",
-          rebel: "./mechs/leve/mech-leve-evo-2-rebelde.webp",
-          order: "./mechs/leve/mech-leve-evo-2-ordem.webp"
+          neutral: "./mech/leve/mech-leve-evo-2.jpg",
+          rebel: "./mech/leve/mech-leve-evo-2-rebelde.jpg",
+          order: "./mech/leve/mech-leve-evo-2-ordem.jpg"
         },
         medio_evo_2: {
-          neutral: "./mechs/medio/mech-medio-evo-2.webp",
-          rebel: "./mechs/medio/mech-medio-evo-2-rebelde.webp",
-          order: "./mechs/medio/mech-medio-evo-2-ordem.webp"
+          neutral: "./mech/medio/mech-medio-evo-2.webp",
+          rebel: "./mech/medio/mech-medio-evo-2-rebelde.webp",
+          order: "./mech/medio/mech-medio-evo-2-ordem.webp"
         },
         pesado: {
-          neutral: "./mechs/pesado/mech-pesado.webp",
-          rebel: "./mechs/pesado/mech-pesado-rebelde.webp",
-          order: "./mechs/pesado/mech-pesado-ordem.webp"
+          neutral: "./mech/pesado/mech-pesado.png",
+          rebel: "./mech/pesado/mech-pesado-rebelde.png",
+          order: "./mech/pesado/mech-pesado-ordem.png"
         },
         leve_evo_3: {
-          neutral: "./mechs/leve/mech-leve-evo-3.webp",
-          rebel: "./mechs/leve/mech-leve-evo-3-rebelde.webp",
-          order: "./mechs/leve/mech-leve-evo-3-ordem.webp"
+          neutral: "./mech/leve/mach-leve-evo-3.jpg",
+          rebel: "./mech/leve/mach-leve-evo-3-rebelde.jpg",
+          order: "./mech/leve/mach-leve-evo-3-ordem.jpg"
         },
         medio_evo_3: {
-          neutral: "./mechs/medio/mech-medio-evo-3.webp",
-          rebel: "./mechs/medio/mech-medio-evo-3-rebelde.webp",
-          order: "./mechs/medio/mech-medio-evo-3-ordem.webp"
+          neutral: "./mech/medio/mech-medio-evo-3.webp",
+          rebel: "./mech/medio/mech-medio-evo-3-rebelde.webp",
+          order: "./mech/medio/mech-medio-evo-3-ordem.webp"
         }
       },
       enemies: {
@@ -1593,44 +1599,44 @@
 
     const ITEM_CATALOG = [
       // CANHÕES (Dano de Projétil — Níveis 1, 6, 12)
-      { id: "canhao_mk1", name: "Canhão Cinético Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 1, price: 650, weight: 6, dmg: 28, energyCost: 8, heatGen: 14, img: "./itens/armas/canhao-mk1.webp" },
-      { id: "canhao_mk2", name: "Canhão Cinético Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 6, price: 2400, weight: 9, dmg: 56, energyCost: 12, heatGen: 22, img: "./itens/armas/canhao-mk2.webp" },
-      { id: "canhao_mk3", name: "Canhão Cinético Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 12, price: 6800, weight: 13, dmg: 105, energyCost: 18, heatGen: 32, img: "./itens/armas/canhao-mk3.webp" },
+      { id: "canhao_mk1", name: "Canhão Cinético Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 1, price: 650, weight: 6, dmg: 28, energyCost: 8, heatGen: 14, img: "./itens/armas/item-canhao-cinetico-mk-I.webp" },
+      { id: "canhao_mk2", name: "Canhão Cinético Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 6, price: 2400, weight: 9, dmg: 56, energyCost: 12, heatGen: 22, img: "./itens/armas/item-canhao-cinetico-mk-II.webp" },
+      { id: "canhao_mk3", name: "Canhão Cinético Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 12, price: 6800, weight: 13, dmg: 105, energyCost: 18, heatGen: 32, img: "./itens/armas/item-canhao-cinetico-mk-III.webp" },
 
       // METRALHADORAS ROTATIVAS (+3 de nível em cada faixa: 4, 8, 14)
-      { id: "auto_rot_mk1", name: "Metralhadora Rotativa Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 4, price: 600, weight: 5, dmg: 22, energyCost: 6, heatGen: 15, img: "./itens/armas/metralhadora-mk1.webp" },
-      { id: "auto_rot_mk2", name: "Metralhadora Rotativa Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 8, price: 2100, weight: 8, dmg: 46, energyCost: 10, heatGen: 24, img: "./itens/armas/metralhadora-mk2.webp" },
-      { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 88, energyCost: 15, heatGen: 34, img: "./itens/armas/metralhadora-mk3.webp" },
+      { id: "auto_rot_mk1", name: "Metralhadora Rotativa Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 4, price: 600, weight: 5, dmg: 22, energyCost: 6, heatGen: 15, img: "./itens/armas/item-metralhadora-rotativa-mk-I.jpg" },
+      { id: "auto_rot_mk2", name: "Metralhadora Rotativa Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 8, price: 2100, weight: 8, dmg: 46, energyCost: 10, heatGen: 24, img: "./itens/armas/item-metralhadora-rotativa-mk-II.webp" },
+      { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 88, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
 
       // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
-      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 36, energyCost: 10, heatGen: 18, img: "./itens/armas/missil-mk1.webp" },
-      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 11, price: 3500, weight: 12, dmg: 74, energyCost: 15, heatGen: 28, img: "./itens/armas/missil-mk2.webp" },
-      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 18, price: 9200, weight: 16, dmg: 135, energyCost: 22, heatGen: 38, img: "./itens/armas/missil-mk3.webp" },
+      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 36, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
+      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 11, price: 3500, weight: 12, dmg: 74, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
+      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 18, price: 9200, weight: 16, dmg: 135, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
 
       // CANHÕES DE LASER (Dano de Laser — Liberado no Nível 9, +5 níveis por evolução: 9, 14, 19)
-      { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/laser-mk1.webp" },
-      { id: "laser_mk2", name: "Canhão de Laser Mk.II", type: "weapon", damageType: "laser", tier: 2, reqLevel: 14, price: 4900, weight: 9, dmg: 88, energyCost: 32, heatGen: 27, img: "./itens/armas/laser-mk2.webp" },
-      { id: "laser_mk3", name: "Canhão de Laser Mk.III", type: "weapon", damageType: "laser", tier: 3, reqLevel: 19, price: 11500, weight: 12, dmg: 142, energyCost: 44, heatGen: 37, img: "./itens/armas/laser-mk3.webp" },
+      { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/item-canhao-laser-mk-I.jpg" },
+      { id: "laser_mk2", name: "Canhão de Laser Mk.II", type: "weapon", damageType: "laser", tier: 2, reqLevel: 14, price: 4900, weight: 9, dmg: 88, energyCost: 32, heatGen: 27, img: "./itens/armas/Item-canhão-laser-mk-II.webp" },
+      { id: "laser_mk3", name: "Canhão de Laser Mk.III", type: "weapon", damageType: "laser", tier: 3, reqLevel: 19, price: 11500, weight: 12, dmg: 142, energyCost: 44, heatGen: 37, img: "./itens/armas/Item-canhão-laser-mk-III.webp" },
 
       // BLINDAGENS (Defesa fixa contra Dano de Projétil, ocupa slot 'armor')
-      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 12, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-leve.webp" },
-      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-composta.webp" },
-      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/blindagem-reativa.webp" },
+      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 12, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-leve.jpg" },
+      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-composta.jpg" },
+      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-reativa.jpg" },
 
       // ESCUDOS DE PLASMA (Defesa fixa contra Dano de Laser, ocupa slot 'armor', gasta energia fixa por turno ativo)
-      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 9, price: 2400, weight: 6, plasmaBlockFixed: 24, energyDrainPerTurn: 12, img: "./itens/blindagem/escudo-plasma-mk1.webp" },
-      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 14, price: 6400, weight: 9, plasmaBlockFixed: 48, energyDrainPerTurn: 20, img: "./itens/blindagem/escudo-plasma-mk2.webp" },
-      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 19, price: 13800, weight: 13, plasmaBlockFixed: 82, energyDrainPerTurn: 30, img: "./itens/blindagem/escudo-plasma-mk3.webp" },
+      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 9, price: 2400, weight: 6, plasmaBlockFixed: 24, energyDrainPerTurn: 12, img: "./itens/blindagem/item-escudo-plasma-mk-I.webp" },
+      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 14, price: 6400, weight: 9, plasmaBlockFixed: 48, energyDrainPerTurn: 20, img: "./itens/blindagem/item-escudo-plasma-mk-II.webp" },
+      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 19, price: 13800, weight: 13, plasmaBlockFixed: 82, energyDrainPerTurn: 30, img: "./itens/blindagem/item-escudo-plasma-mk-III.webp" },
 
       // DISSIPADORES TÉRMICOS
-      { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "./itens/dissipadores/dissipador-simples.webp" },
-      { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "./itens/dissipadores/dissipador-criogenico.webp" },
-      { id: "dissipador_3", name: "Radiador de Câmara a Vácuo", type: "heatsink", reqLevel: 12, price: 6500, weight: 11, coolBonus: 110, img: "./itens/dissipadores/dissipador-vacuo.webp" },
+      { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "./itens/dissipadores/item-dissipador-simples.jpg" },
+      { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "./itens/dissipadores/item-dissipador-criogenico.webp" },
+      { id: "dissipador_3", name: "Radiador de Câmara a Vácuo", type: "heatsink", reqLevel: 12, price: 6500, weight: 11, coolBonus: 110, img: "./itens/dissipadores/item-dissipador-vacuo.webp" },
 
       // CÉLULAS DE ENERGIA
-      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "./itens/energ-cell/celula-padrao.webp" },
-      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "./itens/energ-cell/celula-pulsarium.webp" },
-      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/celula-overdrive.webp" },
+      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "./itens/energ-cell/item-celula-padrao.jpg" },
+      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "./itens/energ-cell/item-celula-pulsarium.jpg" },
+      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/item-celula-overdrive.webp" },
 
       // LOOT ESPECIAL DE CHEFE
       { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", damageType: "laser", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 26, heatGen: 24, specialBossLoot: true, img: "./itens/armas/nucleo-leviata.webp" }
