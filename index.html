@@ -2064,8 +2064,9 @@
       return Math.max(1, parseInt(state.itemLevels[itemId] || 1, 10));
     }
 
+    // Item evolutions modify only flat base values directly; percentage multipliers belong strictly to skills.
     function getItemLevelMultiplier(lvl) {
-      return 1 + (Math.max(1, lvl) - 1) * 0.18;
+      return 1;
     }
 
     function getArmorFixedRangeForLevel(it, lvl, skillMult = 1) {
@@ -2075,15 +2076,15 @@
       const rawBaseMin = isPlasma
         ? (it.plasmaBlockFixed || 24)
         : (it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25));
-      // For standard chapa_leve (base 36 or scaled), at lvl 5 (4 steps) -> ~77..86
-      const stepMin = isPlasma ? 8 : Math.max(6, Math.round(rawBaseMin * (41 / 144)));
-      const stepSpan = isPlasma ? 4 : Math.max(2, Math.round(rawBaseMin * (9 / 144)));
-      const baseMin = rawBaseMin + evoSteps * stepMin;
-      const baseMax = baseMin + evoSteps * stepSpan;
+      const flatStepMin = isPlasma ? 8 : 6;
+      const flatStepSpan = isPlasma ? 3 : 2;
+      const baseMin = rawBaseMin + evoSteps * flatStepMin;
+      const baseMax = rawBaseMin + evoSteps * (flatStepMin + flatStepSpan);
       const finalMin = Math.round(baseMin * skillMult);
       const finalMax = Math.round(baseMax * skillMult);
       return {
         level: safeLvl,
+        rawBaseMin,
         baseMin,
         baseMax,
         finalMin,
@@ -2097,35 +2098,38 @@
     function getWeaponDamageRangeForLevel(it, lvl, skillMult = 1) {
       const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
       const evoSteps = Math.max(0, safeLvl - 1);
-      const baseDmg = it.dmg || 20;
-      const lvlFactor = 1 + evoSteps * 0.18;
-      const baseMin = Math.round(baseDmg * lvlFactor * 0.92);
-      const baseMax = Math.round(baseDmg * lvlFactor * 1.08);
+      const rawBaseDmg = it.dmg || 20;
+      const flatDmgStep = Math.max(6, Math.round(rawBaseDmg * 0.15));
+      const evolvedBaseDmg = rawBaseDmg + evoSteps * flatDmgStep;
+      const baseMin = Math.max(1, evolvedBaseDmg - 2);
+      const baseMax = evolvedBaseDmg + 2;
       const finalMin = Math.round(baseMin * skillMult);
       const finalMax = Math.round(baseMax * skillMult);
       return {
         level: safeLvl,
+        rawBaseDmg,
+        flatDmgStep,
         baseMin,
         baseMax,
         finalMin,
         finalMax,
-        avgScaled: Math.round(baseDmg * lvlFactor),
-        finalAvg: Math.round(baseDmg * lvlFactor * skillMult)
+        avgScaled: evolvedBaseDmg,
+        finalAvg: Math.round(evolvedBaseDmg * skillMult)
       };
     }
 
     function getScaledItemValues(it, lvlOvr) {
       const lvl = lvlOvr || getItemLevel(it.id);
-      const mult = getItemLevelMultiplier(lvl);
+      const evoSteps = Math.max(0, lvl - 1);
       const wRange = it.type === "weapon" ? getWeaponDamageRangeForLevel(it, lvl, 1) : null;
       return {
         level: lvl,
-        dmg: it.dmg ? (wRange ? wRange.avgScaled : Math.round(it.dmg * mult)) : 0,
+        dmg: it.dmg ? (wRange ? wRange.avgScaled : (it.dmg + evoSteps * 6)) : 0,
         dmgMin: wRange ? wRange.baseMin : 0,
         dmgMax: wRange ? wRange.baseMax : 0,
-        armorBonus: it.armorBonus ? Math.round(it.armorBonus * mult) : 0,
-        coolBonus: it.coolBonus ? Math.round(it.coolBonus * mult) : 0,
-        energyBonus: it.energyBonus ? Math.round(it.energyBonus * mult) : 0
+        armorBonus: it.armorBonus ? (it.armorBonus + evoSteps * 10) : 0,
+        coolBonus: it.coolBonus ? (it.coolBonus + evoSteps * 6) : 0,
+        energyBonus: it.energyBonus ? (it.energyBonus + evoSteps * 10) : 0
       };
     }
 
@@ -2285,7 +2289,7 @@
         if (!it) return;
         const sc = getScaledItemValues(it);
         totalWeight += it.weight;
-        totalEquipPrice += Math.round(it.price * getItemLevelMultiplier(sc.level));
+        totalEquipPrice += it.price;
         if (sc.armorBonus) bonusArmor += sc.armorBonus;
         if (sc.energyBonus) bonusEnergy += sc.energyBonus;
         if (sc.coolBonus) bonusCool += sc.coolBonus;
@@ -4275,17 +4279,8 @@
         .map(eq => ITEM_CATALOG.find(i => i.id === eq.itemId))
         .filter(it => it && it.type === "cell");
 
-      const itemBonusPct = (it) => Number(((getItemLevelMultiplier(getItemLevel(it.id)) - 1) * 100).toFixed(1));
-      const totalWeaponItemPct = eqWeapons.reduce((acc, it) => acc + itemBonusPct(it), 0);
-      const totalArmorItemPct = eqArmors.reduce((acc, it) => acc + itemBonusPct(it), 0);
-      const totalCoolItemPct = eqHeatsinks.reduce((acc, it) => acc + itemBonusPct(it), 0);
-      const totalCellItemPct = eqCells.reduce((acc, it) => acc + itemBonusPct(it), 0);
-
-      const plateBase = defStats.plateBlockFixed;
-      const plateWithSkillMin = Math.round(plateBase * st.armMult);
-      const plateWithSkillMax = Math.round(plateBase * st.armMult * 1.12 + (eqArmors.length * 4));
-      const effectiveArmorBonusPct = Number((armSkillPct + totalArmorItemPct).toFixed(1));
-      const effectiveWeaponBonusPct = Number((gunSkillPct + totalWeaponItemPct).toFixed(1));
+      const plateMin = defStats.plateFinalMin;
+      const plateMax = defStats.plateFinalMax;
 
       window.__PILOT_BONUS_DETAILS = {
         power: {
@@ -4293,70 +4288,68 @@
           badge: `${st.combatPower} pts`,
           lines: [
             `<strong>Poder Total Calculado:</strong> ${st.combatPower} pts`,
-            `<strong>Dano Total de Armas:</strong> ${st.totalDmg} pts (inclui habilidades e níveis de armas)`,
+            `<strong>Dano Total de Armas:</strong> ${st.totalDmg} pts (base evoluída das armas × multiplicador de Artilharia +${gunSkillPct}%)`,
             `<strong>Integridade (HP):</strong> ${st.maxHp} HP • <strong>Blindagem Máx.:</strong> ${st.maxArmor} pts`,
-            `<strong>Multiplicadores Ativos:</strong> Artilharia +${gunSkillPct}% | Blindagem +${armSkillPct}% | Térmica +${thermSkillPct}% | Tática +${tacSkillPct}% | Estrutura +${structSkillPct}%`
+            `<strong>Multiplicadores % (Apenas Habilidades):</strong> Artilharia +${gunSkillPct}% | Blindagem +${armSkillPct}% | Térmica +${thermSkillPct}% | Tática +${tacSkillPct}% | Estrutura +${structSkillPct}%`
           ]
         },
         armor: {
-          title: "🛡 Multiplicador & Proteção de Blindagem",
-          badge: `+${effectiveArmorBonusPct}% Efetivo`,
+          title: "🛡 Defesa Base Fixa (Evolução) & Mult. de Habilidade",
+          badge: `+${armSkillPct}% Mult. Skill`,
           lines: [
-            `<strong>Bônus da Habilidade (Engenharia de Blindagem Nv.${state.skills.armorMastery || 1}):</strong> +${armSkillPct}%`,
-            `<strong>Bônus Acumulado de Níveis/Evoluções de Blindagens:</strong> +${Number(totalArmorItemPct.toFixed(1))}% (${eqArmors.length} equipada(s))`,
-            `<strong>Proteção Fixa Base (Níveis/Evoluções):</strong> ${plateBase} pts (Projétil) • ${defStats.plasmaBlockFixed} pts (Plasma)`,
-            `<strong>Proteção Final Estimada c/ Multiplicador:</strong> ${plateWithSkillMin}–${plateWithSkillMax} pts (inclui +${armSkillPct}% de habilidade e bônus de nível/evolução)`
+            `<strong>Multiplicador da Habilidade (Engenharia de Blindagem Nv.${state.skills.armorMastery || 1}):</strong> +${armSkillPct}%`,
+            `<strong>Defesa Fixa Base (Níveis/Evoluções, sem mult. de item):</strong> ${defStats.plateBaseMin}–${defStats.plateBaseMax} pts (Projétil) • ${defStats.plasmaBaseMin}–${defStats.plasmaBaseMax} pts (Plasma)`,
+            `<strong>Defesa Fixa Final (Base Evoluída × Habilidade +${armSkillPct}%):</strong> ${plateMin}–${plateMax} pts (Projétil) • ${defStats.plasmaFinalMin}–${defStats.plasmaFinalMax} pts (Plasma)`
           ].concat(defStats.armorBreakdown.map(b =>
-            `• <strong>${b.name} (Nv.${b.level}):</strong> base do nível ${b.baseMin}–${b.baseMax} → c/ bônus de habilidade (+${armSkillPct}%): <strong>${b.finalMin}–${b.finalMax}</strong>`
+            `• <strong>${b.name} (Nv.${b.level}):</strong> base evoluída ${b.baseMin}–${b.baseMax} → × habilidade (+${armSkillPct}%): <strong>${b.finalMin}–${b.finalMax}</strong>`
           ))
         },
         weapon: {
-          title: "🎯 Multiplicador & Dano de Armamento",
-          badge: `${st.totalDmg} Dano (+${effectiveWeaponBonusPct}%)`,
+          title: "🎯 Dano Base Fixo (Evolução) & Mult. de Habilidade",
+          badge: `${st.totalDmg} Dano (+${gunSkillPct}% Skill)`,
           lines: [
             `<strong>Dano Final Equipado:</strong> ${st.totalDmg} pts`,
-            `<strong>Bônus da Habilidade (Artilharia Pesada Nv.${state.skills.gunnery || 1}):</strong> +${gunSkillPct}%`,
-            `<strong>Bônus por Evoluções/Níveis de Armas:</strong> +${Number(totalWeaponItemPct.toFixed(1))}% (${eqWeapons.length} arma(s) equipada(s))`
+            `<strong>Multiplicador da Habilidade (Artilharia Pesada Nv.${state.skills.gunnery || 1}):</strong> +${gunSkillPct}%`,
+            `<strong>Evolução de Itens:</strong> aumenta apenas o valor base fixo da arma (${eqWeapons.length} arma(s) equipada(s))`
           ].concat(eqWeapons.map(w => {
-            const sc = getScaledItemValues(w);
-            const finalW = Math.round(sc.dmg * st.gunMult);
-            return `• <strong>${w.name} (Nv.${sc.level}):</strong> base ${w.dmg} → nível ${sc.level}: ${sc.dmg} (+${itemBonusPct(w)}%) → c/ skill: <strong>${finalW} dano</strong>`;
+            const wRange = getWeaponDamageRangeForLevel(w, getItemLevel(w.id), st.gunMult);
+            return `• <strong>${w.name} (Nv.${wRange.level}):</strong> base inicial ${wRange.rawBaseDmg} → base evoluída ${wRange.avgScaled} → × habilidade (+${gunSkillPct}%): <strong>${wRange.finalAvg} dano</strong>`;
           }))
         },
         thermal: {
-          title: "🌡 Multiplicador Térmico & Dissipação",
-          badge: `+${Number((thermSkillPct + totalCoolItemPct).toFixed(1))}%`,
+          title: "🌡 Dissipação Térmica (Base Fixa + Mult. Skill)",
+          badge: `+${thermSkillPct}% Skill`,
           lines: [
             `<strong>Limite Térmico Máximo:</strong> ${st.maxHeat} °C`,
-            `<strong>Habilidade (Controle Térmico Nv.${state.skills.thermalControl || 1}):</strong> +${thermSkillPct}%`,
-            `<strong>Dissipadores Equipados (Níveis/Evoluções):</strong> +${Number(totalCoolItemPct.toFixed(1))}% (${eqHeatsinks.length} dissipador(es))`
+            `<strong>Multiplicador da Habilidade (Controle Térmico Nv.${state.skills.thermalControl || 1}):</strong> +${thermSkillPct}%`,
+            `<strong>Dissipadores Equipados:</strong> ${eqHeatsinks.length} dissipador(es) somam valor base fixo direto à capacidade térmica`
           ]
         },
         tactics: {
-          title: "⚙ Multiplicador Tático & Crítico",
-          badge: `+${tacSkillPct}%`,
+          title: "⚙ Multiplicador Tático & Crítico (Habilidade)",
+          badge: `+${tacSkillPct}% Skill`,
           lines: [
-            `<strong>Habilidade (Tática & Crítico Nv.${state.skills.tactics || 1}):</strong> +${tacSkillPct}%`,
+            `<strong>Multiplicador da Habilidade (Tática & Crítico Nv.${state.skills.tactics || 1}):</strong> +${tacSkillPct}%`,
             `<strong>Efeitos:</strong> Amplia chance de acerto crítico, eficiência de fuga em emboscadas e bônus de espólios em combate.`
           ]
         },
         structural: {
-          title: "🏗 Multiplicador de Reforço Estrutural & Células",
-          badge: `+${Number((structSkillPct + totalCellItemPct).toFixed(1))}%`,
+          title: "🏗 Reforço Estrutural (Mult. Skill) & Células (Base)",
+          badge: `+${structSkillPct}% Skill`,
           lines: [
-            `<strong>Habilidade (Reforço Estrutural Nv.${state.skills.structuralReinforcement || 1}):</strong> +${structSkillPct}% (Carga Máx.: ${st.mech.maxWeight} t • Vida Máx.: ${st.maxHp} HP)`,
-            `<strong>Células de Energia Equipadas:</strong> +${Number(totalCellItemPct.toFixed(1))}% (${eqCells.length} célula(s) • Capacidade: ${st.maxEnergy} EN)`
+            `<strong>Multiplicador da Habilidade (Reforço Estrutural Nv.${state.skills.structuralReinforcement || 1}):</strong> +${structSkillPct}% (Carga Máx.: ${st.mech.maxWeight} t • Vida Máx.: ${st.maxHp} HP)`,
+            `<strong>Células de Energia Equipadas:</strong> ${eqCells.length} célula(s) somam energia base fixa (Capacidade: ${st.maxEnergy} EN)`
           ]
         }
       };
 
       document.getElementById("pilotBonusSummaryGrid").innerHTML = `
         <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('power')" onmouseleave="hidePilotBonusHover()">Poder de Combate: <strong>${st.combatPower}</strong></div>
-        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('weapon')" onmouseleave="hidePilotBonusHover()">Dano Total Armamento: <strong>${st.totalDmg} (+${effectiveWeaponBonusPct}%)</strong></div>
-        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('armor')" onmouseleave="hidePilotBonusHover()">Bônus Blindagem: <strong>+${effectiveArmorBonusPct}% (Fixo ${plateWithSkillMin}–${plateWithSkillMax})</strong></div>
-        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('thermal')" onmouseleave="hidePilotBonusHover()">Dissipação Térmica: <strong>+${Number((thermSkillPct + totalCoolItemPct).toFixed(1))}%</strong></div>
-        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('tactics')" onmouseleave="hidePilotBonusHover()">Eficiência Tática: <strong>+${tacSkillPct}%</strong></div>
-        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('structural')" onmouseleave="hidePilotBonusHover()">Reforço Estrutural: <strong>+${Number((structSkillPct + totalCellItemPct).toFixed(1))}% (Carga &amp; HP)</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('weapon')" onmouseleave="hidePilotBonusHover()">Dano Total Armamento: <strong>${st.totalDmg} (+${gunSkillPct}% Skill)</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('armor')" onmouseleave="hidePilotBonusHover()">Blindagem: <strong>+${armSkillPct}% Skill (Fixo ${plateMin}–${plateMax})</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('thermal')" onmouseleave="hidePilotBonusHover()">Dissipação Térmica: <strong>+${thermSkillPct}% Skill</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('tactics')" onmouseleave="hidePilotBonusHover()">Eficiência Tática: <strong>+${tacSkillPct}% Skill</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('structural')" onmouseleave="hidePilotBonusHover()">Reforço Estrutural: <strong>+${structSkillPct}% Skill (Carga &amp; HP)</strong></div>
       `;
 
       const fBox = document.getElementById("factionChoiceBox");
@@ -4610,24 +4603,58 @@
       }
     });
 
-    function getNextAvailableMechForLevel(pilotLvl) {
-      const unlocked = MECH_CATALOG.filter(m => m.reqLevel <= pilotLvl);
-      if (!unlocked.length) return MECH_CATALOG[0];
-      return unlocked[unlocked.length - 1];
+    let shopMechViewSlot = "current"; // "current" | "next"
+
+    function getCurrentAndNextMechForLevel(pilotLvl) {
+      const sorted = [...MECH_CATALOG].sort((a, b) => a.reqLevel - b.reqLevel);
+      const unlocked = sorted.filter(m => m.reqLevel <= pilotLvl);
+      const currentMech = unlocked.length ? unlocked[unlocked.length - 1] : sorted[0];
+      const nextMech = sorted.find(m => m.reqLevel > pilotLvl) || null;
+      return { currentMech, nextMech };
     }
 
-    function getNextAvailableWeaponForLevel(pilotLvl) {
-      const allWeapons = ITEM_CATALOG.filter(i => i.type === "weapon");
-      const unlockedWeapons = allWeapons.filter(i => i.reqLevel <= pilotLvl);
-      if (!unlockedWeapons.length) return allWeapons[0];
-      return unlockedWeapons[unlockedWeapons.length - 1];
+    function selectShopMechSlot(slot) {
+      shopMechViewSlot = slot;
+      renderShop();
+    }
+
+    function getCurrentAndNextItemsForShop(pilotLvl, categoryFilter) {
+      const pool = ITEM_CATALOG.filter(i => !i.specialBossLoot && (categoryFilter === "all" || i.type === categoryFilter));
+      const typesToProcess = categoryFilter === "all"
+        ? ["weapon", "armor", "heatsink", "cell"]
+        : [categoryFilter];
+
+      const selectedIds = new Set();
+      typesToProcess.forEach(t => {
+        const byType = pool.filter(i => i.type === t).sort((a, b) => a.reqLevel - b.reqLevel);
+        if (!byType.length) return;
+        const unlocked = byType.filter(i => i.reqLevel <= pilotLvl);
+        const curItem = unlocked.length ? unlocked[unlocked.length - 1] : byType[0];
+        const nextItem = byType.find(i => i.reqLevel > pilotLvl) || null;
+        if (curItem) selectedIds.add(curItem.id);
+        if (nextItem) selectedIds.add(nextItem.id);
+      });
+
+      return pool
+        .filter(i => selectedIds.has(i.id))
+        .sort((a, b) => {
+          const aLocked = a.reqLevel > pilotLvl ? 1 : 0;
+          const bLocked = b.reqLevel > pilotLvl ? 1 : 0;
+          if (aLocked !== bLocked) return aLocked - bLocked;
+          return a.reqLevel - b.reqLevel;
+        });
     }
 
     function renderShop() {
-      const nextMech = getNextAvailableMechForLevel(state.level);
-      const nextMechIdx = MECH_CATALOG.findIndex(x => x.id === nextMech.id);
-      if (nextMechIdx >= 0) shopMechIndex = nextMechIdx;
-      const m = nextMech;
+      const { currentMech, nextMech } = getCurrentAndNextMechForLevel(state.level);
+      if (shopMechViewSlot === "next" && !nextMech) {
+        shopMechViewSlot = "current";
+      }
+      const m = (shopMechViewSlot === "next" && nextMech) ? nextMech : currentMech;
+      const shopMechIdx = MECH_CATALOG.findIndex(x => x.id === m.id);
+      if (shopMechIdx >= 0) shopMechIndex = shopMechIdx;
+
+      const isNextLocked = m.reqLevel > state.level;
       const owned = state.ownedMechs.includes(m.id);
       const equipped = state.equippedMechId === m.id;
       const mechImg = ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral;
@@ -4644,15 +4671,25 @@
           <div class="specs-sidebar">${renderMechSpecsHtml(m.id, true)}</div>
         </div>
         <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="font-size:12px; color:var(--text-muted);">
-            🔒 <span style="color:#ffd166;">Próximo Chassi Classificado</span> — libera conforme seu Nível avança
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button class="${shopMechViewSlot === "current" ? "btn-primary" : ""}" onclick="selectShopMechSlot('current')">
+              Atual p/ Nível (${currentMech.name})
+            </button>
+            ${nextMech ? `
+              <button class="${shopMechViewSlot === "next" ? "btn-primary" : ""}" onclick="selectShopMechSlot('next')">
+                🔒 Próximo Mech (Nv.${nextMech.reqLevel})
+              </button>
+            ` : `<span style="font-size:11px; color:#6ee7b7;">✔ Linha máxima liberada</span>`}
           </div>
           <div>
             <strong style="font-size:14px; color:#fff;">${m.name}</strong>
+            <span style="font-size:12px; color:${isNextLocked ? "#ff9e9e" : "#6ee7b7"}; margin-left:8px;">
+              ${isNextLocked ? `(Requer Nível ${m.reqLevel})` : `(Disponível no Nível ${state.level})`}
+            </span>
             <span style="font-size:13px; color:#f6c453; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></span>
           </div>
-          <button class="btn-primary" ${equipped ? "disabled" : ""} onclick="buyMech('${m.id}')">
-            ${equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
+          <button class="btn-primary" ${equipped || isNextLocked ? "disabled" : ""} onclick="buyMech('${m.id}')">
+            ${isNextLocked ? `Bloqueado (Nv.${m.reqLevel})` : equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
           </button>
         </div>
       `;
@@ -4663,26 +4700,31 @@
       }
       requestAnimationFrame(alignShopMechToPlatform);
 
-      const nextWeapon = getNextAvailableWeaponForLevel(state.level);
-      const filtered = ITEM_CATALOG.filter(i => {
-        if (i.type === "weapon") return i.id === nextWeapon.id;
-        return shopCategoryFilter === "all" || i.type === shopCategoryFilter;
-      });
-      const weaponSuspenseBanner = `<div style="background:rgba(224,159,62,0.12); border:1px dashed var(--accent); border-radius:8px; padding:8px 10px; font-size:11px; color:#ffd166; margin-bottom:4px;">
-        🎯 <strong>Arma Liberada no Nível Atual (${state.level}):</strong> Exibindo apenas a próxima arma disponível para manter o suspense das próximas evoluções.
+      const filtered = getCurrentAndNextItemsForShop(state.level, shopCategoryFilter);
+      const suspenseBanner = `<div style="background:rgba(224,159,62,0.12); border:1px dashed var(--accent); border-radius:8px; padding:8px 10px; font-size:11px; color:#ffd166; margin-bottom:4px;">
+        🎯 <strong>Exibição Seletiva (Nível ${state.level}):</strong> Mostrando apenas o item atual utilizável e o próximo item a ser usado (demais itens ocultos).
       </div>`;
-      document.getElementById("shopItemsList").innerHTML = weaponSuspenseBanner + filtered.map(it => `
-        <div class="item-row" onmouseenter="showShopItemHover('${it.id}')" onmouseleave="hideShopItemHover()">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${it.img}" alt="${it.name}" />
-            <div>
-              <strong style="font-size:13px;">${it.name}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">Nível ${it.reqLevel} • Peso ${it.weight}t • ${it.dmg ? `Dano ${it.dmg}` : it.armorBonus ? `+${it.armorBonus} Blind.` : it.coolBonus ? `+${it.coolBonus} Dissip.` : `+${it.energyBonus} Energ.`}</div>
+      document.getElementById("shopItemsList").innerHTML = suspenseBanner + filtered.map(it => {
+        const lockedByLevel = it.reqLevel > state.level;
+        const statusBadge = lockedByLevel
+          ? `<span class="badge badge-warn">PRÓXIMO • Nv.${it.reqLevel}</span>`
+          : `<span class="badge badge-ok">ATUAL • Nv.${it.reqLevel}</span>`;
+        return `
+          <div class="item-row" style="${lockedByLevel ? "opacity:0.82; border-style:dashed;" : ""}" onmouseenter="showShopItemHover('${it.id}')" onmouseleave="hideShopItemHover()">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${it.img}" alt="${it.name}" />
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:13px;">${it.name}</strong>
+                  ${statusBadge}
+                </div>
+                <div style="font-size:11px; color:var(--text-muted);">Peso ${it.weight}t • ${it.dmg ? `Dano ${it.dmg}` : it.armorBonus ? `+${it.armorBonus} Blind.` : it.coolBonus ? `+${it.coolBonus} Dissip.` : `+${it.energyBonus} Energ.`}</div>
+              </div>
             </div>
+            <button class="btn-primary" ${lockedByLevel ? "disabled" : ""} onclick="buyItem('${it.id}')">${lockedByLevel ? `Nv.${it.reqLevel}` : `${it.price} cr`}</button>
           </div>
-          <button class="btn-primary" onclick="buyItem('${it.id}')">${it.price} cr</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       document.getElementById("shopSellItemsList").innerHTML = state.inventory.length ? state.inventory.map(inv => {
         const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
