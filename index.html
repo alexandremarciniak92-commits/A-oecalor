@@ -1659,11 +1659,7 @@
       // CÉLULAS DE ENERGIA
       { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "./itens/energ-cell/item-celula-padrao.jpg" },
       { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "./itens/energ-cell/item-celula-pulsarium.jpg" },
-      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/item-celula-overdrive.webp" },
-
-      // LOOT ESPECIAL DE CHEFE
-      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", damageType: "laser", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 26, heatGen: 24, specialBossLoot: true, img: "./itens/armas/Item-canhão-laser-mk-III.webp" }
-    ];
+      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/item-celula-overdrive.webp" }];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
     const MISSIONS_DATA = [
@@ -2693,18 +2689,16 @@
 
     function getLevelAppropriateWeaponsForLevel(lvl) {
       const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
-      const eligible = ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= safeLvl);
-      const pool = eligible.length ? eligible : ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= 6);
-      // Prefer weapons near the combatant's level band
-      const nearBand = pool.filter(i => i.reqLevel >= Math.max(1, safeLvl - 6));
-      const chosenPool = nearBand.length ? nearBand : pool;
-      return chosenPool.slice(-4).map(it => {
-        const scaleMult = 1 + Math.max(0, safeLvl - it.reqLevel) * 0.08;
+      const storeWeapons = ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= safeLvl);
+      const fallbackWeapons = ITEM_CATALOG.filter(i => i.type === "weapon").sort((a, b) => a.reqLevel - b.reqLevel);
+      const chosenPool = storeWeapons.length ? storeWeapons : [fallbackWeapons[0]];
+      return chosenPool.map(it => {
+        const sc = getScaledItemValues(it);
         const isMissile = !!(it.onceAtStart || it.weaponKind === "missile" || /missil/i.test(it.id));
         return {
           id: it.id,
-          name: `${it.name} (Nv.${safeLvl})`,
-          dmg: Math.round((it.dmg || 25) * scaleMult),
+          name: `${it.name} (Nv.${it.reqLevel})`,
+          dmg: sc.dmg,
           damageType: it.damageType || (/laser/i.test(it.id) ? "laser" : "projectile"),
           onceAtStart: isMissile,
           energyCost: it.energyCost || 10
@@ -3198,10 +3192,7 @@
         enemyMaxPool: Math.max(120, Math.round(amb.enemyPower * 1.85 + Math.max(0, (state.level - 1) * 65))),
         enemyArmor: Math.round(amb.enemyPower * 0.45),
         enemyPower: amb.enemyPower,
-        enemyWeapons: [
-          { name: amb.enemy.skill.split("(")[0].trim(), damageType: /laser|térmic|plasma/i.test(amb.enemy.skill) ? "laser" : "projectile", onceAtStart: false },
-          ...getLevelAppropriateWeaponsForLevel(state.level)
-        ]
+        enemyWeapons: getLevelAppropriateWeaponsForLevel(state.level)
       });
 
       const victory = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
@@ -3227,12 +3218,13 @@
 
         const rollBonus = Math.random();
         if (amb.isBossEncounter) {
-          const bossItem = ITEM_CATALOG.find(i => i.id === "nucleo_imperador_verme") || ITEM_CATALOG[ITEM_CATALOG.length - 1];
+          const bossPool = ITEM_CATALOG.filter(i => i.type === "weapon" && i.reqLevel <= state.level + 2);
+          const bossItem = bossPool[bossPool.length - 1] || ITEM_CATALOG[0];
           state.inventory.push({ uid: "boss_" + Date.now(), itemId: bossItem.id });
           state.normalMissionCombats = 0;
           bonusCardHtml = `<div class="reward-card rc-pulsarium" style="border-color:#ffd166;"><div class="rc-label">👑 Espólio do Chefe (Alto Valor)</div><div class="rc-val" style="font-size:14px; color:#ffd166;">${bossItem.name}</div></div>`;
         } else if (rollBonus < 0.16) {
-          const eligible = ITEM_CATALOG.filter(i => !i.specialBossLoot && i.reqLevel <= state.level + 2);
+          const eligible = ITEM_CATALOG.filter(i => i.reqLevel <= state.level + 2);
           const wonItem = eligible[Math.floor(Math.random() * eligible.length)];
           state.inventory.push({ uid: "drop_" + Date.now(), itemId: wonItem.id });
           bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🎁 Espólio Raro</div><div class="rc-val" style="font-size:14px;">${wonItem.name}</div></div>`;
@@ -4619,7 +4611,7 @@
     }
 
     function getCurrentAndNextItemsForShop(pilotLvl, categoryFilter) {
-      const pool = ITEM_CATALOG.filter(i => !i.specialBossLoot && (categoryFilter === "all" || i.type === categoryFilter));
+      const pool = ITEM_CATALOG.filter(i => (categoryFilter === "all" || i.type === categoryFilter));
       const typesToProcess = categoryFilter === "all"
         ? ["weapon", "armor", "heatsink", "cell"]
         : [categoryFilter];
