@@ -778,7 +778,7 @@
         <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
         <div style="display:grid; grid-template-columns: 210px 1fr; gap:16px; align-items:start;">
           <div>
-            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.src=ASSETS.pilot" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
+            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;" id="pilotPortraitActiveLabel">Veterano Padrão</div>
             <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAvatarModal()">🪪 Mudar Avatar</button>
             <div id="factionChoiceBox" style="margin-top:10px;"></div>
@@ -1243,7 +1243,7 @@
       </div>
 
       <div id="avatarCarouselStage" class="avatar-carousel-stage" onclick="toggleHighlightCurrentAvatar()">
-        <img id="avatarCarouselImg" src="" onerror="this.src=ASSETS.pilot" alt="Avatar" />
+        <img id="avatarCarouselImg" src="" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Avatar" />
       </div>
 
       <div id="avatarCarouselHint" style="font-size:11px; color:var(--text-muted); margin-top:8px;">
@@ -1334,11 +1334,11 @@
         }
       },
       enemies: {
-        verme_blindado: "./inimigos/verme-blindado-subterraneo.jpg",
-        verme_magma: "./inimigos/verme-de-carapaca-ignea.jpg",
-        torres: "./inimigos/bateria-de-torres-automatizadas.jpg",
-        batedor: "./inimigos/mech-batedor-drone-de-assalto.jpg",
-        mech_rival: "./inimigos/mech-mercenario-veterano.jpg"
+        verme_blindado: "./.inimigos/Gemini_Generated_Image.jpeg",
+        verme_magma: "./.inimigos/enemy-verme-magma.jpg",
+        torres: "./.inimigos/enemy-torres-emboscada.jpg",
+        batedor: "./.inimigos/enemy-batedor-drone.jpg",
+        mech_rival: "./.inimigos/enemy-mech-rival.jpg"
       }
     };
 
@@ -1414,6 +1414,8 @@
           if (nextStep < queue.length) {
             this.dataset.extStep = String(nextStep);
             this.src = queue[nextStep];
+          } else {
+            this.onerror = null;
           }
         });
       });
@@ -1639,7 +1641,7 @@
       { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/item-celula-overdrive.webp" },
 
       // LOOT ESPECIAL DE CHEFE
-      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", damageType: "laser", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 26, heatGen: 24, specialBossLoot: true, img: "./itens/armas/nucleo-leviata.webp" }
+      { id: "nucleo_imperador_verme", name: "Núcleo Magmático do Leviatã", type: "weapon", damageType: "laser", reqLevel: 1, price: 19500, weight: 12, dmg: 150, energyCost: 26, heatGen: 24, specialBossLoot: true, img: "./itens/armas/Item-canhão-laser-mk-III.webp" }
     ];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
@@ -1664,42 +1666,59 @@
       powerBase: 265,
       skill: "Cataclisma Magmático de Três Cabeças (chamas em todas as direções)",
       story: "A superfície de uma cidade destruída ruge quando três cabeças blindadas em tons de magma e fogo rompem o asfalto entre mechs destroçados. Cada cabeça lança labaredas em direções opostas enquanto destroços incandescentes caem ao redor do seu chassi.",
-      img: "./inimigos/leviata-verme-supremo.jpg"
+      img: "./.inimigos/leviata-verme-supremo-boss.jpg"
     };
 
     const ENEMIES_POOL = [
-      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto mandíbulas gotejando ácido emergem da fenda e bloqueiam sua rota de extração.", img: "./inimigos/verme-blindado-subterraneo.jpg" },
-      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar no túnel fica sufocante quando fendas incandescentes iluminam a rocha. Sob uma onda de calor intensa, a criatura arrasta sua couraça vulcânica para fechar sua passagem antes do disparo.", img: "./inimigos/verme-de-carapaca-ignea.jpg" },
-      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores térmicos varrem a névoa cinzenta e travam na silhueta do seu chassi. Cúpulas blindadas emergem do concreto com zumbido hidráulico, cruzando miras sobre a sua rota de retorno.", img: "./inimigos/bateria-de-torres-automatizadas.jpg" },
-      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma silhueta ágil salta dos destroços enquanto um drone mergulha marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade tentando travar seus propulsores antes da zona segura.", img: "./inimigos/mech-batedor-drone-de-assalto.jpg" },
-      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge atrás de um contêiner tombado com os canhões alinhados. Pelo canal aberto, o mercenário reivindica sua carga e abre fogo sem aviso.", img: "./inimigos/mech-mercenario-veterano.jpg" },
-      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico vibra nos pedais da cabine antes da parede explodir em estilhaços. Mandíbulas rotativas trituram concreto e vergalhões enquanto o verme avança em linha reta pelo corredor.", img: "./inimigos/verme-perfurador-de-tuneis.jpg" },
-      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o aço ao redor dos seus pés. Bolsas bioluminescentes pulsando em verde tóxico surgem nas sombras antes de uma rajada corrosiva.", img: "./inimigos/verme-cospe-acido.jpg" },
-      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio. Uma criatura coberta por chapas de tanques soldados serpenteia entre as ruínas bloqueando o portão.", img: "./inimigos/verme-centopeia-blindado-de-sucata.jpg" },
-      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores, o verme dispara arcos de plasma contra os sensores do seu mech.", img: "./inimigos/verme-eletro-plasma.jpg" },
-      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas contra o seu chassi.", img: "./inimigos/sanguessuga-de-escoria-fundida.jpg" },
-      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela a umidade na sua viseira. Entre dutos rompidos, a fera blindada libera jatos criogênicos para travar as juntas do seu mech.", img: "./inimigos/verme-de-ventilacao-criogenica.jpg" },
-      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha antes de uma cabeça couraçada romper a superfície viscosa. Olhos âmbar brilham em meio ao lodo enquanto a cauda chicoteia contra sua blindagem.", img: "./inimigos/serpe-de-lodo-toxico.jpg" },
-      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando corta a poeira. Com holofotes duplos e propulsores traseiros, o drone mergulha em rasante entre os escombros mirando as articulações das pernas.", img: "./inimigos/drone-stalker-de-serra-circular.jpg" },
-      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam sobre o bunker preparando uma barragem explosiva.", img: "./inimigos/torre-bunker-de-morteiro-pesado.jpg" },
-      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas. Dois projetores inclinados varrem o terreno com chamas contínuas para elevar o calor.", img: "./inimigos/drone-de-assalto-lanca-chamas.jpg" },
-      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer a viela industrial. Avançando atrás de um escudo de aço rebitado, a unidade ergue o bastão eletrificado e bloqueia a passagem estreita.", img: "./inimigos/mech-impositor-com-escudo-de-choque.jpg" },
-      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar a área.", img: "./inimigos/mech-caminhante-de-lanca-foguetes-pesados.jpg" },
-      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e peças desmontadas, seis pernas articuladas se erguem na oficina. O autômato abandona a solda e vira seus sensores alaranjados contra o seu chassi.", img: "./inimigos/robo-aranha-soldador-de-sucata.jpg" },
-      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto fica carregado de estática. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em zona de alta voltagem.", img: "./inimigos/torre-pilone-de-arco-tesla.jpg" },
-      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas no alto da escarpa, um feixe vermelho encontra o centro do seu cockpit. O atirador estabiliza seu canhão eletromagnético para um disparo hipersônico à distância.", img: "./inimigos/strider-franco-atirador-de-railgun.jpg" },
-      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores em gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam sob a fuselagem. O drone mergulha em rota de colisão calculada ao lado do seu mech.", img: "./inimigos/drone-quadrirotor-porta-bombas.jpg" },
-      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso. Arrastando um martelo de escória colossal, o bruto avança entre as caldeiras para esmagar sua blindagem.", img: "./inimigos/mech-bruto-de-fornalha-termica.jpg" },
-      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por couraça angular e fitas de munição, o canhão rotativo gira com rugido ensurdecedor. Traçantes cortam a fumaça tentando perfurar sua armadura sob chuva de projéteis.", img: "./inimigos/emplacement-antiaereo-gatling.jpg" },
-      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra enquanto um cilindro tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo, o autômato avança contra você.", img: "./inimigos/mech-de-contencao-biologica-hazmat.jpg" }
+      { id: "verme_blindado", name: "Verme Blindado Subterrâneo", powerBase: 145, skill: "Jorro Ácido Corrosivo (ignora 25% da blindagem)", story: "O radar sísmico dispara antes do piso da galeria ceder. Placas quitinosas raspam contra vigas retorcidas enquanto mandíbulas gotejando ácido emergem da fenda e bloqueiam sua rota de extração.", img: "./.inimigos/Gemini_Generated_Image.jpeg" },
+      { id: "verme_magma", name: "Verme de Carapaça Ígnea", powerBase: 185, skill: "Onda Térmica (+30 calor no alvo por turno)", story: "O ar no túnel fica sufocante quando fendas incandescentes iluminam a rocha. Sob uma onda de calor intensa, a criatura arrasta sua couraça vulcânica para fechar sua passagem antes do disparo.", img: "./.inimigos/enemy-verme-magma.jpg" },
+      { id: "torres", name: "Bateria de Torres Automatizadas", powerBase: 130, skill: "Fogo Cruzado Contínuo (alta precisão)", story: "Sensores térmicos varrem a névoa cinzenta e travam na silhueta do seu chassi. Cúpulas blindadas emergem do concreto com zumbido hidráulico, cruzando miras sobre a sua rota de retorno.", img: "./.inimigos/enemy-torres-emboscada.jpg" },
+      { id: "batedor", name: "Mech Batedor & Drone de Assalto", powerBase: 155, skill: "Flanqueamento Rápido (ataque duplo inicial)", story: "Uma silhueta ágil salta dos destroços enquanto um drone mergulha marcando sua posição. O batedor inimigo corta seu flanco em alta velocidade tentando travar seus propulsores antes da zona segura.", img: "./.inimigos/enemy-batedor-drone.jpg" },
+      { id: "mech_rival", name: "Mech Mercenário Veterano", powerBase: 205, skill: "Salva Pesada de Cerco (alto impacto estrutural)", story: "Um chassi marcado por cicatrizes de batalha surge atrás de um contêiner tombado com os canhões alinhados. Pelo canal aberto, o mercenário reivindica sua carga e abre fogo sem aviso.", img: "./.inimigos/enemy-mech-rival.jpg" },
+      { id: "verme_perfurador", name: "Verme Perfurador de Túneis", powerBase: 165, skill: "Broca Rotativa de Aço (perfura blindagens)", story: "Um zumbido metálico vibra nos pedais da cabine antes da parede explodir em estilhaços. Mandíbulas rotativas trituram concreto e vergalhões enquanto o verme avança em linha reta pelo corredor.", img: "./.inimigos/verme-perfurador-tuneis.jpg" },
+      { id: "verme_cospe_acido", name: "Verme Cospe-Ácido", powerBase: 170, skill: "Rajada Corrosiva Tóxica (corrói a armadura)", story: "Gotas fumegantes pingam do teto corroendo o aço ao redor dos seus pés. Bolsas bioluminescentes pulsando em verde tóxico surgem nas sombras antes de uma rajada corrosiva.", img: "./.inimigos/verme-cospe-acido.jpg" },
+      { id: "verme_centopeia", name: "Verme Centopeia Blindado de Sucata", powerBase: 190, skill: "Couraça de Esteiras Soldadas (alta resistência)", story: "O som de esteiras enferrujadas arrastando sobre entulho ecoa pelo pátio. Uma criatura coberta por chapas de tanques soldados serpenteia entre as ruínas bloqueando o portão.", img: "./.inimigos/verme-centopeia-blindado-sucata.jpg" },
+      { id: "verme_eletro_plasma", name: "Verme Eletro-Plasma", powerBase: 195, skill: "Descarga de Alta Voltagem (sobrecarrega energia)", story: "Faíscas azuladas saltam pela água no piso do bunker quando cabos de alta tensão se rompem. Enrolado nos transformadores, o verme dispara arcos de plasma contra os sensores do seu mech.", img: "./.inimigos/verme-eletro-plasma.jpg" },
+      { id: "sanguessuga_escoria", name: "Sanguessuga de Escória Fundida", powerBase: 160, skill: "Dreno de Núcleo Térmico (eleva o calor)", story: "À beira do fosso da fundição, a escória borbulhante ganha forma em anéis incandescentes. Com garras curvas e respiradouros em brasa, a criatura salta das cinzas contra o seu chassi.", img: "./.inimigos/sanguessuga-escoria-fundida.jpg" },
+      { id: "verme_criogenico", name: "Verme de Ventilação Criogênica", powerBase: 175, skill: "Jato Criogênico Pressurizado (reduz mobilidade)", story: "Uma névoa gélida invade o corredor e congela a umidade na sua viseira. Entre dutos rompidos, a fera blindada libera jatos criogênicos para travar as juntas do seu mech.", img: "./.inimigos/verme-perfurador-tuneis.jpg" },
+      { id: "serpe_lodo", name: "Serpe de Lodo Tóxico", powerBase: 158, skill: "Chicote Químico Viscoso (ataque de área)", story: "A vala de resíduos industriais borbulha antes de uma cabeça couraçada romper a superfície viscosa. Olhos âmbar brilham em meio ao lodo enquanto a cauda chicoteia contra sua blindagem.", img: "./.inimigos/serpe-lodo-toxico.jpg" },
+      { id: "drone_serra", name: "Drone Stalker de Serra Circular", powerBase: 150, skill: "Lâminas Giratórias Rasantes (dano cortante)", story: "O som agudo de lâminas girando corta a poeira. Com holofotes duplos e propulsores traseiros, o drone mergulha em rasante entre os escombros mirando as articulações das pernas.", img: "./.inimigos/drone-stalker-serra-circular.jpg" },
+      { id: "torre_morteiro", name: "Torre Bunker de Morteiro Pesado", powerBase: 180, skill: "Bombardeio Duplo de Morteiro (alto impacto)", story: "Uma sirene grave ecoa das trincheiras quando o sensor âmbar detecta seu movimento. Dois canos de artilharia pesada se elevam sobre o bunker preparando uma barragem explosiva.", img: "./.inimigos/torre-bunker-morteiro-pesado.jpg" },
+      { id: "drone_lanca_chamas", name: "Drone de Assalto Lança-Chamas", powerBase: 162, skill: "Jato Incendiário Contínuo (gera calor)", story: "Tanques pressurizados brilham nas costas da unidade aérea enquanto ela desce sobre as passarelas. Dois projetores inclinados varrem o terreno com chamas contínuas para elevar o calor.", img: "./.inimigos/drone-assalto-lanca-chamas.jpg" },
+      { id: "mech_impositor", name: "Mech Impositor com Escudo de Choque", powerBase: 192, skill: "Bloqueio Blindado & Bastão Elétrico", story: "Passos pesados fazem tremer a viela industrial. Avançando atrás de um escudo de aço rebitado, a unidade ergue o bastão eletrificado e bloqueia a passagem estreita.", img: "./.inimigos/mech-impositor-escudo-choque.jpg" },
+      { id: "mech_foguetes", name: "Mech Caminhante de Lança-Foguetes Pesados", powerBase: 215, skill: "Saturação de Foguetes (salva explosiva)", story: "A silhueta atarracada surge no topo do desfiladeiro envolta em fumaça escura. Um visor vermelho brilha entre dois casulos maciços de mísseis prontos para saturar a área.", img: "./.inimigos/mech-caminhante-lanca-foguetes.jpg" },
+      { id: "robo_aranha", name: "Robô Aranha Soldador de Sucata", powerBase: 152, skill: "Arco de Solda de Precisão (queima blindagem)", story: "Entre faíscas de maçarico e peças desmontadas, seis pernas articuladas se erguem na oficina. O autômato abandona a solda e vira seus sensores alaranjados contra o seu chassi.", img: "./.inimigos/robo-aranha-soldador-sucata.jpg" },
+      { id: "torre_tesla", name: "Torre Pilone de Arco Tesla", powerBase: 188, skill: "Relâmpago de Alta Tensão (choque em cadeia)", story: "O ar ao redor do posto fica carregado de estática. Anéis de cobre vibram sobre bancos de capacitores e disparam relâmpagos contínuos, transformando o perímetro em zona de alta voltagem.", img: "./.inimigos/torre-pilone-arco-tesla.jpg" },
+      { id: "strider_railgun", name: "Strider Franco-Atirador de Railgun", powerBase: 210, skill: "Disparo Eletromagnético Perfura-Casco", story: "Sobre pernas longas no alto da escarpa, um feixe vermelho encontra o centro do seu cockpit. O atirador estabiliza seu canhão eletromagnético para um disparo hipersônico à distância.", img: "./.inimigos/strider-franco-atirador-railgun.jpg" },
+      { id: "drone_bombas", name: "Drone Quadrirotor Porta-Bombas", powerBase: 156, skill: "Detonação de Cargas Industriais", story: "Quatro rotores em gaiolas metálicas zumbem sobre as ruínas enquanto cilindros explosivos balançam sob a fuselagem. O drone mergulha em rota de colisão calculada ao lado do seu mech.", img: "./.inimigos/drone-quadrirotor-porta-bombas.jpg" },
+      { id: "mech_fornalha", name: "Mech Bruto de Fornalha Térmica", powerBase: 220, skill: "Martelo de Escória & Vapor Superaquecido", story: "Fumaça espessa escapa das grelhas incandescentes no peito deste colosso. Arrastando um martelo de escória colossal, o bruto avança entre as caldeiras para esmagar sua blindagem.", img: "./.inimigos/mech-bruto-fornalha-termica.jpg" },
+      { id: "torre_gatling", name: "Emplacement Antiaéreo Gatling", powerBase: 174, skill: "Chuva de Projéteis Rotativos", story: "Protegido por couraça angular e fitas de munição, o canhão rotativo gira com rugido ensurdecedor. Traçantes cortam a fumaça tentando perfurar sua armadura sob chuva de projéteis.", img: "./.inimigos/emplacement-antiaereo-gatling.jpg" },
+      { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra enquanto um cilindro tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo, o autômato avança contra você.", img: "./.inimigos/mech-contencao-biologica-hazmat.jpg" }
     ];
 
+    const SKILL_COST_LADDER = [1, 3, 7, 15, 25];
+
+    function getSkillUpgradeCost(skillKey, curLvl) {
+      const step = Math.max(0, (parseInt(curLvl || 1, 10)) - 1);
+      let rawCost;
+      if (step < SKILL_COST_LADDER.length) {
+        rawCost = SKILL_COST_LADDER[step];
+      } else {
+        const lastLadderVal = SKILL_COST_LADDER[SKILL_COST_LADDER.length - 1];
+        rawCost = Math.round(lastLadderVal * Math.pow(1.45, step - (SKILL_COST_LADDER.length - 1)));
+      }
+      // Critical / tactics skill costs ~20% more
+      const isCritSkill = skillKey === "tactics";
+      const finalCost = isCritSkill ? Math.round(rawCost * 1.2) : rawCost;
+      return Math.max(1, finalCost);
+    }
+
     const PILOT_SKILLS_DEF = [
-      { key: "gunnery", name: "Artilharia Pesada", desc: "Aumenta o dano final de todas as armas equipadas.", perLevelPct: 0.8, baseCost: 300 },
-      { key: "armorMastery", name: "Engenharia de Blindagem", desc: "Aumenta a absorção e integridade da blindagem.", perLevelPct: 0.8, baseCost: 300 },
-      { key: "thermalControl", name: "Controle Térmico", desc: "Aumenta a dissipação de calor e reduz superaquecimento.", perLevelPct: 0.9, baseCost: 280 },
-      { key: "tactics", name: "Tática & Evasão", desc: "Aumenta chance de crítico, fuga e bônus de espólios.", perLevelPct: 0.5, baseCost: 320 },
-      { key: "structuralReinforcement", name: "Reforço Estrutural", desc: "Adiciona um multiplicador de carga máxima do mech e vida máxima.", perLevelPct: 1.0, baseCost: 340 }
+      { key: "gunnery", name: "Artilharia Pesada", desc: "Aumenta o dano final de todas as armas equipadas.", perLevelPct: 0.8 },
+      { key: "armorMastery", name: "Engenharia de Blindagem", desc: "Aumenta a absorção e integridade da blindagem.", perLevelPct: 0.8 },
+      { key: "thermalControl", name: "Controle Térmico", desc: "Aumenta a dissipação de calor e reduz superaquecimento.", perLevelPct: 0.9 },
+      { key: "tactics", name: "Tática & Crítico", desc: "Aumenta chance de crítico (+20% no custo de evolução), fuga e bônus de espólios.", perLevelPct: 0.5 },
+      { key: "structuralReinforcement", name: "Reforço Estrutural", desc: "Adiciona um multiplicador de carga máxima do mech e vida máxima.", perLevelPct: 1.0 }
     ];
 
     const WORK_STORIES = [
@@ -2182,8 +2201,9 @@
       const tacMult = 1 + ((state.skills.tactics || 1) - 1) * 0.005;
       const structMult = 1 + ((state.skills.structuralReinforcement || 1) - 1) * 0.01;
 
+      const levelHpBonus = Math.max(0, ((state.level || 1) - 1) * 100);
       const effectiveMaxWeight = Math.round(mech.maxWeight * structMult);
-      const maxHp = Math.round(mech.baseHp * structMult);
+      const maxHp = Math.round((mech.baseHp + levelHpBonus) * structMult);
       const maxArmor = Math.round((mech.baseArmor + bonusArmor) * armMult);
       const maxEnergy = mech.baseEnergy + bonusEnergy;
       const maxHeat = Math.round((mech.baseHeatCap + bonusCool) * thermMult);
@@ -2499,14 +2519,15 @@
       const powerScalingFactor = Math.max(0.95, Math.min(1.65, 0.85 + powerRatio * 0.28));
       const tierThreatFactor = Math.max(0.95, enemy.powerBase / 160);
 
+      const hpTierScale = 1 + Math.max(0, ((state.level || 1) - 1) * 0.14);
       const enemyPower = isBoss
         ? Math.max(
-            Math.round(stPilot.combatPower * 1.38),
-            Math.round(enemy.powerBase * (1.25 + state.level * 0.18 + skillBonusFactor) * powerScalingFactor)
+            Math.round(stPilot.combatPower * 1.32),
+            Math.round(enemy.powerBase * hpTierScale * (1.20 + state.level * 0.12 + skillBonusFactor) * powerScalingFactor)
           )
         : Math.max(
-            Math.round(stPilot.combatPower * (0.72 * tierThreatFactor)),
-            Math.round(enemy.powerBase * (0.90 + state.level * 0.15 + skillBonusFactor) * powerScalingFactor * tierThreatFactor)
+            Math.round(stPilot.combatPower * (0.76 * tierThreatFactor)),
+            Math.round(enemy.powerBase * hpTierScale * (0.88 + state.level * 0.10 + skillBonusFactor) * powerScalingFactor * tierThreatFactor)
           );
       pendingAmbush = {
         mission: m,
@@ -2680,7 +2701,8 @@
             eHp
           });
         } else {
-          const baseEnemySwing = Math.max(8, Math.round((enemyPower * 0.26) * (0.90 + Math.random() * 0.30)));
+          const hpPacingRatio = Math.max(1, startPlayerHp / Math.max(120, 120 + (state.level - 1) * 35));
+          const baseEnemySwing = Math.max(10, Math.round((enemyPower * 0.24) * Math.min(1.65, 0.85 + (hpPacingRatio - 1) * 0.35) * (0.90 + Math.random() * 0.30)));
           const isCrit = Math.random() < 0.24;
           const grossEnemyDmg = isCrit ? Math.round(baseEnemySwing * 1.45) : baseEnemySwing;
 
@@ -2990,7 +3012,7 @@
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: amb.enemy.name,
         enemyImg: amb.enemy.img,
-        enemyMaxPool: Math.max(100, Math.round(amb.enemyPower * 1.35)),
+        enemyMaxPool: Math.max(120, Math.round(amb.enemyPower * 1.85 + Math.max(0, (state.level - 1) * 65))),
         enemyArmor: Math.round(amb.enemyPower * 0.45),
         enemyPower: amb.enemyPower,
         enemyWeapons: [amb.enemy.skill.split("(")[0].trim(), "Investida Blindada", "Descarga Térmica"]
@@ -3154,8 +3176,9 @@
       state.arenaAp -= 1;
 
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
-      const pPool = Math.max(40, st.maxHp);
-      const ePool = Math.max(40, opp.mechDef.baseHp);
+      const oppLvlHpBonus = Math.max(0, ((opp.level || 1) - 1) * 100);
+      const pPool = Math.max(100, st.maxHp);
+      const ePool = Math.max(100, opp.mechDef.baseHp + oppLvlHpBonus);
 
       const simData = buildTurnByTurnCombat({
         playerName: `${state.username} (${st.mech.name})`,
@@ -3480,7 +3503,7 @@
     function upgradePilotSkill(skillKey) {
       const def = PILOT_SKILLS_DEF.find(s => s.key === skillKey);
       const curLvl = state.skills[skillKey] || 1;
-      const cost = Math.round(def.baseCost * Math.pow(1.45, curLvl - 1));
+      const cost = getSkillUpgradeCost(skillKey, curLvl);
       if (state.credits < cost) return alert(`Créditos insuficientes (${cost} cr).`);
 
       runActionLoader({
@@ -4066,7 +4089,7 @@
         const lvl = state.skills[s.key] || 1;
         const curBonus = Number(((lvl - 1) * s.perLevelPct).toFixed(1));
         const nextBonus = Number((lvl * s.perLevelPct).toFixed(1));
-        const cost = Math.round(s.baseCost * Math.pow(1.45, lvl - 1));
+        const cost = getSkillUpgradeCost(s.key, lvl);
         const barPct = Math.min(100, Math.max(12, lvl * 10));
         const icon = skillIcons[s.key] || "⚙";
         return `
