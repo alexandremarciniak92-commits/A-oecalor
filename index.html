@@ -620,13 +620,26 @@
     .dossier-grid { display: grid; grid-template-columns: 185px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 620px) { .dossier-grid { grid-template-columns: 1fr; } }
 
-    #shopItemHoverCard {
-      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1200;
-      width: 340px; max-width: calc(100vw - 32px);
-      background: linear-gradient(180deg, rgba(22, 28, 38, 0.98) 0%, rgba(12, 16, 22, 0.99) 100%);
-      border: 2px solid #ffd166; border-radius: 12px; padding: 14px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88);
+    #shopItemHoverCard, #pilotBonusHoverModalCard {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1250;
+      width: 420px; max-width: calc(100vw - 32px);
+      background: linear-gradient(180deg, rgba(22, 28, 38, 0.99) 0%, rgba(11, 15, 21, 0.99) 100%);
+      border: 2px solid #ffd166; border-radius: 12px; padding: 16px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.92), 0 0 24px rgba(224, 159, 62, 0.22);
       display: none; pointer-events: none;
+    }
+    #pilotBonusHoverModalCard.visible { display: block; }
+    .bonus-pill-interactive {
+      cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease;
+    }
+    .bonus-pill-interactive:hover {
+      border-color: #ffd166 !important;
+      background: rgba(224, 159, 62, 0.14);
+      transform: translateY(-1px);
+    }
+    .bonus-detail-line {
+      font-size: 12px; color: #e6edf3; padding: 5px 8px; border-radius: 6px;
+      background: rgba(14, 18, 25, 0.85); border: 1px solid rgba(255,255,255,0.07); margin-bottom: 6px;
     }
     #shopItemHoverCard.visible { display: block; }
     #shopItemHoverCard img {
@@ -1180,6 +1193,14 @@
       <span class="badge" id="hoverItemLevel">Nv.1</span>
     </div>
     <div id="hoverItemStats" style="font-size:12px; color:#e6edf3; line-height:1.5;"></div>
+  </div>
+
+  <div id="pilotBonusHoverModalCard" aria-hidden="true">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+      <strong id="pilotBonusModalTitle" style="font-size:15px; color:#ffd166;">Detalhes do Multiplicador</strong>
+      <span class="badge" id="pilotBonusModalBadge">Ativo</span>
+    </div>
+    <div id="pilotBonusModalBody" style="font-size:12px; color:#e6edf3; line-height:1.55;"></div>
   </div>
 
   <!-- DYNAMIC TURN-BY-TURN COMBAT MODAL (ARENA PVP & MISSIONS) -->
@@ -2159,6 +2180,7 @@
       let plasmaEnergyDrainPerTurn = 0;
       let plateCount = 0;
       let plasmaCount = 0;
+      const armorBreakdown = [];
 
       state.equippedItems.forEach(eq => {
         const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
@@ -2167,15 +2189,27 @@
         const lvlStepBonus = Math.max(0, lvl - 1);
         if (it.armorKind === "plasma") {
           plasmaCount += 1;
-          plasmaBlockFixed += (it.plasmaBlockFixed || 24) + lvlStepBonus * 8;
+          const baseBlock = it.plasmaBlockFixed || 24;
+          const totalFixed = baseBlock + lvlStepBonus * 8;
+          plasmaBlockFixed += totalFixed;
           plasmaEnergyDrainPerTurn += (it.energyDrainPerTurn || 12);
+          armorBreakdown.push({
+            name: it.name, kind: "plasma", level: lvl,
+            baseFixed: baseBlock, addedFromLevel: lvlStepBonus * 8, totalFixed
+          });
         } else {
           plateCount += 1;
-          plateBlockFixed += (it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25)) + lvlStepBonus * 6;
+          const baseBlock = it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25);
+          const totalFixed = baseBlock + lvlStepBonus * 6;
+          plateBlockFixed += totalFixed;
+          armorBreakdown.push({
+            name: it.name, kind: "plate", level: lvl,
+            baseFixed: baseBlock, addedFromLevel: lvlStepBonus * 6, totalFixed
+          });
         }
       });
 
-      return { plateBlockFixed, plasmaBlockFixed, plasmaEnergyDrainPerTurn, plateCount, plasmaCount };
+      return { plateBlockFixed, plasmaBlockFixed, plasmaEnergyDrainPerTurn, plateCount, plasmaCount, armorBreakdown };
     }
 
     function getComputedStats() {
@@ -3793,6 +3827,24 @@
       if (c) c.classList.remove("visible");
     }
 
+    function showPilotBonusHover(key) {
+      const card = document.getElementById("pilotBonusHoverModalCard");
+      const dict = window.__PILOT_BONUS_DETAILS || {};
+      const info = dict[key];
+      if (!card || !info) return;
+      document.getElementById("pilotBonusModalTitle").textContent = info.title;
+      document.getElementById("pilotBonusModalBadge").textContent = info.badge;
+      document.getElementById("pilotBonusModalBody").innerHTML = info.lines
+        .map(line => `<div class="bonus-detail-line">${line}</div>`)
+        .join("");
+      card.classList.add("visible");
+    }
+
+    function hidePilotBonusHover() {
+      const card = document.getElementById("pilotBonusHoverModalCard");
+      if (card) card.classList.remove("visible");
+    }
+
     function renderAll() {
       bindAllResilientImages();
       if (!state) return;
@@ -4054,14 +4106,109 @@
 
 
 
-      // REQ 15: Summary Card between portrait and skill list
+      // Comprehensive Combat Multipliers (Skills + Equipped Item Levels/Evolutions)
+      const defStats = getDefensiveLoadoutStats();
+      const armSkillPct = Number(((st.armMult - 1) * 100).toFixed(1));
+      const gunSkillPct = Number(((st.gunMult - 1) * 100).toFixed(1));
+      const thermSkillPct = Number(((st.thermMult - 1) * 100).toFixed(1));
+      const tacSkillPct = Number(((st.tacMult - 1) * 100).toFixed(1));
+      const structSkillPct = Number(((st.structMult - 1) * 100).toFixed(1));
+
+      const eqWeapons = state.equippedItems
+        .map(eq => ITEM_CATALOG.find(i => i.id === eq.itemId))
+        .filter(it => it && it.type === "weapon");
+      const eqArmors = state.equippedItems
+        .map(eq => ITEM_CATALOG.find(i => i.id === eq.itemId))
+        .filter(it => it && it.type === "armor");
+      const eqHeatsinks = state.equippedItems
+        .map(eq => ITEM_CATALOG.find(i => i.id === eq.itemId))
+        .filter(it => it && it.type === "heatsink");
+      const eqCells = state.equippedItems
+        .map(eq => ITEM_CATALOG.find(i => i.id === eq.itemId))
+        .filter(it => it && it.type === "cell");
+
+      const itemBonusPct = (it) => Number(((getItemLevelMultiplier(getItemLevel(it.id)) - 1) * 100).toFixed(1));
+      const totalWeaponItemPct = eqWeapons.reduce((acc, it) => acc + itemBonusPct(it), 0);
+      const totalArmorItemPct = eqArmors.reduce((acc, it) => acc + itemBonusPct(it), 0);
+      const totalCoolItemPct = eqHeatsinks.reduce((acc, it) => acc + itemBonusPct(it), 0);
+      const totalCellItemPct = eqCells.reduce((acc, it) => acc + itemBonusPct(it), 0);
+
+      const plateBase = defStats.plateBlockFixed;
+      const plateWithSkillMin = Math.round(plateBase * st.armMult);
+      const plateWithSkillMax = Math.round(plateBase * st.armMult * 1.12 + (eqArmors.length * 4));
+      const effectiveArmorBonusPct = Number((armSkillPct + totalArmorItemPct).toFixed(1));
+      const effectiveWeaponBonusPct = Number((gunSkillPct + totalWeaponItemPct).toFixed(1));
+
+      window.__PILOT_BONUS_DETAILS = {
+        power: {
+          title: "⚡ Poder de Combate Consolidado",
+          badge: `${st.combatPower} pts`,
+          lines: [
+            `<strong>Poder Total Calculado:</strong> ${st.combatPower} pts`,
+            `<strong>Dano Total de Armas:</strong> ${st.totalDmg} pts (inclui habilidades e níveis de armas)`,
+            `<strong>Integridade (HP):</strong> ${st.maxHp} HP • <strong>Blindagem Máx.:</strong> ${st.maxArmor} pts`,
+            `<strong>Multiplicadores Ativos:</strong> Artilharia +${gunSkillPct}% | Blindagem +${armSkillPct}% | Térmica +${thermSkillPct}% | Tática +${tacSkillPct}% | Estrutura +${structSkillPct}%`
+          ]
+        },
+        armor: {
+          title: "🛡 Multiplicador & Proteção de Blindagem",
+          badge: `+${effectiveArmorBonusPct}% Efetivo`,
+          lines: [
+            `<strong>Bônus da Habilidade (Engenharia de Blindagem Nv.${state.skills.armorMastery || 1}):</strong> +${armSkillPct}%`,
+            `<strong>Bônus Acumulado de Níveis/Evoluções de Blindagens:</strong> +${Number(totalArmorItemPct.toFixed(1))}% (${eqArmors.length} equipada(s))`,
+            `<strong>Proteção Fixa Base (Níveis/Evoluções):</strong> ${plateBase} pts (Projétil) • ${defStats.plasmaBlockFixed} pts (Plasma)`,
+            `<strong>Proteção Final Estimada c/ Multiplicador:</strong> ${plateWithSkillMin}–${plateWithSkillMax} pts (inclui +${armSkillPct}% de habilidade e bônus de nível/evolução)`
+          ].concat(defStats.armorBreakdown.map(b =>
+            `• <strong>${b.name} (Nv.${b.level}):</strong> base fixa ${b.baseFixed} (+${b.addedFromLevel} por evolução/nível = <strong>${b.totalFixed} fixo</strong>; c/ mult. skill: <strong>${Math.round(b.totalFixed * st.armMult)}</strong>)`
+          ))
+        },
+        weapon: {
+          title: "🎯 Multiplicador & Dano de Armamento",
+          badge: `${st.totalDmg} Dano (+${effectiveWeaponBonusPct}%)`,
+          lines: [
+            `<strong>Dano Final Equipado:</strong> ${st.totalDmg} pts`,
+            `<strong>Bônus da Habilidade (Artilharia Pesada Nv.${state.skills.gunnery || 1}):</strong> +${gunSkillPct}%`,
+            `<strong>Bônus por Evoluções/Níveis de Armas:</strong> +${Number(totalWeaponItemPct.toFixed(1))}% (${eqWeapons.length} arma(s) equipada(s))`
+          ].concat(eqWeapons.map(w => {
+            const sc = getScaledItemValues(w);
+            const finalW = Math.round(sc.dmg * st.gunMult);
+            return `• <strong>${w.name} (Nv.${sc.level}):</strong> base ${w.dmg} → nível ${sc.level}: ${sc.dmg} (+${itemBonusPct(w)}%) → c/ skill: <strong>${finalW} dano</strong>`;
+          }))
+        },
+        thermal: {
+          title: "🌡 Multiplicador Térmico & Dissipação",
+          badge: `+${Number((thermSkillPct + totalCoolItemPct).toFixed(1))}%`,
+          lines: [
+            `<strong>Limite Térmico Máximo:</strong> ${st.maxHeat} °C`,
+            `<strong>Habilidade (Controle Térmico Nv.${state.skills.thermalControl || 1}):</strong> +${thermSkillPct}%`,
+            `<strong>Dissipadores Equipados (Níveis/Evoluções):</strong> +${Number(totalCoolItemPct.toFixed(1))}% (${eqHeatsinks.length} dissipador(es))`
+          ]
+        },
+        tactics: {
+          title: "⚙ Multiplicador Tático & Crítico",
+          badge: `+${tacSkillPct}%`,
+          lines: [
+            `<strong>Habilidade (Tática & Crítico Nv.${state.skills.tactics || 1}):</strong> +${tacSkillPct}%`,
+            `<strong>Efeitos:</strong> Amplia chance de acerto crítico, eficiência de fuga em emboscadas e bônus de espólios em combate.`
+          ]
+        },
+        structural: {
+          title: "🏗 Multiplicador de Reforço Estrutural & Células",
+          badge: `+${Number((structSkillPct + totalCellItemPct).toFixed(1))}%`,
+          lines: [
+            `<strong>Habilidade (Reforço Estrutural Nv.${state.skills.structuralReinforcement || 1}):</strong> +${structSkillPct}% (Carga Máx.: ${st.mech.maxWeight} t • Vida Máx.: ${st.maxHp} HP)`,
+            `<strong>Células de Energia Equipadas:</strong> +${Number(totalCellItemPct.toFixed(1))}% (${eqCells.length} célula(s) • Capacidade: ${st.maxEnergy} EN)`
+          ]
+        }
+      };
+
       document.getElementById("pilotBonusSummaryGrid").innerHTML = `
-        <div class="pill">Poder de Combate: <strong>${st.combatPower}</strong></div>
-        <div class="pill">Dano Total Armamento: <strong>${st.totalDmg} (+${Number(((st.gunMult - 1) * 100).toFixed(1))}%)</strong></div>
-        <div class="pill">Bônus Blindagem: <strong>+${Number(((st.armMult - 1) * 100).toFixed(1))}%</strong></div>
-        <div class="pill">Dissipação Térmica: <strong>+${Number(((st.thermMult - 1) * 100).toFixed(1))}%</strong></div>
-        <div class="pill">Eficiência Tática: <strong>+${Number(((st.tacMult - 1) * 100).toFixed(1))}%</strong></div>
-        <div class="pill">Reforço Estrutural: <strong>+${Number(((st.structMult - 1) * 100).toFixed(1))}% (Carga &amp; HP)</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('power')" onmouseleave="hidePilotBonusHover()">Poder de Combate: <strong>${st.combatPower}</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('weapon')" onmouseleave="hidePilotBonusHover()">Dano Total Armamento: <strong>${st.totalDmg} (+${effectiveWeaponBonusPct}%)</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('armor')" onmouseleave="hidePilotBonusHover()">Bônus Blindagem: <strong>+${effectiveArmorBonusPct}% (Fixo ${plateWithSkillMin}–${plateWithSkillMax})</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('thermal')" onmouseleave="hidePilotBonusHover()">Dissipação Térmica: <strong>+${Number((thermSkillPct + totalCoolItemPct).toFixed(1))}%</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('tactics')" onmouseleave="hidePilotBonusHover()">Eficiência Tática: <strong>+${tacSkillPct}%</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('structural')" onmouseleave="hidePilotBonusHover()">Reforço Estrutural: <strong>+${Number((structSkillPct + totalCellItemPct).toFixed(1))}% (Carga &amp; HP)</strong></div>
       `;
 
       const fBox = document.getElementById("factionChoiceBox");
