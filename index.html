@@ -944,17 +944,6 @@
         <!-- Pre-combat comparison card when ambush/mission encounter triggers -->
         <div id="ambushCompareBox" style="display:none; background:#1c1418; border:2px solid #e04848; border-radius:10px; padding:16px; margin-bottom:14px;"></div>
 
-        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="font-size:12px; color:var(--text-muted);">
-            <strong>Dificuldade da Missão:</strong> Define o poder do inimigo em relação ao seu poder de combate atual.
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="missionDifficultyButtons">
-            <button id="diffBtn_easy" class="btn-primary" onclick="setMissionDifficulty('easy')">Fácil (50% Poder • 8–10 XP)</button>
-            <button id="diffBtn_medium" onclick="setMissionDifficulty('medium')">Média (75% Poder • 13–15 XP)</button>
-            <button id="diffBtn_hard" onclick="setMissionDifficulty('hard')">Difícil (100% Poder • 18–20 XP)</button>
-          </div>
-        </div>
-
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
           Selecione o emblema da facção abaixo para abrir os contratos disponíveis da <strong>Irmandade Rebelde</strong> ou da <strong>Ordem da Hegemonia</strong>.
         </p>
@@ -2652,7 +2641,8 @@
       const powerScalingFactor = Math.max(0.95, Math.min(1.65, 0.85 + powerRatio * 0.28));
       const tierThreatFactor = Math.max(0.95, enemy.powerBase / 160);
 
-      const diffKey = selectedMissionDifficulty || "easy";
+      const diffPool = ["easy", "medium", "hard"];
+      const diffKey = isBoss ? "hard" : diffPool[Math.floor(Math.random() * diffPool.length)];
       const diffPct = isBoss ? 1.0 : (diffKey === "hard" ? 1.0 : diffKey === "medium" ? 0.75 : 0.50);
       const enemyPower = Math.max(10, Math.round(stPilot.combatPower * diffPct));
       pendingAmbush = {
@@ -3990,15 +3980,9 @@
 
 
     let selectedMissionFaction = "rebel";
-    let selectedMissionDifficulty = "easy"; // "easy" (50%), "medium" (75%), "hard" (100%)
 
     function selectMissionFactionCard(fac) {
       selectedMissionFaction = fac;
-      renderAll();
-    }
-
-    function setMissionDifficulty(diff) {
-      selectedMissionDifficulty = diff;
       renderAll();
     }
 
@@ -4733,7 +4717,7 @@
             <div style="background:var(--bg-card); border:1px solid #e04848; border-radius:8px; padding:12px; display:flex; gap:10px; align-items:center;">
               <img src="${pendingAmbush.enemy.img}" style="width:78px; height:78px; border-radius:8px; object-fit:cover;" />
               <div>
-                <span class="badge-warn badge">AMEAÇA DETECTADA</span>
+                <span class="badge-warn badge">AMEAÇA DETECTADA • ${pendingAmbush.isBossEncounter ? "CHEFE (100%)" : (pendingAmbush.difficulty === "hard" ? "DIFÍCIL (100%)" : pendingAmbush.difficulty === "medium" ? "MÉDIA (75%)" : "FÁCIL (50%)")}</span>
                 <h4 style="margin:4px 0;">${pendingAmbush.enemy.name}</h4>
                 <div style="font-size:13px; color:#ff9e9e;">⚡ <strong>Poder Estimado:</strong> ${pendingAmbush.enemyPower}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:2px;"><strong>Habilidade:</strong> ${pendingAmbush.enemy.skill}</div>
@@ -4749,10 +4733,6 @@
       } else {
         ambBox.style.display = "none";
       }
-
-      document.querySelectorAll("#missionDifficultyButtons button").forEach(b => b.classList.remove("btn-primary"));
-      const activeDiffBtn = document.getElementById("diffBtn_" + (selectedMissionDifficulty || "easy"));
-      if (activeDiffBtn) activeDiffBtn.classList.add("btn-primary");
 
       const rebCard = document.getElementById("factionCard_rebel");
       const ordCard = document.getElementById("factionCard_order");
@@ -4891,18 +4871,29 @@
       }
     });
 
-    let shopMechViewSlot = "current"; // "current" | "next"
+    let selectedShopMechId = null;
 
-    function getCurrentAndNextMechForLevel(pilotLvl) {
+    function getVisibleShopMechsForLevel(pilotLvl) {
       const sorted = [...MECH_CATALOG].sort((a, b) => a.reqLevel - b.reqLevel);
       const unlocked = sorted.filter(m => m.reqLevel <= pilotLvl);
-      const currentMech = unlocked.length ? unlocked[unlocked.length - 1] : sorted[0];
       const nextMech = sorted.find(m => m.reqLevel > pilotLvl) || null;
-      return { currentMech, nextMech };
+      const list = [...unlocked];
+      if (nextMech) list.push(nextMech);
+      if (!list.length && sorted.length) list.push(sorted[0]);
+      return list;
     }
 
-    function selectShopMechSlot(slot) {
-      shopMechViewSlot = slot;
+    function selectShopMechById(mechId) {
+      selectedShopMechId = mechId;
+      renderShop();
+    }
+
+    function stepVisibleShopMech(dir) {
+      const visibleList = getVisibleShopMechsForLevel(state.level);
+      if (!visibleList.length) return;
+      const curIdx = Math.max(0, visibleList.findIndex(x => x.id === selectedShopMechId));
+      const nextIdx = (curIdx + dir + visibleList.length) % visibleList.length;
+      selectedShopMechId = visibleList[nextIdx].id;
       renderShop();
     }
 
@@ -4916,7 +4907,9 @@
       typesToProcess.forEach(t => {
         const byType = pool.filter(i => i.type === t).sort((a, b) => a.reqLevel - b.reqLevel);
         if (!byType.length) return;
+        // All items already unlocked (reqLevel <= pilotLvl) remain visible for buy/sell
         byType.filter(i => i.reqLevel <= pilotLvl).forEach(i => selectedIds.add(i.id));
+        // Plus the immediate next item to be unlocked
         const nextItem = byType.find(i => i.reqLevel > pilotLvl) || null;
         if (nextItem) selectedIds.add(nextItem.id);
       });
@@ -4932,11 +4925,12 @@
     }
 
     function renderShop() {
-      const { currentMech, nextMech } = getCurrentAndNextMechForLevel(state.level);
-      if (shopMechViewSlot === "next" && !nextMech) {
-        shopMechViewSlot = "current";
+      const visibleMechs = getVisibleShopMechsForLevel(state.level);
+      if (!selectedShopMechId || !visibleMechs.some(x => x.id === selectedShopMechId)) {
+        const unlockedList = visibleMechs.filter(x => x.reqLevel <= state.level);
+        selectedShopMechId = (unlockedList.length ? unlockedList[unlockedList.length - 1] : visibleMechs[0]).id;
       }
-      const m = (shopMechViewSlot === "next" && nextMech) ? nextMech : currentMech;
+      const m = visibleMechs.find(x => x.id === selectedShopMechId) || visibleMechs[0];
       const shopMechIdx = MECH_CATALOG.findIndex(x => x.id === m.id);
       if (shopMechIdx >= 0) shopMechIndex = shopMechIdx;
 
@@ -4949,6 +4943,18 @@
         stageEl.style.backgroundImage = `url('${SHOP_BG_URL}')`;
       }
 
+      const mechSelectorButtonsHtml = visibleMechs.map(vm => {
+        const vmLocked = vm.reqLevel > state.level;
+        const vmOwned = state.ownedMechs.includes(vm.id);
+        const isSelected = vm.id === m.id;
+        const labelPrefix = vmLocked ? "🔒 Próximo: " : (vmOwned ? "✔ " : "");
+        return `
+          <button class="${isSelected ? "btn-primary" : ""}" style="font-size:12px; padding:6px 10px;" onclick="selectShopMechById('${vm.id}')">
+            ${labelPrefix}${vm.name} (Nv.${vm.reqLevel})
+          </button>
+        `;
+      }).join("");
+
       document.getElementById("mechShopContent").innerHTML = `
         <div style="display:grid; grid-template-columns: 1fr 300px; gap:14px; align-items:stretch;">
           <div class="shop-mech-frame">
@@ -4956,27 +4962,31 @@
           </div>
           <div class="specs-sidebar">${renderMechSpecsHtml(m.id, true)}</div>
         </div>
-        <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button class="${shopMechViewSlot === "current" ? "btn-primary" : ""}" onclick="selectShopMechSlot('current')">
-              Atual p/ Nível (${currentMech.name})
-            </button>
-            ${nextMech ? `
-              <button class="${shopMechViewSlot === "next" ? "btn-primary" : ""}" onclick="selectShopMechSlot('next')">
-                🔒 Próximo Mech (Nv.${nextMech.reqLevel})
+            <button onclick="stepVisibleShopMech(-1)" title="Anterior">◀</button>
+            ${mechSelectorButtonsHtml}
+            <button onclick="stepVisibleShopMech(1)" title="Próximo">▶</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
+            <div>
+              <strong style="font-size:14px; color:#fff;">${m.name}</strong>
+              <span style="font-size:12px; color:${isNextLocked ? "#ff9e9e" : "#6ee7b7"}; margin-left:8px;">
+                ${isNextLocked ? `(Requer Nível ${m.reqLevel})` : `(Liberado • Nível ${m.reqLevel})`}
+              </span>
+              <span style="font-size:13px; color:#f6c453; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${owned ? `
+                <button class="btn-danger" onclick="sellMech('${m.id}')">
+                  Vender Chassi (+${Math.round(m.price * 0.30).toLocaleString("pt-BR")} cr)
+                </button>
+              ` : ""}
+              <button class="btn-primary" ${equipped || isNextLocked ? "disabled" : ""} onclick="buyMech('${m.id}')">
+                ${isNextLocked ? `Bloqueado (Nv.${m.reqLevel})` : equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
               </button>
-            ` : `<span style="font-size:11px; color:#6ee7b7;">✔ Linha máxima liberada</span>`}
+            </div>
           </div>
-          <div>
-            <strong style="font-size:14px; color:#fff;">${m.name}</strong>
-            <span style="font-size:12px; color:${isNextLocked ? "#ff9e9e" : "#6ee7b7"}; margin-left:8px;">
-              ${isNextLocked ? `(Requer Nível ${m.reqLevel})` : `(Disponível no Nível ${state.level})`}
-            </span>
-            <span style="font-size:13px; color:#f6c453; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></span>
-          </div>
-          <button class="btn-primary" ${equipped || isNextLocked ? "disabled" : ""} onclick="buyMech('${m.id}')">
-            ${isNextLocked ? `Bloqueado (Nv.${m.reqLevel})` : equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}
-          </button>
         </div>
       `;
 
@@ -4988,7 +4998,7 @@
 
       const filtered = getCurrentAndNextItemsForShop(state.level, shopCategoryFilter);
       const suspenseBanner = `<div style="background:rgba(224,159,62,0.12); border:1px dashed var(--accent); border-radius:8px; padding:8px 10px; font-size:11px; color:#ffd166; margin-bottom:4px;">
-        🎯 <strong>Exibição Seletiva (Nível ${state.level}):</strong> Mostrando apenas o item atual utilizável e o próximo item a ser usado (demais itens ocultos).
+        🎯 <strong>Arsenal Disponível (Nível ${state.level}):</strong> Todos os itens já liberados até o seu nível permanecem visíveis para compra e venda, além do próximo item a liberar.
       </div>`;
       document.getElementById("shopItemsList").innerHTML = suspenseBanner + filtered.map(it => {
         const lockedByLevel = it.reqLevel > state.level;
