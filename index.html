@@ -3318,7 +3318,7 @@
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: amb.enemy.name,
         enemyImg: amb.enemy.img,
-        enemyMaxPool: Math.max(120, Math.round(amb.enemyPower * 1.85 + Math.max(0, (state.level - 1) * 65))),
+        enemyMaxPool: Math.max(72, Math.round((amb.enemyPower * 1.85 + Math.max(0, (state.level - 1) * 65)) * 0.6)),
         enemyArmor: Math.round(amb.enemyPower * 0.45),
         enemyPower: amb.enemyPower,
         enemyWeapons: getLevelAppropriateWeaponsForLevel(state.level)
@@ -3436,8 +3436,7 @@
       const roster = ensureGlobalServerRoster();
       const now = Date.now();
       const sixHoursMs = 6 * 3600 * 1000;
-      const eligibleRoster = roster.filter(p => (now - (p.lastAttackedTs || 0)) >= sixHoursMs);
-      const pool = eligibleRoster.length >= 3 ? eligibleRoster : roster;
+      const pool = roster;
       const st = getComputedStats();
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
 
@@ -4258,33 +4257,26 @@
 
     function canAttackTargetFromRanking(targetPilot) {
       if (!targetPilot || targetPilot.isPlayer) return { allowed: false, reason: "Você mesmo" };
+      if ((state.arenaAp || 0) <= 0) {
+        return { allowed: false, reason: "Sem PA de Arena" };
+      }
+      return { allowed: true, reason: "Disponível para desafio" };
+    }
+
+    function canPlayerBeAttackedDefensively(attackerName) {
       const now = Date.now();
       const sixHoursMs = 6 * 3600 * 1000;
       const twentyFourHoursMs = 24 * 3600 * 1000;
 
-      const lastTargetAttacked = targetPilot.lastAttackedTs || 0;
-      if (lastTargetAttacked > 0 && (now - lastTargetAttacked) < sixHoursMs) {
-        const remMin = Math.ceil((sixHoursMs - (now - lastTargetAttacked)) / 60000);
-        return { allowed: false, reason: `Protegido (6h): resta(m) ${remMin} min` };
+      if (state.lastAnyCombatTs && (now - state.lastAnyCombatTs) < sixHoursMs) {
+        return { blocked: true, reason: "Proteção defensiva (6h após combate)" };
       }
-
-      const lastPlayerCombat = state.lastAnyCombatTs || 0;
-      if (lastPlayerCombat > 0 && (now - lastPlayerCombat) < sixHoursMs) {
-        const remMin = Math.ceil((sixHoursMs - (now - lastPlayerCombat)) / 60000);
-        return { allowed: false, reason: `Seu piloto em cooldown (6h): ${remMin} min` };
+      if (attackerName && state.lastAttackedByMap && state.lastAttackedByMap[attackerName]) {
+        if ((now - state.lastAttackedByMap[attackerName]) < twentyFourHoursMs) {
+          return { blocked: true, reason: "Bloqueio defensivo (24h contra o mesmo atacante)" };
+        }
       }
-
-      const lastSamePlayer = (state.lastChallengedSamePlayerMap && state.lastChallengedSamePlayerMap[targetPilot.name]) || 0;
-      if (lastSamePlayer > 0 && (now - lastSamePlayer) < twentyFourHoursMs) {
-        const remHours = ((twentyFourHoursMs - (now - lastSamePlayer)) / 3600000).toFixed(1);
-        return { allowed: false, reason: `Mesmo oponente (24h): ${remHours}h restantes` };
-      }
-
-      if ((state.arenaAp || 0) <= 0) {
-        return { allowed: false, reason: "Sem PA de Arena" };
-      }
-
-      return { allowed: true, reason: "Disponível para desafio" };
+      return { blocked: false, reason: "Vulnerável a ataque" };
     }
 
     function challengeGlobalRankedPilot(pilotId) {
