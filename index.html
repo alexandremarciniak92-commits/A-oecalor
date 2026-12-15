@@ -928,12 +928,12 @@
       </div>
     </div>
 
-    <!-- TAB 3: MISSIONS (REQ 1, 2, 3, 5, 14, 18, 19) -->
+    <!-- TAB 3: MISSIONS (FACTION CARDS + 12:30 BRT RESET + 3 DIFFICULTIES) -->
     <div id="tabMissions" class="tab-section">
       <div class="panel">
         <div class="panel-title">
-          <span>Operações Diárias (<span id="missionsUsedCount">0</span>/6 concluídas hoje)</span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <span>Operações Diárias (<span id="missionsUsedCount">0</span>/6 concluídas hoje) • Reset 12:30 BR em <strong id="missionResetCountdown">--:--:--</strong></span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button class="btn-test" onclick="resetDailyMissionsTest()">[Teste] Resetar Missões Diárias</button>
             <button class="btn-test" onclick="skipActiveMissionTimerTest()">[Teste] Pular Timer</button>
           </div>
@@ -941,12 +941,38 @@
 
         <div id="activeMissionBox" style="display:none; background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;"></div>
 
-        <!-- REQ 2: Pre-combat comparison card when ambush triggers -->
+        <!-- Pre-combat comparison card when ambush/mission encounter triggers -->
         <div id="ambushCompareBox" style="display:none; background:#1c1418; border:2px solid #e04848; border-radius:10px; padding:16px; margin-bottom:14px;"></div>
 
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            <strong>Dificuldade da Missão:</strong> Define o poder do inimigo em relação ao seu poder de combate atual.
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="missionDifficultyButtons">
+            <button id="diffBtn_easy" class="btn-primary" onclick="setMissionDifficulty('easy')">Fácil (50% Poder • 8–10 XP)</button>
+            <button id="diffBtn_medium" onclick="setMissionDifficulty('medium')">Média (75% Poder • 13–15 XP)</button>
+            <button id="diffBtn_hard" onclick="setMissionDifficulty('hard')">Difícil (100% Poder • 18–20 XP)</button>
+          </div>
+        </div>
+
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-          Escolha entre 8 contratos exclusivos (4 da <strong>Irmandade Rebelde</strong> e 4 da <strong>Ordem da Hegemonia</strong>). Cada operação possui especialidade tática e dura 10 minutos.
+          Selecione o emblema da facção abaixo para abrir os contratos disponíveis da <strong>Irmandade Rebelde</strong> ou da <strong>Ordem da Hegemonia</strong>.
         </p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div id="factionCard_rebel" onclick="selectMissionFactionCard('rebel')" style="cursor:pointer; background:var(--bg-card); border:2px solid #e04848; border-radius:10px; padding:12px; text-align:center; transition:transform 0.16s ease;">
+            <img id="factionCardImg_rebel" src="./assets/asset-escudo-irmandade.png" data-base-asset="./assets/asset-escudo-irmandade" alt="Emblema Irmandade Rebelde" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:8px;" />
+            <strong style="font-size:15px; color:#ff7b7b;">Irmandade Rebelde</strong>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Clique para ver as 4 missões da Irmandade</div>
+          </div>
+
+          <div id="factionCard_order" onclick="selectMissionFactionCard('order')" style="cursor:pointer; background:var(--bg-card); border:2px solid #3b82f6; border-radius:10px; padding:12px; text-align:center; transition:transform 0.16s ease;">
+            <img id="factionCardImg_order" src="./assets/asset-escudo-ordem.png" data-base-asset="./assets/asset-escudo-ordem" alt="Emblema Ordem da Hegemonia" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:8px;" />
+            <strong style="font-size:15px; color:#6cb2ff;">Ordem da Hegemonia</strong>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Clique para ver as 4 missões da Ordem</div>
+          </div>
+        </div>
+
         <div id="missionsCatalogGrid" class="grid-2"></div>
       </div>
     </div>
@@ -1137,6 +1163,7 @@
   <div id="actionProgressModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:440px; text-align:center;">
       <img id="loaderArtImg" src="" alt="Operação" style="width:130px; height:130px; object-fit:cover; border-radius:10px; border:1px solid var(--accent); margin:0 auto 10px; display:block;" />
+      <div style="display:flex; justify-content:flex-end; margin-bottom:4px;"><button onclick="closeActionProgressModal()" title="Fechar">✕</button></div>
       <h3 id="loaderStatusTitle" style="color:var(--accent); font-size:16px;">Processando operação...</h3>
       <p id="loaderStatusSub" style="font-size:12px; color:var(--text-muted); margin-top:4px;"></p>
       <div class="loader-bar-track">
@@ -1208,7 +1235,7 @@
     <div class="modal-box" style="max-width:740px;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
         <h3 id="dynCombatTitle" style="color:var(--accent);">⚔ Simulação Tática de Combate</h3>
-        <span class="badge" id="dynCombatTurnBadge">Preparando armas...</span>
+        <div style="display:flex; align-items:center; gap:8px;"><span class="badge" id="dynCombatTurnBadge">Preparando armas...</span><button onclick="forceCloseDynamicCombat()" title="Fechar">✕</button></div>
       </div>
 
       <div class="combat-stage">
@@ -1307,6 +1334,8 @@
       bankerNpc: "https://github.com/user-attachments/assets/237c6eba-d8ec-4b4d-9f32-26c48837f1c2",
       wormDefeated: "https://github.com/user-attachments/assets/f9873c72-9ae1-42d5-8dd9-2ef7679a7450",
       mechDefeated: "https://github.com/user-attachments/assets/31402911-ae6e-41a6-8f13-0c54896486ef",
+      factionRebelCard: "./assets/asset-escudo-irmandade.png",
+      factionOrderCard: "./assets/asset-escudo-ordem.png",
       mechs: {
         leve: {
           neutral: "./mech/leve/mech-leve.png",
@@ -1642,14 +1671,14 @@
       { id: "laser_mk3", name: "Canhão de Laser Mk.III", type: "weapon", damageType: "laser", tier: 3, reqLevel: 19, price: 11500, weight: 12, dmg: 142, energyCost: 44, heatGen: 37, img: "./itens/armas/Item-canhão-laser-mk-III.webp" },
 
       // BLINDAGENS (Defesa fixa contra Dano de Projétil, ocupa slot 'armor')
-      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 12, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-leve.jpg" },
-      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-composta.jpg" },
-      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-reativa.jpg" },
+      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-leve.jpg" },
+      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-composta.jpg" },
+      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 79, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-reativa.jpg" },
 
       // ESCUDOS DE PLASMA (Defesa fixa contra Dano de Laser, ocupa slot 'armor', gasta energia fixa por turno ativo)
-      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 9, price: 2400, weight: 6, plasmaBlockFixed: 24, energyDrainPerTurn: 12, img: "./itens/blindagem/item-escudo-plasma-mk-I.webp" },
-      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 14, price: 6400, weight: 9, plasmaBlockFixed: 48, energyDrainPerTurn: 20, img: "./itens/blindagem/item-escudo-plasma-mk-II.webp" },
-      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 19, price: 13800, weight: 13, plasmaBlockFixed: 82, energyDrainPerTurn: 30, img: "./itens/blindagem/item-escudo-plasma-mk-III.webp" },
+      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 7, price: 2400, weight: 6, armorBonus: 65, plasmaBlockFixed: 45, energyDrainPerTurn: 12, img: "./itens/blindagem/item-escudo-plasma-mk-I.webp" },
+      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 12, price: 6400, weight: 9, armorBonus: 130, plasmaBlockFixed: 105, energyDrainPerTurn: 20, img: "./itens/blindagem/item-escudo-plasma-mk-II.webp" },
+      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 17, price: 13800, weight: 13, armorBonus: 240, plasmaBlockFixed: 172, energyDrainPerTurn: 30, img: "./itens/blindagem/item-escudo-plasma-mk-III.webp" },
 
       // DISSIPADORES TÉRMICOS
       { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "./itens/dissipadores/item-dissipador-simples.jpg" },
@@ -2070,10 +2099,10 @@
       const evoSteps = Math.max(0, safeLvl - 1);
       const isPlasma = it.armorKind === "plasma";
       const rawBaseMin = isPlasma
-        ? (it.plasmaBlockFixed || 24)
-        : (it.fixedBlock || Math.round((it.armorBonus || 45) * 0.25));
-      const flatStepMin = isPlasma ? 8 : 6;
-      const flatStepSpan = isPlasma ? 3 : 2;
+        ? (it.plasmaBlockFixed || 45)
+        : (it.fixedBlock || 28);
+      const flatStepMin = isPlasma ? 9 : 6;
+      const flatStepSpan = isPlasma ? 4 : 3;
       const baseMin = rawBaseMin + evoSteps * flatStepMin;
       const baseMax = rawBaseMin + evoSteps * (flatStepMin + flatStepSpan);
       const finalMin = Math.round(baseMin * skillMult);
@@ -2089,6 +2118,13 @@
           ? (finalMin + Math.floor(Math.random() * (finalMax - finalMin + 1)))
           : finalMin
       };
+    }
+
+    function getArmorDurabilityPool(it, lvl) {
+      const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
+      const evoSteps = Math.max(0, safeLvl - 1);
+      const basePool = it.armorBonus || (it.armorKind === "plasma" ? 80 : 45);
+      return basePool + evoSteps * 25;
     }
 
     function getWeaponDamageRangeForLevel(it, lvl, skillMult = 1) {
@@ -2616,18 +2652,12 @@
       const powerScalingFactor = Math.max(0.95, Math.min(1.65, 0.85 + powerRatio * 0.28));
       const tierThreatFactor = Math.max(0.95, enemy.powerBase / 160);
 
-      const hpTierScale = 1 + Math.max(0, ((state.level || 1) - 1) * 0.14);
-      const enemyPower = isBoss
-        ? Math.max(
-            Math.round(stPilot.combatPower * 1.32),
-            Math.round(enemy.powerBase * hpTierScale * (1.20 + state.level * 0.12 + skillBonusFactor) * powerScalingFactor)
-          )
-        : Math.max(
-            Math.round(stPilot.combatPower * (0.76 * tierThreatFactor)),
-            Math.round(enemy.powerBase * hpTierScale * (0.88 + state.level * 0.10 + skillBonusFactor) * powerScalingFactor * tierThreatFactor)
-          );
+      const diffKey = selectedMissionDifficulty || "easy";
+      const diffPct = isBoss ? 1.0 : (diffKey === "hard" ? 1.0 : diffKey === "medium" ? 0.75 : 0.50);
+      const enemyPower = Math.max(10, Math.round(stPilot.combatPower * diffPct));
       pendingAmbush = {
         mission: m,
+        difficulty: diffKey,
         enemy,
         enemyPower,
         isBossEncounter: isBoss,
@@ -2706,22 +2736,33 @@
       });
     }
 
-    function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons }) {
+    function buildTurnByTurnCombat({ playerName, playerImg, playerMaxPool, playerArmor, playerPower, playerWeapons, enemyName, enemyImg, enemyMaxPool, enemyArmor, enemyPower, enemyWeapons, enemyInfiniteEnergy = true }) {
       const turns = [];
       const startPlayerHp = Math.max(1, Math.round(playerMaxPool));
       const startEnemyHp = Math.max(1, Math.round(enemyMaxPool));
       let pHp = startPlayerHp;
       let eHp = startEnemyHp;
+      const stNow = getComputedStats();
       const defStats = getDefensiveLoadoutStats();
-      let pEnergyPool = Math.max(0, getComputedStats().curEnergy);
+      let pEnergyPool = Math.max(0, stNow.curEnergy);
+      let eEnergyPool = enemyInfiniteEnergy ? 999999 : Math.max(80, Math.round(enemyMaxPool * 0.8));
+
+      // Accumulated armor & plasma shield durability pools for the combat
+      let plateDurabilityRem = 0;
+      let plasmaDurabilityRem = 0;
+      state.equippedItems.forEach(eq => {
+        const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
+        if (!it || it.type !== "armor") return;
+        const dur = getArmorDurabilityPool(it, getItemLevel(it.id));
+        if (it.armorKind === "plasma") plasmaDurabilityRem += dur;
+        else plateDurabilityRem += dur;
+      });
       let eArmorRem = Math.max(0, Math.round(enemyArmor || 0));
       let totalDmgDealt = 0;
       let totalDmgTaken = 0;
 
-      const usedOncePlayerWeapons = new Set();
-      const usedOnceEnemyWeapons = new Set();
-      const repeatablePlayerWeapons = playerWeapons.filter(w => !(w.onceAtStart || /míssil|missil/i.test(w.name)));
-      const fallbackPlayerPool = repeatablePlayerWeapons.length ? repeatablePlayerWeapons : playerWeapons;
+      const gunMult = stNow.gunMult || 1;
+      const critChance = Math.min(0.55, 0.14 + ((state.skills.tactics || 1) - 1) * 0.005);
 
       const normalizedEnemyWeapons = enemyWeapons.map((ewRaw, idx) => {
         if (typeof ewRaw === "object" && ewRaw !== null) {
@@ -2744,8 +2785,6 @@
           energyCost: 10
         };
       });
-      const repeatableEnemyWeapons = normalizedEnemyWeapons.filter(w => !w.onceAtStart);
-      const fallbackEnemyPool = repeatableEnemyWeapons.length ? repeatableEnemyWeapons : normalizedEnemyWeapons;
 
       function rollRolledBlock(minVal, maxVal) {
         const lo = Math.max(0, parseInt(minVal || 0, 10));
@@ -2755,82 +2794,135 @@
 
       const maxRounds = 60;
       let r = 0;
-      let repPIdx = 0;
-      let repEIdx = 0;
       while (r < maxRounds && pHp > 0 && eHp > 0) {
         r += 1;
 
-        // 1) Player Turn (missiles fire once at start of combat)
-        let pw = null;
-        if (r === 1) {
-          const startMissile = playerWeapons.find(w => (w.onceAtStart || /míssil|missil/i.test(w.name)) && !usedOncePlayerWeapons.has(w.name));
-          if (startMissile) {
-            pw = startMissile;
-            usedOncePlayerWeapons.add(startMissile.name);
-          }
-        }
-        if (!pw) {
-          pw = fallbackPlayerPool[repPIdx % fallbackPlayerPool.length];
-          repPIdx += 1;
-        }
-        const pwDamageType = pw.damageType || "projectile";
-        const pwEnergyCost = pw.energyCost || (pwDamageType === "laser" ? 22 : 10);
-        const canFireWeapon = pEnergyPool >= pwEnergyCost;
+        // Determine available weapons this round (all equipped weapons fire together in a single volley!)
+        const pActiveWeapons = playerWeapons.filter(w => {
+          const isMissile = !!(w.onceAtStart || /míssil|missil/i.test(w.name));
+          return isMissile ? (r === 1) : true;
+        });
 
-        if (!canFireWeapon) {
-          const fallbackDmg = Math.max(8, Math.round((pw.dmg * 0.45 + playerPower * 0.14) * (0.9 + Math.random() * 0.2)));
-          eHp = Math.max(0, eHp - fallbackDmg);
-          totalDmgDealt += fallbackDmg;
+        const eActiveWeapons = normalizedEnemyWeapons.filter(w => {
+          return w.onceAtStart ? (r === 1) : true;
+        });
+
+        // Check if both combatants can no longer attack (out of energy or only had single-shot missiles)
+        const pCanAnyWeaponFire = pActiveWeapons.some(w => pEnergyPool >= (w.energyCost || (w.damageType === "laser" ? 22 : 10)));
+        const eCanAnyWeaponFire = eActiveWeapons.some(w => enemyInfiniteEnergy || eEnergyPool >= (w.energyCost || 10));
+        if (!pCanAnyWeaponFire && !eCanAnyWeaponFire) {
           turns.push({
             attacker: "player",
-            weapon: `${pw.name} (Sem Energia)`,
-            damageType: pwDamageType,
-            outcome: "hit",
+            weapon: "Sistemas Esgotados (Sem Energia / Munição)",
+            damageType: "projectile",
+            outcome: "miss",
             isCrit: false,
             blocked: 0,
-            dealt: fallbackDmg,
+            dealt: 0,
+            pHp,
+            eHp
+          });
+          break;
+        }
+
+        // 1) Player Turn: ALL active equipped weapons fire together!
+        if (!pActiveWeapons.length || !pCanAnyWeaponFire) {
+          turns.push({
+            attacker: "player",
+            weapon: !pActiveWeapons.length ? "Sem Armas Disponíveis (Mísseis Esgotados)" : "Reator Sem Energia (Alvo Imóvel)",
+            damageType: "projectile",
+            outcome: "miss",
+            isCrit: false,
+            blocked: 0,
+            dealt: 0,
             pHp,
             eHp
           });
         } else {
-          pEnergyPool = Math.max(0, pEnergyPool - pwEnergyCost);
-          const pHitChance = Math.min(0.94, Math.max(0.72, 0.82 + (playerPower - enemyPower) / Math.max(200, playerPower + enemyPower) * 0.25));
-          if (Math.random() > pHitChance && eHp > 0) {
+          let volleyRawTotal = 0;
+          let volleyMaxEffectiveNormal = 0;
+          let volleyDealtTotal = 0;
+          let volleyBlockedTotal = 0;
+          let weaponsFiredNames = [];
+          let hasLaserInVolley = false;
+
+          pActiveWeapons.forEach(pw => {
+            const pwDamageType = pw.damageType || "projectile";
+            const pwEnergyCost = pw.energyCost || (pwDamageType === "laser" ? 22 : 10);
+            if (pEnergyPool < pwEnergyCost) return;
+
+            pEnergyPool = Math.max(0, pEnergyPool - pwEnergyCost);
+            weaponsFiredNames.push(pw.name);
+            if (pwDamageType === "laser") hasLaserInVolley = true;
+
+            const isMissile = !!(pw.onceAtStart || /míssil|missil/i.test(pw.name));
+            const baseHit = Math.min(0.92, Math.max(0.60, 0.78 + (playerPower - enemyPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+            // Missiles have +50% higher chance to hit the target
+            const pHitChance = isMissile ? Math.min(0.99, baseHit * 1.5) : baseHit;
+
+            // Effective normal damage of this weapon (e.g. 3 weapons x 30 dmg = 90 dmg when enemy has 0 armor)
+            const weaponNormalEffective = Math.max(1, Math.round((pw.dmg || 20) * gunMult));
+            volleyMaxEffectiveNormal += weaponNormalEffective;
+
+            if (Math.random() <= pHitChance) {
+              volleyRawTotal += weaponNormalEffective;
+            }
+          });
+
+          if (!weaponsFiredNames.length) {
             turns.push({
               attacker: "player",
-              weapon: pw.name,
-              damageType: pwDamageType,
+              weapon: "Reator Sem Energia (Alvo Imóvel)",
+              damageType: "projectile",
               outcome: "miss",
+              isCrit: false,
+              blocked: 0,
+              dealt: 0,
+              pHp,
+              eHp
+            });
+          } else if (volleyRawTotal <= 0) {
+            turns.push({
+              attacker: "player",
+              weapon: weaponsFiredNames.join(" + "),
+              damageType: hasLaserInVolley ? "laser" : "projectile",
+              outcome: "miss",
+              isCrit: false,
               blocked: 0,
               dealt: 0,
               pHp,
               eHp
             });
           } else {
-            const baseSwing = Math.max(12, Math.round((pw.dmg + playerPower * 0.24) * (0.90 + Math.random() * 0.30)));
             let blocked = 0;
-            let dealt = baseSwing;
-            if (eArmorRem > 0 && r <= 2 && Math.random() < 0.18) {
-              blocked = baseSwing;
-              dealt = 0;
-              eArmorRem = Math.max(0, eArmorRem - Math.round(baseSwing * 0.5));
-            } else if (eArmorRem > 0) {
-              blocked = Math.min(eArmorRem, Math.round(baseSwing * 0.32));
+            let dealt = volleyRawTotal;
+            if (eArmorRem > 0) {
+              blocked = Math.min(eArmorRem, Math.round(volleyRawTotal * 0.28));
               eArmorRem = Math.max(0, eArmorRem - blocked);
-              dealt = Math.max(6, baseSwing - blocked);
+              dealt = Math.max(0, volleyRawTotal - blocked);
             }
-            const isCrit = dealt > 0 && Math.random() < 0.28;
-            if (isCrit) dealt = Math.round(dealt * 1.45);
-            eHp = Math.max(0, eHp - dealt);
-            totalDmgDealt += dealt;
+
+            // Critical hit: between 150% and 200% of the maximum effective damage the volley would deal as normal damage
+            const isCrit = dealt > 0 && Math.random() < critChance;
+            if (isCrit) {
+              const critMult = 1.50 + Math.random() * 0.50; // 150% to 200%
+              const maxEffectiveAfterBlock = Math.max(1, volleyMaxEffectiveNormal - blocked);
+              dealt = Math.round(maxEffectiveAfterBlock * critMult);
+            }
+
+            volleyBlockedTotal = blocked;
+            volleyDealtTotal = dealt;
+            eHp = Math.max(0, eHp - volleyDealtTotal);
+            totalDmgDealt += volleyDealtTotal;
+
             turns.push({
               attacker: "player",
-              weapon: pw.name,
-              damageType: pwDamageType,
-              outcome: dealt === 0 ? "blocked" : "hit",
+              weapon: weaponsFiredNames.join(" + "),
+              damageType: hasLaserInVolley ? "laser" : "projectile",
+              outcome: volleyDealtTotal === 0 ? "blocked" : "hit",
               isCrit,
-              blocked,
-              dealt,
+              blocked: volleyBlockedTotal,
+              dealt: volleyDealtTotal,
               pHp,
               eHp
             });
@@ -2839,110 +2931,121 @@
 
         if (eHp <= 0) break;
 
-        // 2) Enemy Turn (level-scaled enemy weapons; missiles fire once at start of combat; armor rolls evolved range + skill bonus)
-        let ew = null;
-        if (r === 1) {
-          const startEnemyMissile = normalizedEnemyWeapons.find(w => w.onceAtStart && !usedOnceEnemyWeapons.has(w.name));
-          if (startEnemyMissile) {
-            ew = startEnemyMissile;
-            usedOnceEnemyWeapons.add(startEnemyMissile.name);
-          }
-        }
-        if (!ew) {
-          ew = fallbackEnemyPool[repEIdx % fallbackEnemyPool.length];
-          repEIdx += 1;
-        }
-        const ewName = ew.name;
-        const enemyDamageType = ew.damageType;
-
-        let plasmaActiveThisTurn = false;
-        if (defStats.plasmaCount > 0 && defStats.plasmaEnergyDrainPerTurn > 0) {
-          if (pEnergyPool >= defStats.plasmaEnergyDrainPerTurn) {
-            pEnergyPool -= defStats.plasmaEnergyDrainPerTurn;
-            plasmaActiveThisTurn = true;
-          }
-        }
-
-        const eHitChance = Math.min(0.92, Math.max(0.68, 0.78 + (enemyPower - playerPower) / Math.max(200, playerPower + enemyPower) * 0.25));
-        if (Math.random() > eHitChance && pHp > 0) {
+        // 2) Enemy Turn: ALL active enemy weapons fire together!
+        if (!eActiveWeapons.length || !eCanAnyWeaponFire) {
           turns.push({
             attacker: "enemy",
-            weapon: ewName,
-            damageType: enemyDamageType,
-            defLabel: enemyDamageType === "laser" ? "escudo de plasma" : "blindagem",
-            plasmaDrained: plasmaActiveThisTurn ? defStats.plasmaEnergyDrainPerTurn : 0,
+            weapon: "Sistemas Esgotados",
+            damageType: "projectile",
             outcome: "miss",
+            isCrit: false,
             blocked: 0,
             dealt: 0,
             pHp,
             eHp
           });
         } else {
-          const hpPacingRatio = Math.max(1, startPlayerHp / Math.max(120, 120 + (state.level - 1) * 35));
-          const baseEnemySwing = Math.max(10, Math.round((ew.dmg * 0.85 + enemyPower * 0.16) * Math.min(1.65, 0.85 + (hpPacingRatio - 1) * 0.35) * (0.90 + Math.random() * 0.30)));
-          const isCrit = Math.random() < 0.24;
-          const grossEnemyDmg = isCrit ? Math.round(baseEnemySwing * 1.45) : baseEnemySwing;
+          let enemyProjGross = 0;
+          let enemyLaserGross = 0;
+          let enemyProjMaxNormal = 0;
+          let enemyLaserMaxNormal = 0;
+          let enemyFiredNames = [];
 
-          let fixedDef = 0;
-          let defLabel = "";
-          if (enemyDamageType === "laser") {
-            fixedDef = plasmaActiveThisTurn ? rollRolledBlock(defStats.plasmaFinalMin, defStats.plasmaFinalMax) : 0;
-            defLabel = plasmaActiveThisTurn ? "escudo de plasma" : "sem escudo de plasma ativo";
+          eActiveWeapons.forEach(ew => {
+            const ewCost = ew.energyCost || 10;
+            if (!enemyInfiniteEnergy && eEnergyPool < ewCost) return;
+            if (!enemyInfiniteEnergy) eEnergyPool = Math.max(0, eEnergyPool - ewCost);
+
+            enemyFiredNames.push(ew.name);
+            const isMissile = !!ew.onceAtStart;
+            const baseEHit = Math.min(0.90, Math.max(0.58, 0.74 + (enemyPower - playerPower) / Math.max(200, playerPower + enemyPower) * 0.25));
+            const eHitChance = isMissile ? Math.min(0.99, baseEHit * 1.5) : baseEHit;
+
+            const ewNormalDmg = Math.max(4, Math.round(ew.dmg * 0.75 + (enemyPower / Math.max(1, eActiveWeapons.length)) * 0.14));
+            if (ew.damageType === "laser") enemyLaserMaxNormal += ewNormalDmg;
+            else enemyProjMaxNormal += ewNormalDmg;
+
+            if (Math.random() <= eHitChance) {
+              if (ew.damageType === "laser") enemyLaserGross += ewNormalDmg;
+              else enemyProjGross += ewNormalDmg;
+            }
+          });
+
+          const totalGross = enemyProjGross + enemyLaserGross;
+          if (!enemyFiredNames.length || totalGross <= 0) {
+            turns.push({
+              attacker: "enemy",
+              weapon: enemyFiredNames.length ? enemyFiredNames.join(" + ") : "Sem Energia",
+              damageType: enemyLaserMaxNormal > 0 ? "laser" : "projectile",
+              defLabel: enemyLaserMaxNormal > 0 ? "escudo de plasma" : "blindagem",
+              plasmaDrained: 0,
+              outcome: "miss",
+              isCrit: false,
+              blocked: 0,
+              dealt: 0,
+              pHp,
+              eHp
+            });
           } else {
-            fixedDef = rollRolledBlock(defStats.plateFinalMin, defStats.plateFinalMax);
-            defLabel = "blindagem";
+            // Check plasma shield energy activation if laser damage incoming
+            let plasmaActiveThisTurn = false;
+            let plasmaDrained = 0;
+            if (enemyLaserGross > 0 && defStats.plasmaCount > 0 && plasmaDurabilityRem > 0 && defStats.plasmaEnergyDrainPerTurn > 0) {
+              if (pEnergyPool >= defStats.plasmaEnergyDrainPerTurn) {
+                pEnergyPool -= defStats.plasmaEnergyDrainPerTurn;
+                plasmaActiveThisTurn = true;
+                plasmaDrained = defStats.plasmaEnergyDrainPerTurn;
+              }
+            }
+
+            // Block projectile damage using plate armor durability pool
+            let projBlocked = 0;
+            if (enemyProjGross > 0 && plateDurabilityRem > 0 && defStats.plateFinalMax > 0) {
+              const rolledPlate = rollRolledBlock(defStats.plateFinalMin, defStats.plateFinalMax);
+              projBlocked = Math.min(enemyProjGross, rolledPlate, plateDurabilityRem);
+              plateDurabilityRem = Math.max(0, plateDurabilityRem - projBlocked);
+            }
+
+            // Block laser damage using plasma shield durability pool
+            let laserBlocked = 0;
+            if (enemyLaserGross > 0 && plasmaActiveThisTurn && plasmaDurabilityRem > 0 && defStats.plasmaFinalMax > 0) {
+              const rolledPlasma = rollRolledBlock(defStats.plasmaFinalMin, defStats.plasmaFinalMax);
+              laserBlocked = Math.min(enemyLaserGross, rolledPlasma, plasmaDurabilityRem);
+              plasmaDurabilityRem = Math.max(0, plasmaDurabilityRem - laserBlocked);
+            }
+
+            const totalBlocked = projBlocked + laserBlocked;
+            let dealt = Math.max(0, totalGross - totalBlocked);
+
+            // Enemy critical hit: 150% to 200% of max effective normal damage
+            const isCrit = dealt > 0 && Math.random() < 0.20;
+            if (isCrit) {
+              const critMult = 1.50 + Math.random() * 0.50;
+              const maxEffNormal = Math.max(1, (enemyProjMaxNormal + enemyLaserMaxNormal) - totalBlocked);
+              dealt = Math.round(maxEffNormal * critMult);
+            }
+
+            pHp = Math.max(0, pHp - dealt);
+            totalDmgTaken += dealt;
+
+            const defLabel = (enemyLaserGross > 0 && enemyProjGross > 0)
+              ? "blindagem e escudo de plasma"
+              : (enemyLaserGross > 0 ? (plasmaActiveThisTurn ? "escudo de plasma" : "escudo sem energia/esgotado") : "blindagem");
+
+            turns.push({
+              attacker: "enemy",
+              weapon: enemyFiredNames.join(" + "),
+              damageType: enemyLaserGross > 0 ? "laser" : "projectile",
+              defLabel,
+              plasmaDrained,
+              outcome: dealt === 0 ? "blocked" : "hit",
+              isCrit,
+              blocked: totalBlocked,
+              dealt,
+              pHp,
+              eHp
+            });
           }
-
-          const blocked = Math.min(grossEnemyDmg, fixedDef);
-          const dealt = Math.max(0, grossEnemyDmg - blocked);
-          pHp = Math.max(0, pHp - dealt);
-          totalDmgTaken += dealt;
-
-          turns.push({
-            attacker: "enemy",
-            weapon: ewName,
-            damageType: enemyDamageType,
-            defLabel,
-            plasmaDrained: plasmaActiveThisTurn ? defStats.plasmaEnergyDrainPerTurn : 0,
-            outcome: dealt === 0 ? "blocked" : "hit",
-            isCrit,
-            blocked,
-            dealt,
-            pHp,
-            eHp
-          });
-        }
-      }
-
-      if (pHp > 0 && eHp > 0) {
-        if (playerPower >= enemyPower) {
-          totalDmgDealt += eHp;
-          eHp = 0;
-          turns.push({
-            attacker: "player",
-            weapon: playerWeapons[0].name,
-            damageType: playerWeapons[0].damageType || "projectile",
-            outcome: "hit",
-            isCrit: true,
-            blocked: 0,
-            dealt: turns.length ? Math.max(10, turns[turns.length - 1].eHp) : startEnemyHp,
-            pHp,
-            eHp: 0
-          });
-        } else {
-          totalDmgTaken += pHp;
-          pHp = 0;
-          turns.push({
-            attacker: "enemy",
-            weapon: typeof enemyWeapons[0] === "string" ? enemyWeapons[0] : enemyWeapons[0].name,
-            damageType: "projectile",
-            outcome: "hit",
-            isCrit: true,
-            blocked: 0,
-            dealt: turns.length ? Math.max(10, turns[turns.length - 1].pHp) : startPlayerHp,
-            pHp: 0,
-            eHp
-          });
         }
       }
 
@@ -2950,13 +3053,25 @@
       const finalEnemyHp = eHp;
       const victory = finalPlayerHp >= 1 && finalEnemyHp <= 0;
 
+      // Compute armor lost from durability consumed so armor stays depleted until repaired
+      const initialTotalDurability = (() => {
+        let tot = 0;
+        state.equippedItems.forEach(eq => {
+          const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
+          if (it && it.type === "armor") tot += getArmorDurabilityPool(it, getItemLevel(it.id));
+        });
+        return tot;
+      })();
+      const durabilityConsumed = Math.max(0, initialTotalDurability - (plateDurabilityRem + plasmaDurabilityRem));
+
       return {
         turns,
         finalPlayerHp,
         finalEnemyHp,
         victory,
-        totalDmgDealt: Math.max(15, totalDmgDealt),
-        totalDmgTaken: Math.max(8, totalDmgTaken),
+        durabilityConsumed,
+        totalDmgDealt: Math.max(0, totalDmgDealt),
+        totalDmgTaken: Math.max(0, totalDmgTaken),
         playerMaxPool: startPlayerHp,
         enemyMaxPool: startEnemyHp
       };
@@ -3157,23 +3272,29 @@
       const st = getComputedStats();
 
       if (choice === "flee") {
+        const dKey = amb.difficulty || "easy";
+        const fullWinXp = dKey === "hard" ? (18 + Math.floor(Math.random() * 3))
+          : dKey === "medium" ? (13 + Math.floor(Math.random() * 3))
+          : (8 + Math.floor(Math.random() * 3));
+        const halfXp = Math.max(1, Math.round(fullWinXp * 0.5));
         const c = Math.round(amb.rewards.credits * 0.5);
         const p = Math.round(amb.rewards.pulsarium * 0.5);
         const s = Math.round(amb.rewards.scrap * 0.5);
         state.credits += c;
         state.pulsarium += p;
         state.scrap += s;
-        // Light escape damage (not auto-repaired!)
+        gainXp(halfXp);
         state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + Math.round(st.maxArmor * 0.12));
         state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 25);
         saveState();
         renderAll();
         showReportModal("Retirada Tática Executada", `
-          <p style="margin-bottom:10px;">Você acionou propulsores de fuga contra <strong>${amb.enemy.name}</strong>, salvando metade da carga.</p>
-          <p style="font-size:12px; color:#ff9e9e; margin-bottom:10px;">Dano sofrido na fuga: -${Math.round(st.maxArmor * 0.12)} Blindagem • +25 Calor (use o botão Consertar no Hangar).</p>
-          <div class="pill credits">Créditos: <strong>+${c}</strong></div>
-          <div class="pill pulsarium">Pulsarium: <strong>+${p}</strong></div>
-          <div class="pill scrap">Sucata: <strong>+${s}</strong></div>
+          <p style="margin-bottom:10px;">Você acionou propulsores de fuga contra <strong>${amb.enemy.name}</strong>, salvando metade dos espólios e metade do XP (itens exclusivos de vitória não vêm na fuga).</p>
+          <p style="font-size:12px; color:#ff9e9e; margin-bottom:10px;">Dano sofrido na fuga: -${Math.round(st.maxArmor * 0.12)} Blindagem • +25 Calor.</p>
+          <div class="pill credits" style="margin-bottom:6px;">Créditos: <strong>+${c}</strong></div>
+          <div class="pill pulsarium" style="margin-bottom:6px;">Pulsarium: <strong>+${p}</strong></div>
+          <div class="pill scrap" style="margin-bottom:6px;">Sucata: <strong>+${s}</strong></div>
+          <div class="pill badge-ok">Experiência (50%): <strong>+${halfXp} XP</strong></div>
         `);
         return;
       }
@@ -3199,11 +3320,11 @@
       const dmgDealt = simData.totalDmgDealt;
       const dmgTaken = simData.totalDmgTaken;
 
-      // Apply persistent damage (REQ 4: NOT auto repaired)
-      const armorAbsorbed = Math.min(st.curArmor, Math.round(dmgTaken * 0.65));
+      // Armor durability consumed stays depleted until repaired; energy recharges after combat
+      const armorAbsorbed = Math.max(simData.durabilityConsumed || 0, Math.min(st.curArmor, Math.round(dmgTaken * 0.65)));
       state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + armorAbsorbed);
-      state.mechCondition.hpLost = victory ? Math.min(st.maxHp - 1, Math.max(0, st.maxHp - simData.finalPlayerHp)) : st.maxHp;
-      state.mechCondition.energyLost = Math.min(st.maxEnergy, state.mechCondition.energyLost + 24);
+      state.mechCondition.hpLost = Math.min(st.maxHp, Math.max(0, st.maxHp - simData.finalPlayerHp));
+      state.mechCondition.energyLost = 0;
       state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 34);
 
       let doubleCredits = 0;
@@ -3213,7 +3334,10 @@
       if (victory) {
         doubleCredits = amb.rewards.credits * 2;
         state.credits += doubleCredits;
-        xpGained = 65 + state.level * 8;
+        const dKey = amb.difficulty || "easy";
+        xpGained = dKey === "hard" ? (18 + Math.floor(Math.random() * 3))
+          : dKey === "medium" ? (13 + Math.floor(Math.random() * 3))
+          : (8 + Math.floor(Math.random() * 3));
         gainXp(xpGained);
 
         const rollBonus = Math.random();
@@ -3370,18 +3494,19 @@
         enemyMaxPool: ePool,
         enemyArmor: opp.mechDef.baseArmor,
         enemyPower: opp.power,
-        enemyWeapons: getLevelAppropriateWeaponsForLevel(opp.level)
+        enemyWeapons: getLevelAppropriateWeaponsForLevel(opp.level),
+        enemyInfiniteEnergy: false
       });
 
       const win = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
       const dmgDealt = simData.totalDmgDealt;
       const dmgTaken = simData.totalDmgTaken;
 
-      // Persistent damage (REQ 4)
-      const armorAbs = Math.min(st.curArmor, Math.round(dmgTaken * 0.6));
+      // Armor durability consumed stays depleted until repaired; energy recharges after combat
+      const armorAbs = Math.max(simData.durabilityConsumed || 0, Math.min(st.curArmor, Math.round(dmgTaken * 0.6)));
       state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + armorAbs);
-      state.mechCondition.hpLost = win ? Math.min(st.maxHp - 1, Math.max(0, st.maxHp - simData.finalPlayerHp)) : st.maxHp;
-      state.mechCondition.energyLost = Math.min(st.maxEnergy, state.mechCondition.energyLost + 20);
+      state.mechCondition.hpLost = Math.min(st.maxHp, Math.max(0, st.maxHp - simData.finalPlayerHp));
+      state.mechCondition.energyLost = 0;
       state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 30);
 
       let pulsariumDelta = 0;
@@ -3393,14 +3518,24 @@
         }
       }
 
+      const isTie = (simData.finalPlayerHp >= 1 && simData.finalEnemyHp >= 1);
+      const lvlDiff = state.level - opp.level;
       let lootedCredits = 0;
-      let xpGained = 0;
+      let xpDelta = 0;
       if (win) {
         const cap = 1000 + state.level * 10;
         lootedCredits = Math.min(cap, Math.round(opp.hiddenCredits * 0.08));
         state.credits += lootedCredits;
-        xpGained = 50 + opp.level * 6;
-        gainXp(xpGained);
+        if (lvlDiff >= 3) {
+          xpDelta = -(1 + 3 * lvlDiff);
+          state.xp = Math.max(0, (state.xp || 0) + xpDelta);
+        } else {
+          xpDelta = 1 + 2; // 1 XP base + 2 XP for victory within <=2 level diff
+          gainXp(xpDelta);
+        }
+      } else if (isTie) {
+        xpDelta = Math.abs(lvlDiff) <= 2 ? (1 + 1) : 1;
+        gainXp(xpDelta);
       }
 
       saveState();
@@ -3430,7 +3565,25 @@
                   <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff9e9e;">${dmgTaken}</div></div>
                   <div class="reward-card rc-credits"><div class="rc-label">💰 Pilhagem (8%)</div><div class="rc-val">+${lootedCredits} cr</div></div>
                   ${pulsariumDelta > 0 ? `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Aposta Vencida</div><div class="rc-val">+${pulsariumDelta} Pul</div></div>` : ""}
-                  <div class="reward-card"><div class="rc-label">⭐ Experiência</div><div class="rc-val" style="color:#6ee7b7;">+${xpGained} XP</div></div>
+                  <div class="reward-card"><div class="rc-label">⭐ Experiência</div><div class="rc-val" style="color:#6ee7b7;">${xpDelta >= 0 ? "+" : ""}${xpDelta} XP</div></div>
+                </div>
+              </div>
+            `);
+          } else if (isTie) {
+            showReportModal("⚖ Empate Técnico na Arena PVP!", `
+              <div class="summary-hero-win" style="border-color:#f6c453;">
+                <div style="display:grid; grid-template-columns:145px 1fr; gap:16px; align-items:center;">
+                  <img src="${opp.img}" style="width:145px; height:145px; object-fit:cover; border-radius:10px; border:2px solid #f6c453;" />
+                  <div>
+                    <span class="badge" style="margin-bottom:6px; font-size:12px;">EMPATE • REATORES ESGOTADOS</span>
+                    <h3 style="color:#ffd166; margin-bottom:4px; font-size:18px;">Empate contra ${opp.name}</h3>
+                    <p style="font-size:13px; color:#d2dce8;">Ambos os pilotos ficaram sem energia ou munição ainda com integridade ativa.</p>
+                  </div>
+                </div>
+                <div class="reward-grid">
+                  <div class="reward-card rc-dmg"><div class="rc-label">💥 Dano Causado</div><div class="rc-val">${dmgDealt}</div></div>
+                  <div class="reward-card"><div class="rc-label">🛡 Dano Sofrido</div><div class="rc-val" style="color:#ff9e9e;">${dmgTaken}</div></div>
+                  <div class="reward-card"><div class="rc-label">⭐ Experiência</div><div class="rc-val" style="color:#6ee7b7;">+${xpDelta} XP</div></div>
                 </div>
               </div>
             `);
@@ -3746,7 +3899,7 @@
       // Apply 10% per hour regen
       applyHourlyRegen(hours);
 
-      const basePay = hours * (15 * state.level);
+      const basePay = getWorkPayWithHourlyBonus(hours, state.level);
       state.credits += basePay;
 
       // RPG short story + modest bonus (credits, scrap, or pulsarium)
@@ -3803,10 +3956,20 @@
       alert(`Saque realizado: +${net} créditos (taxa de ${fee} créditos retida pelo agiota).`);
     }
 
+    function getXpRequiredForNextLevel(lvl) {
+      const n = Math.max(1, parseInt(lvl || 1, 10));
+      const table = { 1: 20, 2: 40, 3: 70, 4: 100, 5: 150, 6: 200 };
+      if (table[n]) return table[n];
+      // From level 7 onwards (n >= 7): 300 for lvl 7->8, 400 for 8->9, 500 for 9->10...
+      return 300 + (n - 7) * 100;
+    }
+
     function gainXp(amount) {
-      state.xp += amount;
-      while (state.xp >= state.level * 100) {
-        state.xp -= state.level * 100;
+      const delta = parseInt(amount || 0, 10);
+      if (isNaN(delta) || delta === 0) return;
+      state.xp = Math.max(0, (state.xp || 0) + delta);
+      while (state.xp >= getXpRequiredForNextLevel(state.level)) {
+        state.xp -= getXpRequiredForNextLevel(state.level);
         state.level += 1;
       }
     }
@@ -3825,6 +3988,88 @@
       renderAll();
     }
 
+
+    let selectedMissionFaction = "rebel";
+    let selectedMissionDifficulty = "easy"; // "easy" (50%), "medium" (75%), "hard" (100%)
+
+    function selectMissionFactionCard(fac) {
+      selectedMissionFaction = fac;
+      renderAll();
+    }
+
+    function setMissionDifficulty(diff) {
+      selectedMissionDifficulty = diff;
+      renderAll();
+    }
+
+    function getMillisUntilNext1230BRT() {
+      // Brasília is UTC-3. Current UTC time + (-3h) gives BRT wall clock.
+      const nowUtc = new Date();
+      const brtNow = new Date(nowUtc.getTime() - 3 * 3600 * 1000);
+      const targetBrt = new Date(Date.UTC(brtNow.getUTCFullYear(), brtNow.getUTCMonth(), brtNow.getUTCDate(), 12, 30, 0, 0));
+      if (brtNow.getTime() >= targetBrt.getTime()) {
+        targetBrt.setUTCDate(targetBrt.getUTCDate() + 1);
+      }
+      const targetUtcMs = targetBrt.getTime() + 3 * 3600 * 1000;
+      return Math.max(0, targetUtcMs - nowUtc.getTime());
+    }
+
+    function checkAndHandleDaily1230Reset() {
+      if (!state) return;
+      const nowUtc = new Date();
+      const brtNow = new Date(nowUtc.getTime() - 3 * 3600 * 1000);
+      const targetTodayBrt = new Date(Date.UTC(brtNow.getUTCFullYear(), brtNow.getUTCMonth(), brtNow.getUTCDate(), 12, 30, 0, 0));
+      const lastResetSlotMs = brtNow.getTime() >= targetTodayBrt.getTime()
+        ? targetTodayBrt.getTime()
+        : (targetTodayBrt.getTime() - 24 * 3600 * 1000);
+      if ((state.lastMissionResetSlotMs || 0) < lastResetSlotMs) {
+        state.lastMissionResetSlotMs = lastResetSlotMs;
+        state.missionsToday = 0;
+        saveState();
+      }
+    }
+
+    function forceCloseDynamicCombat() {
+      if (activeCombatSession && activeCombatSession.timer) {
+        clearInterval(activeCombatSession.timer);
+      }
+      activeCombatSession = null;
+      document.getElementById("dynamicCombatModal").classList.remove("open");
+    }
+
+    function cancelActiveWorkShift() {
+      if (!state.activeWork) return;
+      const startMs = state.activeWork.startTs || (state.activeWork.endTs - state.activeWork.hours * 3600 * 1000);
+      const elapsedHours = Math.max(0, Math.min(state.activeWork.hours, Math.floor((Date.now() - startMs) / (3600 * 1000))));
+      state.activeWork = null;
+      const earnedWithoutBonus = elapsedHours * (15 * state.level);
+      state.credits += earnedWithoutBonus;
+      if (elapsedHours > 0) {
+        applyHourlyRegen(elapsedHours);
+      }
+      saveState();
+      renderAll();
+      showReportModal("⚒ Turno de Trabalho Cancelado", `
+        <p style="margin-bottom:10px;">Você encerrou o turno antecipadamente, sem bônus extra de conclusão.</p>
+        <div class="pill credits" style="margin-bottom:6px;">Horas trabalhadas: <strong>${elapsedHours}h</strong></div>
+        <div class="pill credits">Valor recebido (sem bônus): <strong>+${earnedWithoutBonus} Créditos</strong></div>
+      `);
+    }
+
+    // Global mouseover/mousemove item detector so hovering any item anywhere shows its image & stats popup
+    document.addEventListener("mouseover", function(e) {
+      const target = e.target && e.target.closest ? e.target.closest("[data-item-id]") : null;
+      if (target && target.dataset.itemId) {
+        showShopItemHover(target.dataset.itemId);
+      }
+    });
+    document.addEventListener("mouseout", function(e) {
+      const target = e.target && e.target.closest ? e.target.closest("[data-item-id]") : null;
+      if (target) {
+        hideShopItemHover();
+      }
+    });
+
     /* =========================================================================
        RENDERING
     ========================================================================= */
@@ -3838,7 +4083,17 @@
 
 
     setInterval(() => {
-      if (!state || !state.activeMission) return;
+      if (!state) return;
+      checkAndHandleDaily1230Reset();
+      const remResetMs = getMillisUntilNext1230BRT();
+      const rSec = Math.floor(remResetMs / 1000);
+      const rh = String(Math.floor(rSec / 3600)).padStart(2, "0");
+      const rm = String(Math.floor((rSec % 3600) / 60)).padStart(2, "0");
+      const rs = String(rSec % 60).padStart(2, "0");
+      const resetEl = document.getElementById("missionResetCountdown");
+      if (resetEl) resetEl.textContent = `${rh}:${rm}:${rs}`;
+
+      if (!state.activeMission) return;
       const remSec = Math.max(0, Math.ceil((state.activeMission.endTs - Date.now()) / 1000));
       const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
       const ss = String(remSec % 60).padStart(2, "0");
@@ -3998,7 +4253,7 @@
       document.getElementById("topPilotName").textContent = state.username;
       document.getElementById("topFactionLabel").textContent = factionNames[state.faction];
       document.getElementById("topLevel").textContent = state.level;
-      document.getElementById("topXp").textContent = `${state.xp}/${state.level * 100}`;
+      document.getElementById("topXp").textContent = `${state.xp}/${getXpRequiredForNextLevel(state.level)}`;
       document.getElementById("topCredits").textContent = state.credits.toLocaleString("pt-BR");
       document.getElementById("topPulsarium").textContent = state.pulsarium.toLocaleString("pt-BR");
       document.getElementById("topScrap").textContent = state.scrap.toLocaleString("pt-BR");
@@ -4400,7 +4655,38 @@
       }).join("") + `</div>`;
     }
 
+
+    function syncFactionCardAssets() {
+      const pairs = [
+        { id: "factionCardImg_rebel", base: "./assets/asset-escudo-irmandade" },
+        { id: "factionCardImg_order", base: "./assets/asset-escudo-ordem" }
+      ];
+      pairs.forEach(p => {
+        const el = document.getElementById(p.id);
+        if (!el) return;
+        const exts = [".png", ".jpg", ".jpeg", ".webp"];
+        const candidates = exts.map(ext => p.base + ext);
+        el.dataset.extQueue = JSON.stringify(candidates);
+        el.dataset.extStep = "0";
+        el.onerror = function() {
+          let queue = [];
+          try { queue = JSON.parse(this.dataset.extQueue || "[]"); } catch (e) {}
+          const nextStep = parseInt(this.dataset.extStep || "0", 10) + 1;
+          if (nextStep < queue.length) {
+            this.dataset.extStep = String(nextStep);
+            this.src = queue[nextStep];
+          } else {
+            this.onerror = null;
+          }
+        };
+        if (!el.getAttribute("src") || el.getAttribute("src").startsWith("image_generation_content/")) {
+          el.src = candidates[0];
+        }
+      });
+    }
+
     function renderMissions(st) {
+      syncFactionCardAssets();
       document.getElementById("missionsUsedCount").textContent = state.missionsToday;
 
       // Active Mission Live Countdown Timer
@@ -4464,8 +4750,18 @@
         ambBox.style.display = "none";
       }
 
-      // 8 Faction Missions Catalog
-      document.getElementById("missionsCatalogGrid").innerHTML = MISSIONS_DATA.map(m => {
+      document.querySelectorAll("#missionDifficultyButtons button").forEach(b => b.classList.remove("btn-primary"));
+      const activeDiffBtn = document.getElementById("diffBtn_" + (selectedMissionDifficulty || "easy"));
+      if (activeDiffBtn) activeDiffBtn.classList.add("btn-primary");
+
+      const rebCard = document.getElementById("factionCard_rebel");
+      const ordCard = document.getElementById("factionCard_order");
+      if (rebCard) rebCard.style.boxShadow = selectedMissionFaction === "rebel" ? "0 0 18px rgba(224,72,72,0.55)" : "none";
+      if (ordCard) ordCard.style.boxShadow = selectedMissionFaction === "order" ? "0 0 18px rgba(59,130,246,0.55)" : "none";
+
+      // Faction Missions Catalog filtered by selected faction card
+      const factionMissions = MISSIONS_DATA.filter(m => m.faction === selectedMissionFaction);
+      document.getElementById("missionsCatalogGrid").innerHTML = factionMissions.map(m => {
         const isRebel = m.faction === "rebel";
         const previewCr = Math.round((m.baseCredits + m.baseCredits * state.level * 0.30) * (m.specialty === "créditos" ? 1.45 : 1));
         const previewPul = Math.max(1, Math.round(m.basePulsarium * 0.60 * (m.specialty === "pulsarium" ? 1.50 : 1)));
@@ -4620,10 +4916,8 @@
       typesToProcess.forEach(t => {
         const byType = pool.filter(i => i.type === t).sort((a, b) => a.reqLevel - b.reqLevel);
         if (!byType.length) return;
-        const unlocked = byType.filter(i => i.reqLevel <= pilotLvl);
-        const curItem = unlocked.length ? unlocked[unlocked.length - 1] : byType[0];
+        byType.filter(i => i.reqLevel <= pilotLvl).forEach(i => selectedIds.add(i.id));
         const nextItem = byType.find(i => i.reqLevel > pilotLvl) || null;
-        if (curItem) selectedIds.add(curItem.id);
         if (nextItem) selectedIds.add(nextItem.id);
       });
 
@@ -4736,6 +5030,12 @@
       }).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhuma peça sobressalente no inventário para venda.</p>`;
     }
 
+    function getWorkPayWithHourlyBonus(hours, level) {
+      const extraHours = Math.max(0, hours - 1);
+      const bonusMult = 1 + extraHours * 0.01;
+      return Math.round(hours * 15 * level * bonusMult);
+    }
+
     function renderWork() {
       const box = document.getElementById("workStatusArea");
       if (state.activeWork) {
@@ -4744,15 +5044,20 @@
           <div style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:14px;">
             <strong>Turno de ${state.activeWork.hours}h em andamento</strong>
             <p style="font-size:12px; color:var(--text-muted); margin:4px 0 10px;">Tempo restante: ${Math.floor(remSec / 60)}m ${remSec % 60}s</p>
-            <button class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimWorkShift()">
-              ${remSec > 0 ? "Trabalhando..." : "Receber Pagamento & Relatório"}
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-primary" ${remSec > 0 ? "disabled" : ""} onclick="claimWorkShift()">
+                ${remSec > 0 ? "Trabalhando..." : "Receber Pagamento & Relatório"}
+              </button>
+              <button class="btn-danger" onclick="cancelActiveWorkShift()">Cancelar Trabalho (Receber Horas Feitas s/ Bônus)</button>
+            </div>
           </div>
         `;
       } else {
-        const optionsHtml = Array.from({ length: 24 }, (_, i) => i + 1).map(h =>
-          `<option value="${h}">${h} hora${h > 1 ? "s" : ""} — Pagamento: ${h * 15 * state.level} cr (+${Math.min(100, h * 10)}% Regen)</option>`
-        ).join("");
+        const optionsHtml = Array.from({ length: 24 }, (_, i) => i + 1).map(h => {
+          const pay = getWorkPayWithHourlyBonus(h, state.level);
+          const bonusPct = Math.max(0, (h - 1) * 1);
+          return `<option value="${h}">${h} hora${h > 1 ? "s" : ""} — Pagamento: ${pay} cr (+${bonusPct}% Bônus Hora • +${Math.min(100, h * 10)}% Regen)</option>`;
+        }).join("");
         box.innerHTML = `
           <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
             <label style="font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px; min-width:260px;">
