@@ -973,7 +973,7 @@
           <span>Arena de Combate PVP — Disputa de Glória &amp; Pilhagem</span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button class="btn-primary" onclick="openArenaRankingModal()">🏆 Rank dos Melhores da Arena</button>
-            <button onclick="rerollArenaOpponents()">🔄 Buscar Novos Adversários</button>
+            <button onclick="rerollArenaOpponents(false, 'gte')">🔄 Nível ≥ Atual (10 cr)</button>
             <button class="btn-test" onclick="testRefillArenaAp()">[Teste] Recarregar 10 PA</button>
           </div>
         </div>
@@ -992,6 +992,24 @@
               Limite máx.:
               <input type="number" id="arenaBetMaxInput" min="1" max="500" style="width:76px; padding:5px;" onchange="saveArenaBetConfig()" /> Pulsarium
             </label>
+          </div>
+        </div>
+
+        <!-- Advanced Arena Search Bar (10 Credits = Level >= | 10 Pulsarium = Exact Level / Up To Level Limit / Combat Power) -->
+        <div id="arenaSearchFiltersPanel" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13px; color:#ffd166;">🔎 Central de Busca Avançada de Adversários</strong>
+            <span style="font-size:11px; color:var(--text-muted);">Nível ≥ Atual: <strong>10 Créditos</strong> • Filtro Exato / Limite Nível / Poder: <strong style="color:var(--pulsarium);">10 Pulsarium</strong></span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="arenaSearchModeSelect" style="width:auto; min-width:210px; padding:7px 10px;" onchange="updateArenaSearchInputVisibility()">
+              <option value="gte">Nível Igual ou Superior (10 Créditos)</option>
+              <option value="exact">Número Exato de Nível (10 Pulsarium)</option>
+              <option value="up_to_level">Até o Limite de Nível (10 Pulsarium)</option>
+              <option value="by_power">Por Poder de Combate (10 Pulsarium)</option>
+            </select>
+            <input type="number" id="arenaSearchValueInput" min="1" placeholder="Valor do filtro" style="width:140px; padding:7px 10px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff; font-size:13px;" />
+            <button class="btn-primary" id="arenaExecuteSearchBtn" onclick="executeArenaFilteredSearch()">🔎 Buscar Adversários</button>
           </div>
         </div>
 
@@ -1362,9 +1380,9 @@
           order: "./mech/pesado/mech-pesado-ordem.png"
         },
         leve_evo_3: {
-          neutral: "./mech/leve/mach-leve-evo-3.jpg",
-          rebel: "./mech/leve/mach-leve-evo-3-rebelde.jpg",
-          order: "./mech/leve/mach-leve-evo-3-ordem.jpg"
+          neutral: "./mech/leve/mech-leve-evo-3.jpg",
+          rebel: "./mech/leve/mech-leve-evo-3-rebelde.jpg",
+          order: "./mech/leve/mech-leve-evo-3-ordem.jpg"
         },
         medio_evo_3: {
           neutral: "./mech/medio/mech-medio-evo-3.webp",
@@ -3432,12 +3450,75 @@
     /* =========================================================================
        REQ 3, 6, 7, 21: ARENA PVP
     ========================================================================= */
-    function rerollArenaOpponents(silent) {
-      const roster = ensureGlobalServerRoster();
-      const now = Date.now();
-      const sixHoursMs = 6 * 3600 * 1000;
-      const pool = roster;
+    function updateArenaSearchInputVisibility() {
+      const modeEl = document.getElementById("arenaSearchModeSelect");
+      const valEl = document.getElementById("arenaSearchValueInput");
+      if (!modeEl || !valEl || !state) return;
       const st = getComputedStats();
+      const mode = modeEl.value;
+      if (mode === "gte") {
+        valEl.placeholder = `Nível ≥ ${state.level}`;
+        valEl.value = "";
+      } else if (mode === "exact") {
+        valEl.placeholder = "Nível exato";
+        if (!valEl.value) valEl.value = String(state.level);
+      } else if (mode === "up_to_level") {
+        valEl.placeholder = "Limite de nível";
+        if (!valEl.value) valEl.value = String(state.level);
+      } else if (mode === "by_power") {
+        valEl.placeholder = "Poder alvo";
+        if (!valEl.value) valEl.value = String(st.combatPower);
+      }
+    }
+
+    function executeArenaFilteredSearch() {
+      const modeEl = document.getElementById("arenaSearchModeSelect");
+      const valEl = document.getElementById("arenaSearchValueInput");
+      const mode = modeEl ? modeEl.value : "gte";
+      const rawVal = valEl ? parseInt(valEl.value || "0", 10) : 0;
+      rerollArenaOpponents(false, mode, rawVal);
+    }
+
+    function rerollArenaOpponents(silent, searchMode = "gte", filterValue = 0) {
+      const roster = ensureGlobalServerRoster();
+      const st = getComputedStats();
+      const mode = searchMode || "gte";
+      const usesPulsarium = (mode === "exact" || mode === "up_to_level" || mode === "by_power");
+
+      if (!silent) {
+        if (usesPulsarium) {
+          if ((state.pulsarium || 0) < 10) {
+            return alert("Pulsarium insuficiente para esta busca avançada! São necessários 10 Pulsarium.");
+          }
+          state.pulsarium -= 10;
+        } else {
+          if ((state.credits || 0) < 10) {
+            return alert("Créditos insuficientes para buscar adversários! São necessários 10 Créditos.");
+          }
+          state.credits -= 10;
+        }
+        saveState();
+      }
+
+      let pool = [...roster];
+      if (mode === "gte") {
+        const minLvl = filterValue > 0 ? filterValue : state.level;
+        const matched = pool.filter(p => p.level >= minLvl);
+        pool = matched.length ? matched : [...pool].sort((a, b) => b.level - a.level);
+      } else if (mode === "exact") {
+        const targetLvl = Math.max(1, filterValue || state.level);
+        const matched = pool.filter(p => p.level === targetLvl);
+        pool = matched.length ? matched : [...pool].sort((a, b) => Math.abs(a.level - targetLvl) - Math.abs(b.level - targetLvl));
+      } else if (mode === "up_to_level") {
+        const maxLvl = Math.max(1, filterValue || state.level);
+        const matched = pool.filter(p => p.level <= maxLvl);
+        pool = matched.length ? matched : [...pool].sort((a, b) => a.level - b.level);
+      } else if (mode === "by_power") {
+        const targetPwr = Math.max(1, filterValue || st.combatPower);
+        const sortedByDiff = [...pool].sort((a, b) => Math.abs(a.power - targetPwr) - Math.abs(b.power - targetPwr));
+        pool = sortedByDiff.slice(0, 15);
+      }
+
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
 
       arenaOpponentsCache = Array.from({ length: 3 }, (_, idx) => {
@@ -4217,8 +4298,77 @@
       return globalServerRosterCache;
     }
 
+    let globalRankPage = 1;
+    let globalRankSearchQuery = "";
+
+    function computePilotPowerFromSavedState(pState) {
+      const mDef = MECH_CATALOG.find(x => x.id === pState.equippedMechId) || MECH_CATALOG[0];
+      const sk = pState.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1, structuralReinforcement: 1 };
+      let bonusArmor = 0, totalDmg = 0;
+      (pState.equippedItems || []).forEach(eq => {
+        const it = ITEM_CATALOG.find(i => i.id === eq.itemId);
+        if (!it) return;
+        const lvl = (pState.itemLevels && pState.itemLevels[it.id]) || 1;
+        const sc = getScaledItemValues(it, lvl);
+        if (sc.armorBonus) bonusArmor += sc.armorBonus;
+        if (sc.dmg) totalDmg += sc.dmg;
+      });
+      const gunMult = 1 + ((sk.gunnery || 1) - 1) * 0.008;
+      const armMult = 1 + ((sk.armorMastery || 1) - 1) * 0.008;
+      const tacMult = 1 + ((sk.tactics || 1) - 1) * 0.005;
+      const structMult = 1 + ((sk.structuralReinforcement || 1) - 1) * 0.01;
+      const levelHpBonus = Math.max(0, ((pState.level || 1) - 1) * 100);
+      const maxHp = Math.round((mDef.baseHp + levelHpBonus) * structMult);
+      const maxArmor = Math.round((mDef.baseArmor + bonusArmor) * armMult);
+      return Math.round((totalDmg * gunMult * 1.45) + (maxArmor * 0.45) + (maxHp * 0.35) + (mDef.speed * 2.5 * tacMult));
+    }
+
+    function getAllRegisteredSavedPilots(excludeUsername) {
+      const registered = [];
+      const seenNames = new Set();
+      if (excludeUsername) seenNames.add(excludeUsername.toLowerCase());
+
+      Object.keys(localStorage).forEach(k => {
+        if (!k.startsWith("acocalor_v11_user_")) return;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          if (!parsed || !parsed.username) return;
+          const lower = parsed.username.toLowerCase();
+          if (seenNames.has(lower)) return;
+          seenNames.add(lower);
+
+          const mDef = MECH_CATALOG.find(x => x.id === parsed.equippedMechId) || MECH_CATALOG[0];
+          const fac = parsed.faction || "neutral";
+          const aStats = parsed.arenaStats || { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+          registered.push({
+            id: "reg_pilot_" + encodeURIComponent(parsed.username),
+            isPlayer: false,
+            isRegisteredAccount: true,
+            name: parsed.username,
+            level: parsed.level || 1,
+            faction: fac,
+            mechId: mDef.id,
+            mechName: mDef.name,
+            mechImg: (ASSETS.mechs[mDef.id] && (ASSETS.mechs[mDef.id][fac] || ASSETS.mechs[mDef.id].neutral)) || ASSETS.mechs.leve.neutral,
+            wins: aStats.wins || 0,
+            losses: aStats.losses || 0,
+            ties: aStats.ties || 0,
+            dmgDealt: aStats.totalDmgDealt || 0,
+            dmgTaken: aStats.totalDmgTaken || 0,
+            credNet: aStats.creditsNet || 0,
+            pulNet: aStats.pulsariumNet || 0,
+            skills: Object.assign({ gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1, structuralReinforcement: 1 }, parsed.skills || {}),
+            power: computePilotPowerFromSavedState(parsed),
+            lastAttackedTs: 0
+          });
+        } catch (e) {}
+      });
+      return registered;
+    }
+
     function getAllGlobalPilotsIncludingPlayer() {
       const roster = ensureGlobalServerRoster();
+      const registeredOthers = getAllRegisteredSavedPilots(state.username);
       const st = getComputedStats();
       const aStats = state.arenaStats || { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
       const playerEntry = {
@@ -4240,7 +4390,9 @@
         skills: Object.assign({}, state.skills),
         power: st.combatPower
       };
-      return [playerEntry, ...roster];
+      const usedNames = new Set([playerEntry.name.toLowerCase(), ...registeredOthers.map(r => r.name.toLowerCase())]);
+      const filteredRoster = roster.filter(r => !usedNames.has(r.name.toLowerCase()));
+      return [playerEntry, ...registeredOthers, ...filteredRoster];
     }
 
     function getFactionLogoSrc(faction) {
@@ -4378,7 +4530,19 @@
 
     function setGlobalRankTab(tabKey) {
       activeGlobalRankTab = tabKey;
+      globalRankPage = 1;
       openArenaRankingModal();
+    }
+
+    function changeGlobalRankPage(delta) {
+      globalRankPage = Math.max(1, globalRankPage + delta);
+      openArenaRankingModal();
+    }
+
+    function onGlobalRankSearchInput(val) {
+      globalRankSearchQuery = val || "";
+      globalRankPage = 1;
+      openArenaRankingModal(true);
     }
 
     let arenaLeaderboardPilots = [];
@@ -4413,7 +4577,7 @@
       return [me, ...arenaLeaderboardPilots].sort((a, b) => b.power - a.power);
     }
 
-    function openArenaRankingModal() {
+    function openArenaRankingModal(preserveSearchFocus) {
       const allPilots = getAllGlobalPilotsIncludingPlayer();
       let sorted = [];
       if (activeGlobalRankTab === "level") {
@@ -4428,6 +4592,32 @@
         });
       }
 
+      // Preserve true global rank position before filtering by name
+      const rankedWithGlobalPos = sorted.map((p, i) => Object.assign({}, p, { globalPos: i + 1 }));
+      const q = (globalRankSearchQuery || "").trim().toLowerCase();
+      const filteredList = q
+        ? rankedWithGlobalPos.filter(p => p.name.toLowerCase().includes(q))
+        : rankedWithGlobalPos;
+
+      const pageSize = 100;
+      const totalItems = filteredList.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if (globalRankPage > totalPages) globalRankPage = totalPages;
+      if (globalRankPage < 1) globalRankPage = 1;
+      const startIdx = (globalRankPage - 1) * pageSize;
+      const endIdx = Math.min(totalItems, startIdx + pageSize);
+      const pageSlice = filteredList.slice(startIdx, endIdx);
+
+      const escapedQuery = (globalRankSearchQuery || "").replace(/"/g, "&quot;");
+      const searchBarHtml = `
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+          <input type="text" id="globalRankSearchInput" value="${escapedQuery}" oninput="onGlobalRankSearchInput(this.value)"
+            placeholder="🔍 Buscar piloto cadastrado pelo nome..."
+            style="flex:1; min-width:210px; padding:8px 11px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff; font-size:13px;" />
+          ${q ? `<button onclick="onGlobalRankSearchInput('')">Limpar</button>` : ""}
+        </div>
+      `;
+
       const tabsHtml = `
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
           <button class="${activeGlobalRankTab === "winrate" ? "btn-primary" : ""}" onclick="setGlobalRankTab('winrate')">🏅 Taxa de Vitórias</button>
@@ -4436,8 +4626,20 @@
         </div>
       `;
 
-      const rowsHtml = sorted.slice(0, 35).map((p, idx) => {
-        const pos = idx + 1;
+      const paginationControlsHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:12px;">
+          <span style="color:var(--text-muted);">
+            Exibindo <strong>${totalItems ? (startIdx + 1) : 0}–${endIdx}</strong> de <strong>${totalItems}</strong> pilotos (Página <strong>${globalRankPage}/${totalPages}</strong>)
+          </span>
+          <div style="display:flex; gap:6px;">
+            <button ${globalRankPage <= 1 ? "disabled" : ""} onclick="changeGlobalRankPage(-1)">◀ 100 Anteriores</button>
+            <button class="btn-primary" ${globalRankPage >= totalPages ? "disabled" : ""} onclick="changeGlobalRankPage(1)">Próximos 100 ▶</button>
+          </div>
+        </div>
+      `;
+
+      const rowsHtml = pageSlice.length ? pageSlice.map((p) => {
+        const pos = p.globalPos;
         const winScore = Number(((p.wins || 0) - (p.losses || 0) + 0.5 * (p.ties || 0)).toFixed(1));
         const logoSrc = getFactionLogoSrc(p.faction);
         const logoHtml = logoSrc
@@ -4478,10 +4680,17 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:13px;">Nenhum piloto encontrado com esse nome.</div>`;
 
-      document.getElementById("arenaTopPilotsList").innerHTML = tabsHtml + rowsHtml;
+      document.getElementById("arenaTopPilotsList").innerHTML = searchBarHtml + tabsHtml + paginationControlsHtml + rowsHtml + (totalPages > 1 ? paginationControlsHtml : "");
       document.getElementById("arenaRankingModal").classList.add("open");
+      if (preserveSearchFocus) {
+        const inp = document.getElementById("globalRankSearchInput");
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        }
+      }
     }
 
     function closeArenaRankingModal() {
