@@ -3439,21 +3439,14 @@
       const eligibleRoster = roster.filter(p => (now - (p.lastAttackedTs || 0)) >= sixHoursMs);
       const pool = eligibleRoster.length >= 3 ? eligibleRoster : roster;
       const st = getComputedStats();
-
       const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
       arenaOpponentsCache = Array.from({ length: 3 }, (_, idx) => {
         const baseP = shuffled[idx % shuffled.length];
         const oppLvl = baseP ? baseP.level : Math.max(1, state.level + (idx - 1));
         const mechDef = baseP ? (MECH_CATALOG.find(m => m.id === baseP.mechId) || MECH_CATALOG[0]) : MECH_CATALOG[0];
-        const oppPower = baseP ? baseP.power : Math.round(st.combatPower * (0.85 + idx * 0.12));
-        const oppSkills = baseP ? baseP.skills : { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 };
-        const oppName = baseP ? baseP.name : `Piloto_${idx + 1}`;
-        const oppImg = baseP ? baseP.mechImg : ASSETS.mechs[mechDef.id].neutral;
-        if (false) {
-        const oppLvl = Math.max(1, state.level + (idx - 1));
-        const mechDef = MECH_CATALOG[Math.min(MECH_CATALOG.length - 1, Math.floor(oppLvl / 5))];
-        const oppPower = Math.round(st.combatPower * (0.82 + idx * 0.16 + Math.random() * 0.1));
-        const oppSkills = {
+        const oppPower = baseP ? baseP.power : Math.round(st.combatPower * (0.82 + idx * 0.16 + Math.random() * 0.1));
+        const oppSkills = baseP ? baseP.skills : {
           gunnery: Math.max(1, oppLvl),
           armorMastery: Math.max(1, Math.ceil(oppLvl * 0.9)),
           thermalControl: Math.max(1, Math.ceil(oppLvl * 0.85)),
@@ -3461,12 +3454,10 @@
         };
         const betAccepted = Math.random() > 0.35;
         const maxBet = betAccepted ? Math.max(3, Math.round(4 + oppLvl * 1.5)) : 0;
-        // Hidden credits pool (REQ 6: NOT displayed on card!)
         const hiddenCredits = Math.random() < 0.25 ? Math.round(4500 + oppLvl * 900) : Math.round(450 + oppLvl * 120);
-        }
         return {
           id: baseP ? baseP.id : ("opp_" + idx + "_" + Date.now()),
-          name: oppName,
+          name: baseP ? baseP.name : `Piloto_${idx + 1}`,
           faction: baseP ? baseP.faction : (idx % 2 === 0 ? "rebel" : "order"),
           level: oppLvl,
           mechDef,
@@ -3475,7 +3466,7 @@
           betAccepted,
           maxBet,
           hiddenCredits,
-          img: oppImg
+          img: baseP ? baseP.mechImg : ASSETS.mechs[mechDef.id][idx % 2 === 0 ? "rebel" : "order"]
         };
       });
       if (!silent) renderAll();
@@ -4172,7 +4163,6 @@
         { name: "BarãoSucata", level: 4, faction: "rebel", mechId: "leve", wins: 6, losses: 6, ties: 2, dmgDealt: 4900, dmgTaken: 4100, credNet: 1650, pulNet: 28, skills: { gunnery: 3, armorMastery: 3, thermalControl: 3, tactics: 3, structuralReinforcement: 3 } }
       ];
 
-      // Expand roster to 145 simulated server pilots so patents across 1..100 and 101..200 are observable
       const extraNames = ["CortaAço", "VanguardaBR", "NúcleoFrio", "FúriaDeAço", "Aegis_X", "Ciclope99", "BrasaNegra", "LançaOrdem", "Rastreador", "MarteloH", "Faísca", "Colosso_BR"];
       const expanded = [...basePilots];
       for (let i = basePilots.length; i < 145; i++) {
@@ -4272,21 +4262,18 @@
       const sixHoursMs = 6 * 3600 * 1000;
       const twentyFourHoursMs = 24 * 3600 * 1000;
 
-      // Target cannot be attacked if attacked within last 6 hours
       const lastTargetAttacked = targetPilot.lastAttackedTs || 0;
       if (lastTargetAttacked > 0 && (now - lastTargetAttacked) < sixHoursMs) {
         const remMin = Math.ceil((sixHoursMs - (now - lastTargetAttacked)) / 60000);
         return { allowed: false, reason: `Protegido (6h): resta(m) ${remMin} min` };
       }
 
-      // Player cannot challenge from ranking if player entered combat within last 6 hours
       const lastPlayerCombat = state.lastAnyCombatTs || 0;
       if (lastPlayerCombat > 0 && (now - lastPlayerCombat) < sixHoursMs) {
         const remMin = Math.ceil((sixHoursMs - (now - lastPlayerCombat)) / 60000);
         return { allowed: false, reason: `Seu piloto em cooldown (6h): ${remMin} min` };
       }
 
-      // Same player cannot be challenged within last 24 hours
       const lastSamePlayer = (state.lastChallengedSamePlayerMap && state.lastChallengedSamePlayerMap[targetPilot.name]) || 0;
       if (lastSamePlayer > 0 && (now - lastSamePlayer) < twentyFourHoursMs) {
         const remHours = ((twentyFourHoursMs - (now - lastSamePlayer)) / 3600000).toFixed(1);
@@ -4442,7 +4429,6 @@
       } else if (activeGlobalRankTab === "power") {
         sorted = [...allPilots].sort((a, b) => (b.power - a.power) || (b.level - a.level));
       } else {
-        // Winrate index: wins - losses + 0.5 * ties
         sorted = [...allPilots].sort((a, b) => {
           const scoreA = (a.wins || 0) - (a.losses || 0) + 0.5 * (a.ties || 0);
           const scoreB = (b.wins || 0) - (b.losses || 0) + 0.5 * (b.ties || 0);
