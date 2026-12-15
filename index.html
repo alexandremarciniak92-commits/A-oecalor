@@ -851,7 +851,7 @@
       <div class="panel" id="hangarExpansionPanel">
         <div class="panel-title">
           <span>🏗 Expansão do Hangar — Capacidade, Regeneração &amp; Liberação de Linhas</span>
-          <span class="badge" id="hangarCapacityBadge">Hangar Nv.0 • 1/1 Mechs • +10%/h</span>
+          <span class="badge" id="hangarCapacityBadge">Hangar Nv.0 • 1/2 Mechs • +10%/h</span>
         </div>
         <div id="hangarExpansionBox"></div>
       </div>
@@ -2377,19 +2377,19 @@
       {
         targetLevel: 1,
         name: "Expansão de Hangar Nível 1",
-        capacity: 2,
+        capacity: 3,
         regenPctPerHour: 15,
         cost: { credits: 18000, scrap: 650, pulsarium: 140 },
-        unlockDesc: "Libera compra de mechs da linha Média e guarda até 2 mechs.",
+        unlockDesc: "Libera compra de mechs da linha Média e guarda até 3 mechs.",
         artUrl: "./hangar/hangar-nivel-1.webp"
       },
       {
         targetLevel: 2,
         name: "Expansão de Hangar Nível 2",
-        capacity: 3,
+        capacity: 4,
         regenPctPerHour: 20,
         cost: { credits: 45000, scrap: 1600, pulsarium: 360 },
-        unlockDesc: "Libera compra de mechs da linha Pesada e guarda até 3 mechs.",
+        unlockDesc: "Libera compra de mechs da linha Pesada e guarda até 4 mechs.",
         artUrl: "./hangar/hangar-nivel-2.webp"
       }
     ];
@@ -2400,7 +2400,7 @@
     }
 
     function getHangarCapacity() {
-      return 1 + getHangarLevel();
+      return 2 + getHangarLevel();
     }
 
     function getHangarHourlyRegenPct() {
@@ -4320,7 +4320,7 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; align-items:center;">
             <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12px;">
               <div><strong>Nível Atual do Hangar:</strong> Nível ${hLvl} / 2</div>
-              <div><strong>Mechs Guardados:</strong> ${state.ownedMechs.length} / ${hCap} (Nv.0 = 1 • Nv.1 = 2 • Nv.2 = 3)</div>
+              <div><strong>Mechs Guardados:</strong> ${state.ownedMechs.length} / ${hCap} (Nv.0 = 2 • Nv.1 = 3 • Nv.2 = 4)</div>
               <div><strong>Regeneração Horária:</strong> +${hRegen}% por hora (base 10% + 5% por evolução)</div>
               <div style="margin-top:4px; color:var(--text-muted);">
                 <strong>Requisitos de Linha:</strong> Linha Média = Hangar Nv.1+ • Linha Pesada = Hangar Nv.2
@@ -4341,7 +4341,7 @@
               ` : `
                 <strong style="font-size:13px; color:#6ee7b7;">✅ Hangar no Nível Máximo (Nível 2)</strong>
                 <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  Capacidade máxima de <strong>3 mechs</strong>, regeneração de <strong>+20%/h</strong> e acesso total às linhas Média e Pesada.
+                  Capacidade máxima de <strong>4 mechs</strong>, regeneração de <strong>+20%/h</strong> e acesso total às linhas Média e Pesada.
                 </p>
               `}
             </div>
