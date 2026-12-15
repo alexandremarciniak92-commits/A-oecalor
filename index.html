@@ -1645,9 +1645,9 @@
       { id: "canhao_mk3", name: "Canhão Cinético Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 12, price: 6800, weight: 13, dmg: 105, energyCost: 18, heatGen: 32, img: "./itens/armas/item-canhao-cinetico-mk-III.webp" },
 
       // METRALHADORAS ROTATIVAS (+3 de nível em cada faixa: 4, 8, 14)
-      { id: "auto_rot_mk1", name: "Metralhadora Rotativa Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 4, price: 600, weight: 5, dmg: 22, energyCost: 6, heatGen: 15, img: "./itens/armas/item-metralhadora-rotativa-mk-I.jpg" },
-      { id: "auto_rot_mk2", name: "Metralhadora Rotativa Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 8, price: 2100, weight: 8, dmg: 46, energyCost: 10, heatGen: 24, img: "./itens/armas/item-metralhadora-rotativa-mk-II.webp" },
-      { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 88, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
+      { id: "auto_rot_mk1", name: "Metralhadora Rotativa Mk.I", type: "weapon", damageType: "projectile", tier: 1, reqLevel: 4, price: 600, weight: 5, dmg: 32, energyCost: 6, heatGen: 15, img: "./itens/armas/item-metralhadora-rotativa-mk-I.jpg" },
+      { id: "auto_rot_mk2", name: "Metralhadora Rotativa Mk.II", type: "weapon", damageType: "projectile", tier: 2, reqLevel: 8, price: 2100, weight: 8, dmg: 64, energyCost: 10, heatGen: 24, img: "./itens/armas/item-metralhadora-rotativa-mk-II.webp" },
+      { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 11, dmg: 115, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
 
       // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
       { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 108, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
@@ -1659,25 +1659,25 @@
       { id: "laser_mk2", name: "Canhão de Laser Mk.II", type: "weapon", damageType: "laser", tier: 2, reqLevel: 14, price: 4900, weight: 9, dmg: 88, energyCost: 32, heatGen: 27, img: "./itens/armas/Item-canhão-laser-mk-II.webp" },
       { id: "laser_mk3", name: "Canhão de Laser Mk.III", type: "weapon", damageType: "laser", tier: 3, reqLevel: 19, price: 11500, weight: 12, dmg: 142, energyCost: 44, heatGen: 37, img: "./itens/armas/Item-canhão-laser-mk-III.webp" },
 
-      // BLINDAGENS (Defesa fixa contra Dano de Projétil, ocupa slot 'armor')
-      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 45, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-leve.jpg" },
-      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 115, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-composta.jpg" },
-      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 220, fixedBlock: 79, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-reativa.jpg" },
+      // BLINDAGENS (Defesa fixa contra Dano de Projétil, ocupa slot 'armor', durabilidade +60%)
+      { id: "chapa_leve", name: "Chapa de Blindagem Leve", type: "armor", armorKind: "plate", reqLevel: 1, price: 500, weight: 5, armorBonus: 72, fixedBlock: 28, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-leve.jpg" },
+      { id: "chapa_media", name: "Blindagem Composta Reforçada", type: "armor", armorKind: "plate", reqLevel: 6, price: 2200, weight: 10, armorBonus: 184, fixedBlock: 52, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-composta.jpg" },
+      { id: "chapa_pesada", name: "Blindagem Reativa Pesada", type: "armor", armorKind: "plate", reqLevel: 12, price: 6200, weight: 16, armorBonus: 352, fixedBlock: 79, energyDrainPerTurn: 0, img: "./itens/blindagem/item-blindagem-reativa.jpg" },
 
-      // ESCUDOS DE PLASMA (Defesa fixa contra Dano de Laser, ocupa slot 'armor', gasta energia fixa por turno ativo)
-      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 7, price: 2400, weight: 6, armorBonus: 65, plasmaBlockFixed: 45, energyDrainPerTurn: 12, img: "./itens/blindagem/item-escudo-plasma-mk-I.webp" },
-      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 12, price: 6400, weight: 9, armorBonus: 130, plasmaBlockFixed: 105, energyDrainPerTurn: 20, img: "./itens/blindagem/item-escudo-plasma-mk-II.webp" },
-      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 17, price: 13800, weight: 13, armorBonus: 240, plasmaBlockFixed: 172, energyDrainPerTurn: 30, img: "./itens/blindagem/item-escudo-plasma-mk-III.webp" },
+      // ESCUDOS DE PLASMA (Defesa fixa contra Dano de Laser, ocupa slot 'armor', durabilidade +60%, gasta energia fixa por turno ativo)
+      { id: "escudo_plasma_mk1", name: "Escudo de Plasma Mk.I", type: "armor", armorKind: "plasma", reqLevel: 7, price: 2400, weight: 6, armorBonus: 104, plasmaBlockFixed: 45, energyDrainPerTurn: 12, img: "./itens/blindagem/item-escudo-plasma-mk-I.webp" },
+      { id: "escudo_plasma_mk2", name: "Escudo de Plasma Mk.II", type: "armor", armorKind: "plasma", reqLevel: 12, price: 6400, weight: 9, armorBonus: 208, plasmaBlockFixed: 105, energyDrainPerTurn: 20, img: "./itens/blindagem/item-escudo-plasma-mk-II.webp" },
+      { id: "escudo_plasma_mk3", name: "Escudo de Plasma Mk.III", type: "armor", armorKind: "plasma", reqLevel: 17, price: 13800, weight: 13, armorBonus: 384, plasmaBlockFixed: 172, energyDrainPerTurn: 30, img: "./itens/blindagem/item-escudo-plasma-mk-III.webp" },
 
       // DISSIPADORES TÉRMICOS
       { id: "dissipador_1", name: "Dissipador Térmico Simples", type: "heatsink", reqLevel: 1, price: 550, weight: 4, coolBonus: 24, img: "./itens/dissipadores/item-dissipador-simples.jpg" },
       { id: "dissipador_2", name: "Dissipador Criogênico Duplo", type: "heatsink", reqLevel: 6, price: 2400, weight: 8, coolBonus: 55, img: "./itens/dissipadores/item-dissipador-criogenico.webp" },
       { id: "dissipador_3", name: "Radiador de Câmara a Vácuo", type: "heatsink", reqLevel: 12, price: 6500, weight: 11, coolBonus: 110, img: "./itens/dissipadores/item-dissipador-vacuo.webp" },
 
-      // CÉLULAS DE ENERGIA
-      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 45, img: "./itens/energ-cell/item-celula-padrao.jpg" },
-      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 105, img: "./itens/energ-cell/item-celula-pulsarium.jpg" },
-      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 190, img: "./itens/energ-cell/item-celula-overdrive.webp" }];
+      // CÉLULAS DE ENERGIA (taxa base +30%)
+      { id: "cell_1", name: "Célula de Energia Padrão", type: "cell", reqLevel: 1, price: 650, weight: 4, energyBonus: 59, img: "./itens/energ-cell/item-celula-padrao.jpg" },
+      { id: "cell_2", name: "Célula de Pulsarium Concentrado", type: "cell", reqLevel: 7, price: 2900, weight: 7, energyBonus: 137, img: "./itens/energ-cell/item-celula-pulsarium.jpg" },
+      { id: "cell_3", name: "Núcleo de Energia Overdrive", type: "cell", reqLevel: 13, price: 7600, weight: 10, energyBonus: 247, img: "./itens/energ-cell/item-celula-overdrive.webp" }];
 
     /* REQ 18 & 19: 8 FACTION-APPROPRIATE MISSIONS WITH SPECIALTIES */
     const MISSIONS_DATA = [
@@ -1817,6 +1817,18 @@
         arenaAp: 10,
         arenaLastApTs: Date.now(),
         arenaDefenseBet: { enabled: true, maxPulsarium: 15 },
+        arenaStats: {
+          wins: 0,
+          losses: 0,
+          ties: 0,
+          totalDmgDealt: 0,
+          totalDmgTaken: 0,
+          creditsNet: 0,
+          pulsariumNet: 0
+        },
+        lastAnyCombatTs: 0,
+        lastAttackedByMap: {},
+        lastChallengedSamePlayerMap: {},
         lastPassiveTickTs: Date.now(),
         clanName: null,
         clanChat: ["[Sistema]: Canal tático do esquadrão online."]
@@ -1838,6 +1850,12 @@
         if (!merged.skills || typeof merged.skills !== "object") merged.skills = {};
         if (typeof merged.skills.structuralReinforcement !== "number") merged.skills.structuralReinforcement = 1;
         if (typeof merged.hangarLevel !== "number") merged.hangarLevel = 0;
+        if (!merged.arenaStats || typeof merged.arenaStats !== "object") {
+          merged.arenaStats = { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+        }
+        if (!merged.lastAttackedByMap || typeof merged.lastAttackedByMap !== "object") merged.lastAttackedByMap = {};
+        if (!merged.lastChallengedSamePlayerMap || typeof merged.lastChallengedSamePlayerMap !== "object") merged.lastChallengedSamePlayerMap = {};
+        if (typeof merged.lastAnyCombatTs !== "number") merged.lastAnyCombatTs = 0;
         return merged;
       }
       return defaultPilotState(username);
@@ -2112,8 +2130,8 @@
     function getArmorDurabilityPool(it, lvl) {
       const safeLvl = Math.max(1, parseInt(lvl || 1, 10));
       const evoSteps = Math.max(0, safeLvl - 1);
-      const basePool = it.armorBonus || (it.armorKind === "plasma" ? 80 : 45);
-      return basePool + evoSteps * 25;
+      const basePool = Math.round((it.armorBonus || (it.armorKind === "plasma" ? 80 : 45)) * 1.6);
+      return basePool + evoSteps * 40;
     }
 
     function getWeaponDamageRangeForLevel(it, lvl, skillMult = 1) {
@@ -2148,9 +2166,9 @@
         dmg: it.dmg ? (wRange ? wRange.avgScaled : (it.dmg + evoSteps * 6)) : 0,
         dmgMin: wRange ? wRange.baseMin : 0,
         dmgMax: wRange ? wRange.baseMax : 0,
-        armorBonus: it.armorBonus ? (it.armorBonus + evoSteps * 10) : 0,
+        armorBonus: it.armorBonus ? (it.armorBonus + evoSteps * 16) : 0,
         coolBonus: it.coolBonus ? (it.coolBonus + evoSteps * 6) : 0,
-        energyBonus: it.energyBonus ? (it.energyBonus + evoSteps * 10) : 0
+        energyBonus: it.energyBonus ? Math.round(it.energyBonus * 1.3 + evoSteps * 13) : 0
       };
     }
 
@@ -2357,7 +2375,7 @@
     function processPassiveRegenAndTimers() {
       const now = Date.now();
       // Arena AP regen (1 per 5 min, max 10)
-      const elapsedAp = Math.floor((now - state.arenaLastApTs) / (5 * 60 * 1000));
+      const elapsedAp = Math.floor((now - state.arenaLastApTs) / (60 * 60 * 1000));
       if (elapsedAp > 0 && state.arenaAp < 10) {
         state.arenaAp = Math.min(10, state.arenaAp + elapsedAp);
         state.arenaLastApTs = now;
@@ -3415,9 +3433,23 @@
        REQ 3, 6, 7, 21: ARENA PVP
     ========================================================================= */
     function rerollArenaOpponents(silent) {
-      const names = ["Kaelen_Vex", "DamaDeFerro", "Sombra09", "ExecutorPrime", "Valquiria_BR", "BarãoSucata"];
+      const roster = ensureGlobalServerRoster();
+      const now = Date.now();
+      const sixHoursMs = 6 * 3600 * 1000;
+      const eligibleRoster = roster.filter(p => (now - (p.lastAttackedTs || 0)) >= sixHoursMs);
+      const pool = eligibleRoster.length >= 3 ? eligibleRoster : roster;
       const st = getComputedStats();
+
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
       arenaOpponentsCache = Array.from({ length: 3 }, (_, idx) => {
+        const baseP = shuffled[idx % shuffled.length];
+        const oppLvl = baseP ? baseP.level : Math.max(1, state.level + (idx - 1));
+        const mechDef = baseP ? (MECH_CATALOG.find(m => m.id === baseP.mechId) || MECH_CATALOG[0]) : MECH_CATALOG[0];
+        const oppPower = baseP ? baseP.power : Math.round(st.combatPower * (0.85 + idx * 0.12));
+        const oppSkills = baseP ? baseP.skills : { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 };
+        const oppName = baseP ? baseP.name : `Piloto_${idx + 1}`;
+        const oppImg = baseP ? baseP.mechImg : ASSETS.mechs[mechDef.id].neutral;
+        if (false) {
         const oppLvl = Math.max(1, state.level + (idx - 1));
         const mechDef = MECH_CATALOG[Math.min(MECH_CATALOG.length - 1, Math.floor(oppLvl / 5))];
         const oppPower = Math.round(st.combatPower * (0.82 + idx * 0.16 + Math.random() * 0.1));
@@ -3431,9 +3463,11 @@
         const maxBet = betAccepted ? Math.max(3, Math.round(4 + oppLvl * 1.5)) : 0;
         // Hidden credits pool (REQ 6: NOT displayed on card!)
         const hiddenCredits = Math.random() < 0.25 ? Math.round(4500 + oppLvl * 900) : Math.round(450 + oppLvl * 120);
+        }
         return {
-          id: "opp_" + idx + "_" + Date.now(),
-          name: names[(idx + Math.floor(Math.random() * names.length)) % names.length],
+          id: baseP ? baseP.id : ("opp_" + idx + "_" + Date.now()),
+          name: oppName,
+          faction: baseP ? baseP.faction : (idx % 2 === 0 ? "rebel" : "order"),
           level: oppLvl,
           mechDef,
           power: oppPower,
@@ -3441,7 +3475,7 @@
           betAccepted,
           maxBet,
           hiddenCredits,
-          img: ASSETS.mechs[mechDef.id][idx % 2 === 0 ? "rebel" : "order"]
+          img: oppImg
         };
       });
       if (!silent) renderAll();
@@ -3460,12 +3494,19 @@
     }
 
     function fightArenaOpponent(oppId) {
-      if (state.arenaAp <= 0) return alert("Sem Pontos de Ação na Arena (recarrega 1 PA a cada 5 min).");
+      if (state.arenaAp <= 0) return alert("Sem Pontos de Ação na Arena (recarrega 1 PA a cada 1 hora).");
       const opp = arenaOpponentsCache.find(o => o.id === oppId);
       if (!opp) return;
 
+      const check = canAttackTargetFromRanking(opp);
+      if (!check.allowed) return alert(`Ataque bloqueado: ${check.reason}.`);
       const st = getComputedStats();
       state.arenaAp -= 1;
+      state.lastAnyCombatTs = Date.now();
+      if (!state.lastChallengedSamePlayerMap) state.lastChallengedSamePlayerMap = {};
+      state.lastChallengedSamePlayerMap[opp.name] = Date.now();
+      const srvRef = ensureGlobalServerRoster().find(p => p.id === opp.id || p.name === opp.name);
+      if (srvRef) srvRef.lastAttackedTs = Date.now();
 
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
       const oppLvlHpBonus = Math.max(0, ((opp.level || 1) - 1) * 100);
@@ -3510,12 +3551,19 @@
 
       const isTie = (simData.finalPlayerHp >= 1 && simData.finalEnemyHp >= 1);
       const lvlDiff = state.level - opp.level;
+      if (!state.arenaStats) state.arenaStats = { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+      state.arenaStats.totalDmgDealt += dmgDealt;
+      state.arenaStats.totalDmgTaken += dmgTaken;
+      state.arenaStats.pulsariumNet += pulsariumDelta;
+
       let lootedCredits = 0;
       let xpDelta = 0;
       if (win) {
+        state.arenaStats.wins += 1;
         const cap = 1000 + state.level * 10;
         lootedCredits = Math.min(cap, Math.round(opp.hiddenCredits * 0.08));
         state.credits += lootedCredits;
+        state.arenaStats.creditsNet += lootedCredits;
         if (lvlDiff >= 3) {
           xpDelta = -(1 + 3 * lvlDiff);
           state.xp = Math.max(0, (state.xp || 0) + xpDelta);
@@ -3524,8 +3572,12 @@
           gainXp(xpDelta);
         }
       } else if (isTie) {
+        state.arenaStats.ties += 1;
         xpDelta = Math.abs(lvlDiff) <= 2 ? (1 + 1) : 1;
         gainXp(xpDelta);
+      } else {
+        state.arenaStats.losses += 1;
+        state.arenaStats.creditsNet += pulsariumDelta;
       }
 
       saveState();
@@ -4085,6 +4137,271 @@
       }
     }, 1000);
 
+
+    let globalServerRosterCache = null;
+    let activeGlobalRankTab = "winrate"; // "winrate" | "level" | "power"
+
+    function getPatentByPosition(pos1Based) {
+      const patents = [
+        "Marechal",
+        "General",
+        "Coronel",
+        "Tenente-Coronel",
+        "Major",
+        "Capitão",
+        "1º Tenente",
+        "2º Tenente",
+        "Subtenente",
+        "Sargento"
+      ];
+      const tierIdx = Math.floor((Math.max(1, pos1Based) - 1) / 100);
+      if (tierIdx < patents.length) return patents[tierIdx];
+      return `Patente #${tierIdx + 1}`;
+    }
+
+    function ensureGlobalServerRoster() {
+      if (globalServerRosterCache && globalServerRosterCache.length) return globalServerRosterCache;
+      const basePilots = [
+        { name: "Marechal Kael", level: 24, faction: "order", mechId: "pesado", wins: 48, losses: 9, ties: 4, dmgDealt: 42800, dmgTaken: 19400, credNet: 18600, pulNet: 410, skills: { gunnery: 14, armorMastery: 12, thermalControl: 10, tactics: 11, structuralReinforcement: 10 } },
+        { name: "Valkiria_Zero", level: 21, faction: "rebel", mechId: "medio_evo_2", wins: 41, losses: 11, ties: 6, dmgDealt: 37900, dmgTaken: 18100, credNet: 15200, pulNet: 340, skills: { gunnery: 12, armorMastery: 10, thermalControl: 9, tactics: 12, structuralReinforcement: 8 } },
+        { name: "TitanBreaker", level: 19, faction: "order", mechId: "pesado", wins: 35, losses: 14, ties: 3, dmgDealt: 33400, dmgTaken: 20500, credNet: 12400, pulNet: 265, skills: { gunnery: 11, armorMastery: 11, thermalControl: 8, tactics: 8, structuralReinforcement: 9 } },
+        { name: "FerragemViva", level: 15, faction: "rebel", mechId: "medio_evo_1", wins: 27, losses: 12, ties: 5, dmgDealt: 24600, dmgTaken: 14200, credNet: 9100, pulNet: 190, skills: { gunnery: 9, armorMastery: 8, thermalControl: 8, tactics: 9, structuralReinforcement: 7 } },
+        { name: "Sentinela_07", level: 11, faction: "order", mechId: "medio", wins: 19, losses: 10, ties: 2, dmgDealt: 16200, dmgTaken: 9800, credNet: 6400, pulNet: 125, skills: { gunnery: 7, armorMastery: 7, thermalControl: 6, tactics: 6, structuralReinforcement: 6 } },
+        { name: "Sombra09", level: 8, faction: "rebel", mechId: "leve_evo_1", wins: 14, losses: 8, ties: 3, dmgDealt: 11400, dmgTaken: 7300, credNet: 4300, pulNet: 85, skills: { gunnery: 5, armorMastery: 5, thermalControl: 5, tactics: 6, structuralReinforcement: 4 } },
+        { name: "ExecutorPrime", level: 6, faction: "order", mechId: "medio", wins: 10, losses: 7, ties: 1, dmgDealt: 8200, dmgTaken: 5900, credNet: 2900, pulNet: 54, skills: { gunnery: 4, armorMastery: 4, thermalControl: 4, tactics: 4, structuralReinforcement: 4 } },
+        { name: "BarãoSucata", level: 4, faction: "rebel", mechId: "leve", wins: 6, losses: 6, ties: 2, dmgDealt: 4900, dmgTaken: 4100, credNet: 1650, pulNet: 28, skills: { gunnery: 3, armorMastery: 3, thermalControl: 3, tactics: 3, structuralReinforcement: 3 } }
+      ];
+
+      // Expand roster to 145 simulated server pilots so patents across 1..100 and 101..200 are observable
+      const extraNames = ["CortaAço", "VanguardaBR", "NúcleoFrio", "FúriaDeAço", "Aegis_X", "Ciclope99", "BrasaNegra", "LançaOrdem", "Rastreador", "MarteloH", "Faísca", "Colosso_BR"];
+      const expanded = [...basePilots];
+      for (let i = basePilots.length; i < 145; i++) {
+        const fac = i % 2 === 0 ? "rebel" : "order";
+        const mDef = MECH_CATALOG[i % MECH_CATALOG.length];
+        const lvl = Math.max(1, 25 - Math.floor(i / 6));
+        const wins = Math.max(1, 45 - Math.floor(i / 3));
+        const losses = Math.max(1, 5 + (i % 14));
+        const ties = i % 5;
+        const skLvl = Math.max(1, 14 - Math.floor(i / 11));
+        expanded.push({
+          name: `${extraNames[i % extraNames.length]}_${i + 1}`,
+          level: lvl,
+          faction: fac,
+          mechId: mDef.id,
+          wins,
+          losses,
+          ties,
+          dmgDealt: wins * 680,
+          dmgTaken: (wins + losses) * 290,
+          credNet: wins * 260 - losses * 90,
+          pulNet: wins * 6 - losses * 2,
+          skills: {
+            gunnery: skLvl,
+            armorMastery: Math.max(1, skLvl - 1),
+            thermalControl: Math.max(1, skLvl - 1),
+            tactics: skLvl,
+            structuralReinforcement: Math.max(1, skLvl - 2)
+          }
+        });
+      }
+
+      globalServerRosterCache = expanded.map((p, idx) => {
+        const mDef = MECH_CATALOG.find(x => x.id === p.mechId) || MECH_CATALOG[0];
+        const sk = p.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1, structuralReinforcement: 1 };
+        const power = Math.round(
+          (sk.gunnery * 28) +
+          (sk.armorMastery * 22) +
+          (sk.thermalControl * 14) +
+          (sk.tactics * 18) +
+          (sk.structuralReinforcement * 16) +
+          (mDef.baseHp * 0.45) +
+          (p.level * 12)
+        );
+        return Object.assign({}, p, {
+          id: "srv_p_" + idx,
+          mechName: mDef.name,
+          mechImg: ASSETS.mechs[mDef.id][p.faction] || ASSETS.mechs[mDef.id].neutral,
+          power,
+          lastAttackedTs: 0
+        });
+      });
+      return globalServerRosterCache;
+    }
+
+    function getAllGlobalPilotsIncludingPlayer() {
+      const roster = ensureGlobalServerRoster();
+      const st = getComputedStats();
+      const aStats = state.arenaStats || { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+      const playerEntry = {
+        id: "srv_player_me",
+        isPlayer: true,
+        name: state.username,
+        level: state.level,
+        faction: state.faction,
+        mechId: st.mech.id,
+        mechName: st.mech.name,
+        mechImg: ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral,
+        wins: aStats.wins || 0,
+        losses: aStats.losses || 0,
+        ties: aStats.ties || 0,
+        dmgDealt: aStats.totalDmgDealt || 0,
+        dmgTaken: aStats.totalDmgTaken || 0,
+        credNet: aStats.creditsNet || 0,
+        pulNet: aStats.pulsariumNet || 0,
+        skills: Object.assign({}, state.skills),
+        power: st.combatPower
+      };
+      return [playerEntry, ...roster];
+    }
+
+    function getFactionLogoSrc(faction) {
+      if (faction === "rebel") return "./assets/asset-escudo-irmandade.png";
+      if (faction === "order") return "./assets/asset-escudo-ordem.png";
+      return "";
+    }
+
+    function getFactionRowTintStyle(faction) {
+      if (faction === "rebel") return "background: rgba(224, 72, 72, 0.14); border-color: rgba(224, 72, 72, 0.45);";
+      if (faction === "order") return "background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.45);";
+      return "";
+    }
+
+    function canAttackTargetFromRanking(targetPilot) {
+      if (!targetPilot || targetPilot.isPlayer) return { allowed: false, reason: "Você mesmo" };
+      const now = Date.now();
+      const sixHoursMs = 6 * 3600 * 1000;
+      const twentyFourHoursMs = 24 * 3600 * 1000;
+
+      // Target cannot be attacked if attacked within last 6 hours
+      const lastTargetAttacked = targetPilot.lastAttackedTs || 0;
+      if (lastTargetAttacked > 0 && (now - lastTargetAttacked) < sixHoursMs) {
+        const remMin = Math.ceil((sixHoursMs - (now - lastTargetAttacked)) / 60000);
+        return { allowed: false, reason: `Protegido (6h): resta(m) ${remMin} min` };
+      }
+
+      // Player cannot challenge from ranking if player entered combat within last 6 hours
+      const lastPlayerCombat = state.lastAnyCombatTs || 0;
+      if (lastPlayerCombat > 0 && (now - lastPlayerCombat) < sixHoursMs) {
+        const remMin = Math.ceil((sixHoursMs - (now - lastPlayerCombat)) / 60000);
+        return { allowed: false, reason: `Seu piloto em cooldown (6h): ${remMin} min` };
+      }
+
+      // Same player cannot be challenged within last 24 hours
+      const lastSamePlayer = (state.lastChallengedSamePlayerMap && state.lastChallengedSamePlayerMap[targetPilot.name]) || 0;
+      if (lastSamePlayer > 0 && (now - lastSamePlayer) < twentyFourHoursMs) {
+        const remHours = ((twentyFourHoursMs - (now - lastSamePlayer)) / 3600000).toFixed(1);
+        return { allowed: false, reason: `Mesmo oponente (24h): ${remHours}h restantes` };
+      }
+
+      if ((state.arenaAp || 0) <= 0) {
+        return { allowed: false, reason: "Sem PA de Arena" };
+      }
+
+      return { allowed: true, reason: "Disponível para desafio" };
+    }
+
+    function challengeGlobalRankedPilot(pilotId) {
+      const all = getAllGlobalPilotsIncludingPlayer();
+      const target = all.find(p => p.id === pilotId);
+      if (!target || target.isPlayer) return;
+      const check = canAttackTargetFromRanking(target);
+      if (!check.allowed) return alert(`Desafio indisponível: ${check.reason}.`);
+
+      closePilotDossierModal();
+      closeArenaRankingModal();
+
+      const st = getComputedStats();
+      state.arenaAp = Math.max(0, (state.arenaAp || 0) - 1);
+      state.lastAnyCombatTs = Date.now();
+      if (!state.lastChallengedSamePlayerMap) state.lastChallengedSamePlayerMap = {};
+      state.lastChallengedSamePlayerMap[target.name] = Date.now();
+      target.lastAttackedTs = Date.now();
+
+      const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
+      const oppLvlHpBonus = Math.max(0, ((target.level || 1) - 1) * 100);
+      const mDef = MECH_CATALOG.find(x => x.id === target.mechId) || MECH_CATALOG[0];
+      const pPool = Math.max(100, st.maxHp);
+      const ePool = Math.max(100, mDef.baseHp + oppLvlHpBonus);
+
+      const simData = buildTurnByTurnCombat({
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        playerMaxPool: pPool,
+        playerArmor: st.curArmor,
+        playerPower: st.combatPower,
+        playerWeapons: getPlayerEquippedWeaponsList(),
+        enemyName: `${target.name} (${target.mechName})`,
+        enemyImg: target.mechImg,
+        enemyMaxPool: ePool,
+        enemyArmor: mDef.baseArmor,
+        enemyPower: target.power,
+        enemyWeapons: getLevelAppropriateWeaponsForLevel(target.level),
+        enemyInfiniteEnergy: false
+      });
+
+      const win = simData.finalPlayerHp >= 1 && simData.finalEnemyHp <= 0;
+      const isTie = (simData.finalPlayerHp >= 1 && simData.finalEnemyHp >= 1);
+      const dmgDealt = simData.totalDmgDealt;
+      const dmgTaken = simData.totalDmgTaken;
+
+      const armorAbs = Math.max(simData.durabilityConsumed || 0, Math.min(st.curArmor, Math.round(dmgTaken * 0.6)));
+      state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + armorAbs);
+      state.mechCondition.hpLost = Math.min(st.maxHp, Math.max(0, st.maxHp - simData.finalPlayerHp));
+      state.mechCondition.energyLost = 0;
+      state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 30);
+
+      if (!state.arenaStats) state.arenaStats = { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+      state.arenaStats.totalDmgDealt += dmgDealt;
+      state.arenaStats.totalDmgTaken += dmgTaken;
+
+      const lvlDiff = state.level - target.level;
+      let lootedCredits = 0;
+      let xpDelta = 0;
+      if (win) {
+        state.arenaStats.wins += 1;
+        lootedCredits = Math.min(1000 + state.level * 10, Math.round((450 + target.level * 120) * 0.08));
+        state.credits += lootedCredits;
+        state.arenaStats.creditsNet += lootedCredits;
+        if (lvlDiff >= 3) {
+          xpDelta = -(1 + 3 * lvlDiff);
+          state.xp = Math.max(0, (state.xp || 0) + xpDelta);
+        } else {
+          xpDelta = 3;
+          gainXp(xpDelta);
+        }
+      } else if (isTie) {
+        state.arenaStats.ties += 1;
+        xpDelta = Math.abs(lvlDiff) <= 2 ? 2 : 1;
+        gainXp(xpDelta);
+      } else {
+        state.arenaStats.losses += 1;
+      }
+
+      saveState();
+      renderAll();
+
+      startDynamicCombatModal({
+        title: `⚔ Desafio Global — vs ${target.name}`,
+        playerName: `${state.username} (${st.mech.name})`,
+        playerImg: myMechImg,
+        enemyName: `${target.name} (${target.mechName})`,
+        enemyImg: target.mechImg,
+        simData,
+        onFinishSummary: () => {
+          showReportModal(win ? "⚔ Vitória no Desafio Global!" : (isTie ? "⚖ Empate no Desafio Global!" : "💥 Derrota no Desafio Global!"), `
+            <p style="margin-bottom:8px;">Confronto contra <strong>${target.name}</strong> (Nível ${target.level}) concluído.</p>
+            <div class="pill credits" style="margin-bottom:6px;">Créditos: <strong>+${lootedCredits} cr</strong></div>
+            <div class="pill">XP: <strong>${xpDelta >= 0 ? "+" : ""}${xpDelta} XP</strong> • Dano Causado: <strong>${dmgDealt}</strong> • Dano Sofrido: <strong>${dmgTaken}</strong></div>
+          `);
+        }
+      });
+    }
+
+    function setGlobalRankTab(tabKey) {
+      activeGlobalRankTab = tabKey;
+      openArenaRankingModal();
+    }
+
     let arenaLeaderboardPilots = [];
     function getArenaTopPilots() {
       const st = getComputedStats();
@@ -4118,23 +4435,74 @@
     }
 
     function openArenaRankingModal() {
-      const list = getArenaTopPilots();
-      document.getElementById("arenaTopPilotsList").innerHTML = list.map((p, idx) => `
-        <div class="arena-rank-row" onclick="openPilotDossier('${p.id}')">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="badge">#${idx + 1}</span>
-            <img src="${p.mechImg}" alt="${p.mechName}" style="width:48px; height:48px; border-radius:6px; object-fit:cover; border:1px solid var(--border);" />
-            <div>
-              <strong style="font-size:13px; color:#fff;">${p.name}</strong>
-              <div style="font-size:11px; color:var(--text-muted);">Nível ${p.level} • ${p.faction} • ${p.mechName}</div>
+      const allPilots = getAllGlobalPilotsIncludingPlayer();
+      let sorted = [];
+      if (activeGlobalRankTab === "level") {
+        sorted = [...allPilots].sort((a, b) => (b.level - a.level) || (b.power - a.power));
+      } else if (activeGlobalRankTab === "power") {
+        sorted = [...allPilots].sort((a, b) => (b.power - a.power) || (b.level - a.level));
+      } else {
+        // Winrate index: wins - losses + 0.5 * ties
+        sorted = [...allPilots].sort((a, b) => {
+          const scoreA = (a.wins || 0) - (a.losses || 0) + 0.5 * (a.ties || 0);
+          const scoreB = (b.wins || 0) - (b.losses || 0) + 0.5 * (b.ties || 0);
+          return (scoreB - scoreA) || (b.power - a.power);
+        });
+      }
+
+      const tabsHtml = `
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="${activeGlobalRankTab === "winrate" ? "btn-primary" : ""}" onclick="setGlobalRankTab('winrate')">🏅 Taxa de Vitórias</button>
+          <button class="${activeGlobalRankTab === "level" ? "btn-primary" : ""}" onclick="setGlobalRankTab('level')">📈 Maior Nível</button>
+          <button class="${activeGlobalRankTab === "power" ? "btn-primary" : ""}" onclick="setGlobalRankTab('power')">⚡ Poder &amp; Patentes</button>
+        </div>
+      `;
+
+      const rowsHtml = sorted.slice(0, 35).map((p, idx) => {
+        const pos = idx + 1;
+        const winScore = Number(((p.wins || 0) - (p.losses || 0) + 0.5 * (p.ties || 0)).toFixed(1));
+        const logoSrc = getFactionLogoSrc(p.faction);
+        const logoHtml = logoSrc
+          ? `<img src="${logoSrc}" alt="${p.faction}" style="width:18px; height:18px; object-fit:cover; border-radius:3px; vertical-align:middle; margin-left:5px; border:1px solid rgba(255,255,255,0.2);" />`
+          : "";
+        const tintStyle = getFactionRowTintStyle(p.faction);
+        const patentLabel = getPatentByPosition(pos);
+
+        let rightBadgeHtml = "";
+        let subStatsHtml = "";
+        if (activeGlobalRankTab === "level") {
+          rightBadgeHtml = `<div style="font-size:13px; font-weight:700; color:var(--accent);">Nv.${p.level}</div>`;
+          subStatsHtml = `<div style="font-size:11px; color:var(--text-muted);">Poder ${p.power} • ${p.mechName}</div>`;
+        } else if (activeGlobalRankTab === "power") {
+          rightBadgeHtml = `<div style="font-size:13px; font-weight:700; color:var(--accent);">⚡ ${p.power}</div><div style="font-size:10px; color:#ffd166;">${patentLabel}</div>`;
+          subStatsHtml = `<div style="font-size:11px; color:var(--text-muted);">Nível ${p.level} • ${p.mechName}</div>`;
+        } else {
+          rightBadgeHtml = `<div style="font-size:13px; font-weight:700; color:#6ee7b7;">Índice ${winScore}</div><div style="font-size:10px; color:var(--text-muted);">${p.wins || 0}V / ${p.losses || 0}D / ${p.ties || 0}E</div>`;
+          subStatsHtml = `<div style="font-size:11px; color:var(--text-muted);">Dano: ${p.dmgDealt || 0} causado / ${p.dmgTaken || 0} sofrido • Cr: ${p.credNet >= 0 ? "+" : ""}${p.credNet || 0} • Pul: ${p.pulNet >= 0 ? "+" : ""}${p.pulNet || 0}</div>`;
+        }
+
+        return `
+          <div class="arena-rank-row" style="${tintStyle}" onclick="openPilotDossier('${p.id}')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge">#${pos}</span>
+              <img src="${p.mechImg}" alt="${p.mechName}" style="width:46px; height:46px; border-radius:6px; object-fit:cover; border:1px solid var(--border);" />
+              <div>
+                <div style="display:flex; align-items:center;">
+                  <strong style="font-size:13px; color:#fff;">${p.name}${p.isPlayer ? " (Você)" : ""}</strong>
+                  ${logoHtml}
+                </div>
+                ${subStatsHtml}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              ${rightBadgeHtml}
+              <div style="font-size:10px; color:#ffd166; margin-top:2px;">Ver Ficha ➔</div>
             </div>
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:13px; font-weight:700; color:var(--accent);">⚡ ${p.power}</div>
-            <div style="font-size:10px; color:#ffd166;">Ver Ficha ➔</div>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      document.getElementById("arenaTopPilotsList").innerHTML = tabsHtml + rowsHtml;
       document.getElementById("arenaRankingModal").classList.add("open");
     }
 
@@ -4143,10 +4511,16 @@
     }
 
     function openPilotDossier(pilotId) {
-      const p = getArenaTopPilots().find(x => x.id === pilotId);
+      const allPilots = getAllGlobalPilotsIncludingPlayer();
+      const p = allPilots.find(x => x.id === pilotId);
       if (!p) return;
       closeArenaRankingModal();
-      const sk = p.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1 };
+      const sk = p.skills || { gunnery: 1, armorMastery: 1, thermalControl: 1, tactics: 1, structuralReinforcement: 1 };
+      const fMap = { neutral: "Neutro", rebel: "Irmandade Rebelde", order: "Ordem da Hegemonia" };
+      const logoSrc = getFactionLogoSrc(p.faction);
+      const logoHtml = logoSrc ? `<img src="${logoSrc}" alt="${p.faction}" style="width:20px; height:20px; object-fit:cover; border-radius:4px; vertical-align:middle; margin-left:6px;" />` : "";
+      const atkCheck = canAttackTargetFromRanking(p);
+
       document.getElementById("dossierTitle").textContent = `🪪 Ficha do Piloto — ${p.name}`;
       document.getElementById("dossierBody").innerHTML = `
         <div class="dossier-grid">
@@ -4157,18 +4531,24 @@
           </div>
           <div>
             <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:12px;">
-              <div><strong>Piloto:</strong> ${p.name}</div>
+              <div><strong>Piloto:</strong> ${p.name} ${logoHtml}</div>
               <div><strong>Nível:</strong> ${p.level}</div>
-              <div><strong>Facção:</strong> ${p.faction}</div>
+              <div><strong>Facção:</strong> ${fMap[p.faction] || "Neutro"}</div>
               <div><strong>Mech Equipado:</strong> ${p.mechName}</div>
+              <div><strong>Arena:</strong> ${p.wins || 0}V • ${p.losses || 0}D • ${p.ties || 0}E</div>
             </div>
             <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:6px;">Habilidades do Piloto</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; margin-bottom:12px;">
               <div class="pill">🎯 Artilharia: <strong>Nv.${sk.gunnery || 1}</strong></div>
               <div class="pill">🛡 Blindagem: <strong>Nv.${sk.armorMastery || 1}</strong></div>
               <div class="pill">🌡 Térmica: <strong>Nv.${sk.thermalControl || 1}</strong></div>
               <div class="pill">⚙ Tática: <strong>Nv.${sk.tactics || 1}</strong></div>
             </div>
+            ${!p.isPlayer ? `
+              <button class="btn-primary" style="width:100%;" ${atkCheck.allowed ? "" : "disabled"} onclick="challengeGlobalRankedPilot('${p.id}')">
+                ${atkCheck.allowed ? "⚔ Desafiar na Arena (Consome 1 PA)" : `🔒 ${atkCheck.reason}`}
+              </button>
+            ` : ""}
           </div>
         </div>
       `;
