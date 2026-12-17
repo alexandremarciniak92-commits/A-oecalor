@@ -791,7 +791,10 @@
         <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
         <div style="display:grid; grid-template-columns: 210px 1fr; gap:16px; align-items:start;">
           <div>
-            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
+            <div style="position:relative; width:100%; border-radius:10px; overflow:hidden; border:2px solid var(--accent);">
+              <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; display:block;" />
+              <img id="pilotFactionCornerIcon" src="" alt="Ícone da Facção" style="display:none; position:absolute; left:6px; bottom:6px; width:28%; aspect-ratio:1/1; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.85)); pointer-events:none;" />
+            </div>
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;" id="pilotPortraitActiveLabel">Veterano Padrão</div>
             <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAvatarModal()">🪪 Mudar Avatar</button>
             <div id="factionChoiceBox" style="margin-top:10px;"></div>
@@ -1668,9 +1671,9 @@
       { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 8, dmg: 115, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
 
       // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
-      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 108, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
-      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 2, reqLevel: 11, price: 3500, weight: 11, dmg: 222, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
-      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 3, reqLevel: 18, price: 9200, weight: 15, dmg: 405, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
+      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 200, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
+      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 2, reqLevel: 11, price: 3500, weight: 11, dmg: 400, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
+      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 3, reqLevel: 18, price: 9200, weight: 15, dmg: 700, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
 
       // CANHÕES DE LASER (Dano de Laser — Liberado no Nível 9, +5 níveis por evolução: 9, 14, 19)
       { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/item-canhao-laser-mk-I.jpg" },
@@ -2984,7 +2987,8 @@
             let blocked = 0;
             let dealt = volleyRawTotal;
             if (eArmorRem > 0) {
-              blocked = Math.min(eArmorRem, Math.round(volleyRawTotal * 0.28));
+              const blkPct = volleyRawTotal >= 200 ? 0.65 : 0.28;
+              blocked = Math.min(eArmorRem, Math.round(volleyRawTotal * blkPct));
               eArmorRem = Math.max(0, eArmorRem - blocked);
               dealt = Math.max(0, volleyRawTotal - blocked);
             }
@@ -3097,11 +3101,12 @@
               }
             }
 
-            // Block projectile damage using plate armor durability pool
+            // Block projectile damage using plate armor durability pool (stronger against heavy salvos/missiles)
             let projBlocked = 0;
             if (enemyProjGross > 0 && plateDurabilityRem > 0 && defStats.plateFinalMax > 0) {
               const rolledPlate = rollRolledBlock(defStats.plateFinalMin, defStats.plateFinalMax);
-              projBlocked = Math.min(enemyProjGross, rolledPlate, plateDurabilityRem);
+              const heavyMitigation = enemyProjGross >= 200 ? Math.round(enemyProjGross * 0.45) : 0;
+              projBlocked = Math.min(enemyProjGross, Math.max(rolledPlate, heavyMitigation), plateDurabilityRem);
               plateDurabilityRem = Math.max(0, plateDurabilityRem - projBlocked);
             }
 
@@ -3244,17 +3249,22 @@
       line.className = "combat-log-line " + (isPlayer ? "" : "enemy-turn");
 
       const atkLabel = isPlayer ? `🟢 <strong>${playerName}</strong>` : `🔴 <strong>${enemyName}</strong>`;
-      const dmgTypeBadge = turn.damageType === "laser" ? "[LASER]" : "[PROJÉTIL]";
+      const isMissileLog = /míssil|missil/i.test(turn.weapon || "");
+      const dmgTypeBadge = isMissileLog ? "[MÍSSIL]" : (turn.damageType === "laser" ? "[LASER]" : "[PROJÉTIL]");
       const drainNote = (!isPlayer && turn.plasmaDrained > 0) ? ` <em>(-${turn.plasmaDrained} EN escudo plasma)</em>` : "";
+      const heatNote = turn.heatInfo ? ` <span style="color:#ffd166; font-size:11px;">${turn.heatInfo}</span>` : "";
+      const refNote = (turn.reflected && turn.reflected > 0) ? ` <strong style="color:#60a5fa;">[Refletido: ${turn.reflected} dano ao atacante!]</strong>` : "";
       let detail = "";
-      if (turn.outcome === "miss") {
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}`;
+      if (turn.outcome === "overheat") {
+        detail = `está em <strong>${turn.weapon}</strong> e não disparou neste turno!${heatNote}`;
+      } else if (turn.outcome === "miss") {
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}${heatNote}`;
       } else if (turn.outcome === "blocked") {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts fixos absorvidos)!${drainNote}`;
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts absorvidos)!${drainNote}${heatNote}`;
       } else {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
-        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} fixo absorvido por ${defSrc})` : "";
+        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} absorvido por ${defSrc})` : "";
         const critPrefix = turn.isCrit ? `<strong style="color:#ffd166;">[ACERTO CRÍTICO!]</strong> ` : "";
         detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} e <strong>ACERTOU</strong> ${critPrefix}causando <strong style="color:${turn.isCrit ? "#ffd166" : "#ff8585"};">${turn.dealt} de dano</strong>${blkInfo}!${drainNote}${heatNote}${refNote}`;
       }
@@ -4506,8 +4516,8 @@
     }
 
     function getFactionLogoSrc(faction) {
-      if (faction === "rebel") return "./assets/asset-escudo-irmandade.png";
-      if (faction === "order") return "./assets/asset-escudo-ordem.png";
+      if (faction === "rebel") return "./assests/icone-irmandade.webp";
+      if (faction === "order") return "./assests/icone-ordem.webp";
       return "";
     }
 
@@ -5158,6 +5168,16 @@
       const activePort = PILOT_PORTRAITS.find(p => p.id === (state.pilotPortraitId || "pilot_default")) || PILOT_PORTRAITS[0];
       const mainImgEl = document.getElementById("pilotMainPortraitImg");
       if (mainImgEl) mainImgEl.src = getPilotPortraitUrl();
+      const cornerIconEl = document.getElementById("pilotFactionCornerIcon");
+      if (cornerIconEl) {
+        const facIconSrc = getFactionLogoSrc(state.faction);
+        if (facIconSrc) {
+          cornerIconEl.src = facIconSrc;
+          cornerIconEl.style.display = "block";
+        } else {
+          cornerIconEl.style.display = "none";
+        }
+      }
       const lblEl = document.getElementById("pilotPortraitActiveLabel");
       if (lblEl) lblEl.textContent = activePort.name;
 
