@@ -674,7 +674,8 @@
     }
     .badge-warn { background: rgba(217,78,78,0.16); color: #ff8585; border-color: #d94e4e; }
     .badge-ok { background: rgba(63,185,125,0.16); color: #6ee7b7; border-color: #3fb97d; }
-  
+  /* === MERCADO MUNDIAL & MOEDAS === */
+
     .pill.pulsarium-purple strong { color: #c084fc; }
     .pill.pulsarium-blue strong { color: #38bdf8; }
     .badge-promoted { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: #a855f7; }
@@ -683,57 +684,28 @@
       background: linear-gradient(135deg, rgba(24, 34, 48, 0.96), rgba(14, 19, 28, 0.98));
       border: 1px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
     }
-    .chest-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-    }
-    .chest-card:hover { border-color: #38bdf8; }
-
-  
     .chests-showcase-wrap {
-      position: relative;
-      width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid #38bdf8;
-      background: #0b0e14;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      position: relative; width: 100%; border-radius: 10px; overflow: hidden;
+      border: 1px solid #38bdf8; background: #0b0e14;
     }
     .chests-showcase-wrap img.chests-master-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      user-select: none;
+      width: 100%; height: auto; display: block; user-select: none;
     }
     .chest-hotspot {
-      position: absolute;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1.5px solid transparent;
-      background: rgba(56, 189, 248, 0.0);
-      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-      z-index: 4;
+      position: absolute; cursor: pointer; border-radius: 8px;
+      border: 1.5px solid transparent; background: rgba(56, 189, 248, 0);
+      transition: border-color 0.15s ease, background 0.15s ease; z-index: 4;
     }
     .chest-hotspot:hover, .chest-hotspot.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35), 0 0 14px rgba(56, 189, 248, 0.35);
+      border-color: #38bdf8; background: rgba(56, 189, 248, 0.14);
     }
     #chestHoverCard {
-      position: fixed;
-      z-index: 1300;
-      width: 280px;
-      max-width: calc(100vw - 24px);
+      position: fixed; z-index: 1300; width: 280px; max-width: calc(100vw - 24px);
       background: linear-gradient(180deg, rgba(20, 27, 38, 0.99) 0%, rgba(10, 14, 20, 0.99) 100%);
-      border: 1.5px solid #38bdf8;
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.92), 0 0 20px rgba(56, 189, 248, 0.25);
-      display: none;
+      border: 1.5px solid #38bdf8; border-radius: 10px; padding: 12px 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.92); display: none;
     }
-    #chestHoverCard.visible {
-      display: block;
-    }
+    #chestHoverCard.visible { display: block; }
 
   </style>
 </head>
@@ -855,10 +827,7 @@
         <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
         <div style="display:grid; grid-template-columns: 210px 1fr; gap:16px; align-items:start;">
           <div>
-            <div style="position:relative; width:100%; border-radius:10px; overflow:hidden; border:2px solid var(--accent);">
-              <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; display:block;" />
-              <img id="pilotFactionCornerIcon" src="" alt="Ícone da Facção" style="display:none; position:absolute; left:6px; bottom:6px; width:28%; aspect-ratio:1/1; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.85)); pointer-events:none;" />
-            </div>
+            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;" id="pilotPortraitActiveLabel">Veterano Padrão</div>
             <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAvatarModal()">🪪 Mudar Avatar</button>
             <div id="factionChoiceBox" style="margin-top:10px;"></div>
@@ -1215,7 +1184,7 @@
             <span>💎 Baús de Pulsarium Blue — Mercado Pago</span>
             <span class="badge" style="color:#38bdf8; border-color:#38bdf8;">Apenas Blue em Apostas</span>
           </div>
-          <div id="marketBlueChestsGrid" class="grid-2"></div>
+          <div id="marketBlueChestsGrid"></div>
         </div>
       </div>
 
@@ -1779,9 +1748,9 @@
       { id: "auto_rot_mk3", name: "Metralhadora Rotativa Mk.III", type: "weapon", damageType: "projectile", tier: 3, reqLevel: 14, price: 5900, weight: 8, dmg: 115, energyCost: 15, heatGen: 34, img: "./itens/armas/item-metralhadora-rotativa-mk-III.webp" },
 
       // MÍSSEIS (+4 de nível em cada faixa: 6, 11, 18)
-      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 200, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
-      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 2, reqLevel: 11, price: 3500, weight: 11, dmg: 400, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
-      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 3, reqLevel: 18, price: 9200, weight: 15, dmg: 700, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
+      { id: "missil_mk1", name: "Lançador de Mísseis Mk.I", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 1, reqLevel: 6, price: 950, weight: 8, dmg: 108, energyCost: 10, heatGen: 18, img: "./itens/armas/item-missil-mk-I.jpg" },
+      { id: "missil_mk2", name: "Lançador de Mísseis Mk.II", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 2, reqLevel: 11, price: 3500, weight: 11, dmg: 222, energyCost: 15, heatGen: 28, img: "./itens/armas/item-missil-mk-II.webp" },
+      { id: "missil_mk3", name: "Lançador de Mísseis Mk.III", type: "weapon", damageType: "projectile", weaponKind: "missile", onceAtStart: true, tier: 3, reqLevel: 18, price: 9200, weight: 15, dmg: 405, energyCost: 22, heatGen: 38, img: "./itens/armas/item-missil-mk-III.webp" },
 
       // CANHÕES DE LASER (Dano de Laser — Liberado no Nível 9, +5 níveis por evolução: 9, 14, 19)
       { id: "laser_mk1", name: "Canhão de Laser Mk.I", type: "weapon", damageType: "laser", tier: 1, reqLevel: 9, price: 1800, weight: 6, dmg: 48, energyCost: 22, heatGen: 18, img: "./itens/armas/item-canhao-laser-mk-I.jpg" },
@@ -1959,13 +1928,6 @@
         lastAttackedByMap: {},
         lastChallengedSamePlayerMap: {},
         lastPassiveTickTs: Date.now(),
-        pulsariumPurple: 0,
-        pulsariumBlue: 120,
-        promotedAccount: false,
-        premiumExpiresAt: 0,
-        starterMechIds: ["leve"],
-        starterItemUids: ["eq_1", "eq_2", "eq_3", "inv_1"],
-        marketListings: [],
         clanName: null,
         clanChat: ["[Sistema]: Canal tático do esquadrão online."]
       };
@@ -3102,8 +3064,7 @@
             let blocked = 0;
             let dealt = volleyRawTotal;
             if (eArmorRem > 0) {
-              const blkPct = volleyRawTotal >= 200 ? 0.65 : 0.28;
-              blocked = Math.min(eArmorRem, Math.round(volleyRawTotal * blkPct));
+              blocked = Math.min(eArmorRem, Math.round(volleyRawTotal * 0.28));
               eArmorRem = Math.max(0, eArmorRem - blocked);
               dealt = Math.max(0, volleyRawTotal - blocked);
             }
@@ -3216,12 +3177,11 @@
               }
             }
 
-            // Block projectile damage using plate armor durability pool (stronger against heavy salvos/missiles)
+            // Block projectile damage using plate armor durability pool
             let projBlocked = 0;
             if (enemyProjGross > 0 && plateDurabilityRem > 0 && defStats.plateFinalMax > 0) {
               const rolledPlate = rollRolledBlock(defStats.plateFinalMin, defStats.plateFinalMax);
-              const heavyMitigation = enemyProjGross >= 200 ? Math.round(enemyProjGross * 0.45) : 0;
-              projBlocked = Math.min(enemyProjGross, Math.max(rolledPlate, heavyMitigation), plateDurabilityRem);
+              projBlocked = Math.min(enemyProjGross, rolledPlate, plateDurabilityRem);
               plateDurabilityRem = Math.max(0, plateDurabilityRem - projBlocked);
             }
 
@@ -3364,22 +3324,17 @@
       line.className = "combat-log-line " + (isPlayer ? "" : "enemy-turn");
 
       const atkLabel = isPlayer ? `🟢 <strong>${playerName}</strong>` : `🔴 <strong>${enemyName}</strong>`;
-      const isMissileLog = /míssil|missil/i.test(turn.weapon || "");
-      const dmgTypeBadge = isMissileLog ? "[MÍSSIL]" : (turn.damageType === "laser" ? "[LASER]" : "[PROJÉTIL]");
+      const dmgTypeBadge = turn.damageType === "laser" ? "[LASER]" : "[PROJÉTIL]";
       const drainNote = (!isPlayer && turn.plasmaDrained > 0) ? ` <em>(-${turn.plasmaDrained} EN escudo plasma)</em>` : "";
-      const heatNote = turn.heatInfo ? ` <span style="color:#ffd166; font-size:11px;">${turn.heatInfo}</span>` : "";
-      const refNote = (turn.reflected && turn.reflected > 0) ? ` <strong style="color:#60a5fa;">[Refletido: ${turn.reflected} dano ao atacante!]</strong>` : "";
       let detail = "";
-      if (turn.outcome === "overheat") {
-        detail = `está em <strong>${turn.weapon}</strong> e não disparou neste turno!${heatNote}`;
-      } else if (turn.outcome === "miss") {
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}${heatNote}`;
+      if (turn.outcome === "miss") {
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}`;
       } else if (turn.outcome === "blocked") {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts absorvidos)!${drainNote}${heatNote}`;
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts fixos absorvidos)!${drainNote}`;
       } else {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
-        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} absorvido por ${defSrc})` : "";
+        const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} fixo absorvido por ${defSrc})` : "";
         const critPrefix = turn.isCrit ? `<strong style="color:#ffd166;">[ACERTO CRÍTICO!]</strong> ` : "";
         detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} e <strong>ACERTOU</strong> ${critPrefix}causando <strong style="color:${turn.isCrit ? "#ffd166" : "#ff8585"};">${turn.dealt} de dano</strong>${blkInfo}!${drainNote}${heatNote}${refNote}`;
       }
@@ -4631,8 +4586,8 @@
     }
 
     function getFactionLogoSrc(faction) {
-      if (faction === "rebel") return "./assests/icone-irmandade.ico";
-      if (faction === "order") return "./assests/icone-ordem.ico";
+      if (faction === "rebel") return "./assets/asset-escudo-irmandade.png";
+      if (faction === "order") return "./assets/asset-escudo-ordem.png";
       return "";
     }
 
@@ -5036,18 +4991,17 @@
       document.getElementById("topLevel").textContent = state.level;
       document.getElementById("topXp").textContent = `${state.xp}/${getXpRequiredForNextLevel(state.level)}`;
       document.getElementById("topCredits").textContent = state.credits.toLocaleString("pt-BR");
+      if (typeof ensureEconomyFields === "function") ensureEconomyFields();
       document.getElementById("topPulsarium").textContent = state.pulsarium.toLocaleString("pt-BR");
-      const purpleVal = typeof state.pulsariumPurple === "number" ? state.pulsariumPurple : 0;
-      const blueVal = typeof state.pulsariumBlue === "number" ? state.pulsariumBlue : state.pulsarium;
-      const elPurple = document.getElementById("topPulsariumPurple");
-      const elBlue = document.getElementById("topPulsariumBlue");
-      const elTier = document.getElementById("topAccountTierBadge");
-      if (elPurple) elPurple.textContent = purpleVal.toLocaleString("pt-BR");
-      if (elBlue) elBlue.textContent = blueVal.toLocaleString("pt-BR");
-      if (elTier) {
-        const isPrem = !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
-        const isProm = !!state.promotedAccount;
-        elTier.textContent = isPrem ? "Premium (30d)" : (isProm ? "Promovida" : "Padrão");
+      const _elPur = document.getElementById("topPulsariumPurple");
+      const _elBlu = document.getElementById("topPulsariumBlue");
+      const _elTr = document.getElementById("topAccountTierBadge");
+      if (_elPur) _elPur.textContent = (state.pulsariumPurple || 0).toLocaleString("pt-BR");
+      if (_elBlu) _elBlu.textContent = (state.pulsariumBlue || 0).toLocaleString("pt-BR");
+      if (_elTr) {
+        const _isP = !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
+        const _isPr = !!state.promotedAccount;
+        _elTr.textContent = _isP ? "Premium (30d)" : (_isPr ? "Promovida" : "Padrão");
       }
       document.getElementById("topScrap").textContent = state.scrap.toLocaleString("pt-BR");
       document.getElementById("topArenaAp").textContent = `${state.arenaAp}/10`;
@@ -5072,7 +5026,7 @@
       renderWork();
       renderBank();
       renderClansAndRanking(st);
-      renderMarket(st);
+      if (typeof renderMarket === "function") renderMarket(st);
     }
 
     function renderMechSpecsHtml(mechId, includeSellBtn) {
@@ -5296,16 +5250,6 @@
       const activePort = PILOT_PORTRAITS.find(p => p.id === (state.pilotPortraitId || "pilot_default")) || PILOT_PORTRAITS[0];
       const mainImgEl = document.getElementById("pilotMainPortraitImg");
       if (mainImgEl) mainImgEl.src = getPilotPortraitUrl();
-      const cornerIconEl = document.getElementById("pilotFactionCornerIcon");
-      if (cornerIconEl) {
-        const facIconSrc = getFactionLogoSrc(state.faction);
-        if (facIconSrc) {
-          cornerIconEl.src = facIconSrc;
-          cornerIconEl.style.display = "block";
-        } else {
-          cornerIconEl.style.display = "none";
-        }
-      }
       const lblEl = document.getElementById("pilotPortraitActiveLabel");
       if (lblEl) lblEl.textContent = activePort.name;
 
@@ -5935,6 +5879,45 @@
         </div>
       `).join("");
     }
+  
+    // === CAMADA DE SERVIDOR (API REST + FALLBACK LOCAL PARA TESTES) ===
+    window.SERVER_CONFIG = {
+      baseUrl: "", // Ex.: "https://sua-api.railway.app" (deixe vazio para testar localmente via localStorage)
+      tokenKey: "acocalor_server_jwt"
+    };
+
+    const apiClient = {
+      getToken() {
+        return localStorage.getItem(window.SERVER_CONFIG.tokenKey) || "";
+      },
+      setToken(tok) {
+        if (tok) localStorage.setItem(window.SERVER_CONFIG.tokenKey, tok);
+        else localStorage.removeItem(window.SERVER_CONFIG.tokenKey);
+      },
+      async request(path, options = {}) {
+        const base = (window.SERVER_CONFIG.baseUrl || "").replace(/\/$/, "");
+        if (!base) return { offline: true, data: null };
+        const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+        const tok = this.getToken();
+        if (tok) headers["Authorization"] = "Bearer " + tok;
+        const res = await fetch(base + path, Object.assign({}, options, { headers }));
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json.error || ("Erro HTTP " + res.status));
+        }
+        return { offline: false, data: json };
+      },
+      async syncPilotState(pilotState) {
+        try {
+          await this.request("/api/pilot/sync", {
+            method: "POST",
+            body: JSON.stringify({ username: pilotState.username, state: pilotState })
+          });
+        } catch (err) {
+          console.warn("[Servidor] Falha ao sincronizar estado:", err.message);
+        }
+      }
+    };
 
     const PULSARIUM_BLUE_CHESTS = [
       { amount: 300, name: "Baú Faísca de Pulsarium", priceBrl: "R$ 9,90" },
@@ -5947,37 +5930,55 @@
       { amount: 50000, name: "Arca Titã do Setor Zero", priceBrl: "R$ 799,90" }
     ];
 
-    function syncTotalPulsariumCache() {
-      const p = Math.max(0, parseInt(state.pulsariumPurple || 0, 10));
-      const b = Math.max(0, parseInt(state.pulsariumBlue || 0, 10));
-      state.pulsariumPurple = p;
-      state.pulsariumBlue = b;
-      state.pulsarium = p + b;
+    function ensureEconomyFields() {
+      if (!state) return;
+      if (typeof state.pulsariumPurple !== "number") state.pulsariumPurple = 0;
+      if (typeof state.pulsariumBlue !== "number") state.pulsariumBlue = Math.max(0, parseInt(state.pulsarium || 0, 10));
+      state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
+      if (typeof state.promotedAccount !== "boolean") state.promotedAccount = false;
+      if (typeof state.premiumExpiresAt !== "number") state.premiumExpiresAt = 0;
+      if (!Array.isArray(state.starterMechIds)) state.starterMechIds = ["leve"];
+      if (!Array.isArray(state.starterItemUids)) state.starterItemUids = ["eq_1", "eq_2", "eq_3", "inv_1"];
+      if (!Array.isArray(state.marketListings)) state.marketListings = [];
     }
 
     function spendAnyPulsarium(amount) {
-      syncTotalPulsariumCache();
+      ensureEconomyFields();
       const need = Math.max(0, parseInt(amount || 0, 10));
       if (state.pulsarium < need) return false;
       const fromPurple = Math.min(state.pulsariumPurple, need);
       state.pulsariumPurple -= fromPurple;
       const rem = need - fromPurple;
       state.pulsariumBlue -= rem;
-      syncTotalPulsariumCache();
+      state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
       return true;
     }
 
-    function simulateMercadoPagoBlueChest(amount, chestName, priceBrl) {
-      syncTotalPulsariumCache();
+    async function simulateMercadoPagoBlueChest(amount, chestName, priceBrl) {
+      ensureEconomyFields();
+      try {
+        const resp = await apiClient.request("/api/payments/mercadopago/checkout", {
+          method: "POST",
+          body: JSON.stringify({ username: state.username, amount, chestName, priceBrl })
+        });
+        if (!resp.offline && resp.data && resp.data.init_point) {
+          window.open(resp.data.init_point, "_blank", "noopener,noreferrer");
+          return;
+        }
+      } catch (err) {
+        alert("Erro no checkout do servidor: " + err.message);
+        return;
+      }
       state.pulsariumBlue += amount;
-      syncTotalPulsariumCache();
+      state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
       saveState();
+      apiClient.syncPilotState(state);
       renderAll();
       alert(`Mercado Pago (${priceBrl}): +${amount.toLocaleString("pt-BR")} Pulsarium Blue creditados via ${chestName}!`);
     }
 
     function buyPromotedAccount(currencyKind) {
-      syncTotalPulsariumCache();
+      ensureEconomyFields();
       const cost = 250;
       if (state.promotedAccount) return alert("Sua conta já possui Conta Promovida ativa!");
       if (currencyKind === "purple") {
@@ -5987,26 +5988,92 @@
         if (state.pulsariumBlue < cost) return alert(`Pulsarium Blue insuficiente (${cost} necessários).`);
         state.pulsariumBlue -= cost;
       }
+      state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
       state.promotedAccount = true;
-      syncTotalPulsariumCache();
       saveState();
+      apiClient.syncPilotState(state);
       renderAll();
       alert("Conta Promovida ativada! Buscas avançadas na Arena por Créditos liberadas.");
     }
 
     function buyPremiumAccount30d() {
-      syncTotalPulsariumCache();
+      ensureEconomyFields();
       const cost = 1500;
       if (!spendAnyPulsarium(cost)) return alert("Pulsarium insuficiente! São necessários 1.500 Pulsarium.");
       const thirtyDaysMs = 30 * 24 * 3600 * 1000;
       const baseTs = Math.max(Date.now(), parseInt(state.premiumExpiresAt || 0, 10));
       state.premiumExpiresAt = baseTs + thirtyDaysMs;
       saveState();
+      apiClient.syncPilotState(state);
       renderAll();
       alert("Conta Premium (30 dias) ativada! Acúmulo de Arena elevado para 20 PA e missões diárias para 12.");
     }
 
+    let hideChestTimer = null;
+    function positionChestHoverCard(clientX, clientY) {
+      const card = document.getElementById("chestHoverCard");
+      if (!card) return;
+      const pad = 14, cardW = 280, cardH = 175;
+      let left = (clientX || window.innerWidth / 2) + pad;
+      let top = (clientY || window.innerHeight / 2) + pad;
+      if (left + cardW > window.innerWidth - 10) left = Math.max(10, (clientX || 0) - cardW - pad);
+      if (top + cardH > window.innerHeight - 10) top = Math.max(10, (clientY || 0) - cardH - pad);
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+    }
+
+    function showChestHoverCard(idx, ev) {
+      if (hideChestTimer) { clearTimeout(hideChestTimer); hideChestTimer = null; }
+      const c = PULSARIUM_BLUE_CHESTS[idx];
+      const card = document.getElementById("chestHoverCard");
+      if (!c || !card) return;
+      document.querySelectorAll(".chest-hotspot").forEach(el => {
+        el.classList.toggle("active", parseInt(el.dataset.chestIdx || "-1", 10) === idx);
+      });
+      document.getElementById("chestCardTitle").textContent = c.name;
+      document.getElementById("chestCardPrice").textContent = c.priceBrl;
+      document.getElementById("chestCardAmount").textContent = `+${c.amount.toLocaleString("pt-BR")} Pulsarium Blue`;
+      const buyBtn = document.getElementById("chestCardBuyBtn");
+      const linkEl = document.getElementById("chestCardLink");
+      if (buyBtn) buyBtn.onclick = () => simulateMercadoPagoBlueChest(c.amount, c.name, c.priceBrl);
+      if (linkEl) {
+        linkEl.dataset.amount = String(c.amount);
+        linkEl.dataset.name = c.name;
+        linkEl.dataset.price = c.priceBrl;
+      }
+      card.classList.add("visible");
+      if (ev && typeof ev.clientX === "number") positionChestHoverCard(ev.clientX, ev.clientY);
+    }
+
+    function moveChestHoverCard(ev) {
+      const card = document.getElementById("chestHoverCard");
+      if (!card || !card.classList.contains("visible") || !ev) return;
+      positionChestHoverCard(ev.clientX, ev.clientY);
+    }
+
+    function scheduleHideChestHoverCard() {
+      if (hideChestTimer) clearTimeout(hideChestTimer);
+      hideChestTimer = setTimeout(() => {
+        const card = document.getElementById("chestHoverCard");
+        if (card && card.matches(":hover")) return;
+        document.querySelectorAll(".chest-hotspot").forEach(el => el.classList.remove("active"));
+        if (card) card.classList.remove("visible");
+      }, 140);
+    }
+
+    function handleChestCheckoutLink(ev) {
+      if (ev) ev.preventDefault();
+      const el = ev && ev.currentTarget;
+      const amt = parseInt((el && el.dataset.amount) || "300", 10);
+      const cname = (el && el.dataset.name) || "Baú de Pulsarium Blue";
+      const price = (el && el.dataset.price) || "R$ 9,90";
+      simulateMercadoPagoBlueChest(amt, cname, price);
+      return false;
+    }
+
     function renderMarket() {
+      if (!state) return;
+      ensureEconomyFields();
       const boxPlans = document.getElementById("marketAccountPlansBox");
       const boxChests = document.getElementById("marketBlueChestsGrid");
       const boxAuction = document.getElementById("marketPlayerAuctionBox");
@@ -6058,37 +6125,31 @@
         </div>
       `;
 
-      if (boxChests) {
-        boxChests.className = "";
-        const hotspotsHtml = PULSARIUM_BLUE_CHESTS.map((c, idx) => {
-          const col = idx % 4;
-          const row = Math.floor(idx / 4);
-          const leftPct = (2.1 + col * 24.7).toFixed(2);
-          const topPct = (8.5 + row * 44.4).toFixed(2);
-          const widthPct = "21.8";
-          const heightPct = "43.5";
-          return `
-            <div class="chest-hotspot"
-              data-chest-idx="${idx}"
-              style="left:${leftPct}%; top:${topPct}%; width:${widthPct}%; height:${heightPct}%;"
-              onmouseenter="showChestHoverCard(${idx}, event)"
-              onmousemove="moveChestHoverCard(event)"
-              onmouseleave="scheduleHideChestHoverCard()"
-              onclick="showChestHoverCard(${idx}, event)">
-            </div>
-          `;
-        }).join("");
-
-        boxChests.innerHTML = `
-          <div class="chests-showcase-wrap" onmouseleave="scheduleHideChestHoverCard()">
-            <img class="chests-master-img" src="./assests/baus-pulsarium-blue.jpg" alt="Baús de Pulsarium Blue — Mercado Mundial" />
-            ${hotspotsHtml}
-          </div>
-          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
-            Passe o mouse sobre qualquer um dos 8 baús para ver a quantidade de Pulsarium Blue e abrir o link de compra.
+      const hotspotsHtml = PULSARIUM_BLUE_CHESTS.map((c, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const leftPct = (2.1 + col * 24.7).toFixed(2);
+        const topPct = (8.5 + row * 44.4).toFixed(2);
+        return `
+          <div class="chest-hotspot" data-chest-idx="${idx}"
+            style="left:${leftPct}%; top:${topPct}%; width:21.8%; height:43.5%;"
+            onmouseenter="showChestHoverCard(${idx}, event)"
+            onmousemove="moveChestHoverCard(event)"
+            onmouseleave="scheduleHideChestHoverCard()"
+            onclick="showChestHoverCard(${idx}, event)">
           </div>
         `;
-      }
+      }).join("");
+
+      boxChests.innerHTML = `
+        <div class="chests-showcase-wrap" onmouseleave="scheduleHideChestHoverCard()">
+          <img class="chests-master-img" src="./assests/baus-pulsarium-blue.jpg" alt="Baús de Pulsarium Blue — Mercado Mundial" />
+          ${hotspotsHtml}
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+          Passe o mouse sobre qualquer um dos 8 baús para ver a quantidade de Pulsarium Blue e o link de compra.
+        </div>
+      `;
 
       const starterUids = new Set(state.starterItemUids || ["eq_1", "eq_2", "eq_3", "inv_1"]);
       const starterMechs = new Set(state.starterMechIds || ["leve"]);
@@ -6109,7 +6170,7 @@
                 </div>
               </div>
             </div>
-            <button ${state.level < 10 || isBound ? "disabled" : ""} onclick="alert('Anúncio no Mercado Mundial (Nv.10+) disponível em breve.')">
+            <button ${state.level < 10 || isBound ? "disabled" : ""} onclick="alert('Anúncio no Mercado Mundial (Nv.10+) pronto para integração com o servidor.')">
               ${isBound ? "🔒 Bloqueado" : "Anunciar"}
             </button>
           </div>
@@ -6127,7 +6188,7 @@
                 ${isStarterMech ? "🔒 Mech Inicial / Intransferível (Bloqueado no Mercado)" : "🔓 Mech negociável por Créditos (Nv.10+)"}
               </div>
             </div>
-            <button ${state.level < 10 || isStarterMech ? "disabled" : ""} onclick="alert('Venda de Mech no Mercado Mundial (Nv.10+) disponível em breve.')">
+            <button ${state.level < 10 || isStarterMech ? "disabled" : ""} onclick="alert('Venda de Mech no Mercado Mundial (Nv.10+) pronta para integração com o servidor.')">
               ${isStarterMech ? "🔒 Bloqueado" : "Vender Mech"}
             </button>
           </div>
@@ -6136,7 +6197,7 @@
 
       boxAuction.innerHTML = `
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Negociação por <strong>Créditos</strong> (Nv.10+): armas upadas, equipamentos, mechs, sucatas e Pulsarium. Itens e mechs iniciais possuem marcação anti-farm permanente.
+          Negociação por <strong>Créditos</strong> (Nv.10+): armas upadas, equipamentos, mechs, sucatas e Pulsarium. Itens e mechs iniciais possuem bloqueio anti-farm permanente.
         </div>
         <div class="grid-2">
           <div>
@@ -6151,7 +6212,7 @@
                 <strong style="font-size:12px;">🔩 Sucata (${(state.scrap || 0).toLocaleString("pt-BR")} disp.) &amp; 💎 Pulsarium</strong>
                 <div style="font-size:11px; color:var(--text-muted);">Venda por Créditos liberada no Nível 10+</div>
               </div>
-              <button ${state.level < 10 ? "disabled" : ""} onclick="alert('Venda de Sucata e Pulsarium por Créditos (Nv.10+) disponível em breve.')">
+              <button ${state.level < 10 ? "disabled" : ""} onclick="alert('Venda de Sucata e Pulsarium por Créditos (Nv.10+) pronta para integração com o servidor.')">
                 Negociar Recursos
               </button>
             </div>
@@ -6169,7 +6230,7 @@
     </div>
     <div id="chestCardAmount" style="font-size:15px; font-weight:800; color:#38bdf8; margin-bottom:8px;">+0 Pulsarium Blue</div>
     <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
-      Válido para apostas na Arena e compras na loja. Redirecionamento seguro via Mercado Pago.
+      Válido para apostas na Arena e compras na loja. Integração via Mercado Pago.
     </p>
     <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
       <button id="chestCardBuyBtn" class="btn-primary" style="flex:1; font-size:12px; padding:7px 10px;">Comprar via Mercado Pago</button>
