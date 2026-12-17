@@ -689,6 +689,52 @@
     }
     .chest-card:hover { border-color: #38bdf8; }
 
+  
+    .chests-showcase-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #38bdf8;
+      background: #0b0e14;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .chests-showcase-wrap img.chests-master-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .chest-hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: rgba(56, 189, 248, 0.0);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      z-index: 4;
+    }
+    .chest-hotspot:hover, .chest-hotspot.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35), 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+    #chestHoverCard {
+      position: fixed;
+      z-index: 1300;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      background: linear-gradient(180deg, rgba(20, 27, 38, 0.99) 0%, rgba(10, 14, 20, 0.99) 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.92), 0 0 20px rgba(56, 189, 248, 0.25);
+      display: none;
+    }
+    #chestHoverCard.visible {
+      display: block;
+    }
+
   </style>
 </head>
 <body>
@@ -768,7 +814,7 @@
         <div class="pill credits">Créditos: <strong id="topCredits">0</strong></div>
         <div class="pill pulsarium-purple">Pulsarium Roxo: <strong id="topPulsariumPurple">0</strong></div>
         <div class="pill pulsarium-blue">Pulsarium Blue: <strong id="topPulsariumBlue">0</strong></div>
-        <div class="pill">Status: <strong id="topAccountTierBadge">Padrão</strong></div>
+        <div class="pill">Conta: <strong id="topAccountTierBadge">Padrão</strong></div>
         <div class="pill scrap">Sucata: <strong id="topScrap">0</strong></div>
         <div class="pill">Arena PA: <strong id="topArenaAp">10/10</strong></div>
       </div>
@@ -1138,19 +1184,19 @@
       </div>
     </div>
 
-    <!-- TAB 9: MERCADO MUNDIAL (PROVISIONAL VISUAL STRUCTURE) -->
+    <!-- TAB 9: MERCADO MUNDIAL -->
     <div id="tabMarket" class="tab-section">
       <div class="market-banner">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <h3 style="color:#f4d58d; font-size:17px;">🌐 Mercado Mundial &amp; Central de Suprimentos (Mercado Pago)</h3>
+            <h3 style="color:#f4d58d; font-size:17px;">🌐 Mercado Mundial &amp; Checkout Mercado Pago</h3>
             <p style="font-size:12px; color:var(--text-muted); margin-top:3px;">
-              Loja de Conta Promovida / Premium e Baús de Pulsarium Blue aberta a <strong>todos os níveis</strong> • Leilão &amp; Comércio de Itens, Mechs, Sucata e Pulsarium liberado a partir do <strong>Nível 10+</strong>.
+              Loja de Conta Promovida / Premium e Baús de Pulsarium Blue aberta a <strong>todos os níveis</strong> • Leilão &amp; Comércio por Créditos liberado a partir do <strong>Nível 10+</strong>.
             </p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <span class="badge badge-promoted" id="marketPromotedStatus">Conta Promovida: Inativa</span>
-            <span class="badge badge-premium" id="marketPremiumStatus">Conta Premium: Padrão (30d)</span>
+            <span class="badge badge-premium" id="marketPremiumStatus">Conta Premium: Padrão</span>
           </div>
         </div>
       </div>
@@ -1166,7 +1212,7 @@
 
         <div class="panel">
           <div class="panel-title">
-            <span>💎 Baús de Pulsarium Blue — Checkout Mercado Pago</span>
+            <span>💎 Baús de Pulsarium Blue — Mercado Pago</span>
             <span class="badge" style="color:#38bdf8; border-color:#38bdf8;">Apenas Blue em Apostas</span>
           </div>
           <div id="marketBlueChestsGrid" class="grid-2"></div>
@@ -1175,7 +1221,7 @@
 
       <div class="panel">
         <div class="panel-title">
-          <span>🏛 Leilão / Comércio Mundial (Nível 10+) — Armas Upadas, Mechs, Sucata &amp; Pulsarium</span>
+          <span>🏛 Comércio / Leilão Mundial (Nível 10+) — Itens Upados, Mechs, Sucata &amp; Pulsarium</span>
           <span class="badge-warn badge" id="marketAuctionGateBadge">Requer Nível 10+</span>
         </div>
         <div id="marketPlayerAuctionBox"></div>
@@ -4585,8 +4631,8 @@
     }
 
     function getFactionLogoSrc(faction) {
-      if (faction === "rebel") return "./assests/icone-irmandade.webp";
-      if (faction === "order") return "./assests/icone-ordem.webp";
+      if (faction === "rebel") return "./assests/icone-irmandade.ico";
+      if (faction === "order") return "./assests/icone-ordem.ico";
       return "";
     }
 
@@ -5901,16 +5947,66 @@
       { amount: 50000, name: "Arca Titã do Setor Zero", priceBrl: "R$ 799,90" }
     ];
 
-    function previewMercadoPagoCheckout(label, priceInfo) {
-      alert(
-        `[Prévia Visual — Checkout Mercado Pago]\n` +
-        `Pacote: ${label}\n` +
-        `Valor: ${priceInfo}\n` +
-        `Na próxima etapa conectaremos o fluxo real do Mercado Pago com entrega automática de Pulsarium Blue / Conta Premium.`
-      );
+    function syncTotalPulsariumCache() {
+      const p = Math.max(0, parseInt(state.pulsariumPurple || 0, 10));
+      const b = Math.max(0, parseInt(state.pulsariumBlue || 0, 10));
+      state.pulsariumPurple = p;
+      state.pulsariumBlue = b;
+      state.pulsarium = p + b;
     }
 
-    function renderMarket(st) {
+    function spendAnyPulsarium(amount) {
+      syncTotalPulsariumCache();
+      const need = Math.max(0, parseInt(amount || 0, 10));
+      if (state.pulsarium < need) return false;
+      const fromPurple = Math.min(state.pulsariumPurple, need);
+      state.pulsariumPurple -= fromPurple;
+      const rem = need - fromPurple;
+      state.pulsariumBlue -= rem;
+      syncTotalPulsariumCache();
+      return true;
+    }
+
+    function simulateMercadoPagoBlueChest(amount, chestName, priceBrl) {
+      syncTotalPulsariumCache();
+      state.pulsariumBlue += amount;
+      syncTotalPulsariumCache();
+      saveState();
+      renderAll();
+      alert(`Mercado Pago (${priceBrl}): +${amount.toLocaleString("pt-BR")} Pulsarium Blue creditados via ${chestName}!`);
+    }
+
+    function buyPromotedAccount(currencyKind) {
+      syncTotalPulsariumCache();
+      const cost = 250;
+      if (state.promotedAccount) return alert("Sua conta já possui Conta Promovida ativa!");
+      if (currencyKind === "purple") {
+        if (state.pulsariumPurple < cost) return alert(`Pulsarium Roxo insuficiente (${cost} necessários).`);
+        state.pulsariumPurple -= cost;
+      } else {
+        if (state.pulsariumBlue < cost) return alert(`Pulsarium Blue insuficiente (${cost} necessários).`);
+        state.pulsariumBlue -= cost;
+      }
+      state.promotedAccount = true;
+      syncTotalPulsariumCache();
+      saveState();
+      renderAll();
+      alert("Conta Promovida ativada! Buscas avançadas na Arena por Créditos liberadas.");
+    }
+
+    function buyPremiumAccount30d() {
+      syncTotalPulsariumCache();
+      const cost = 1500;
+      if (!spendAnyPulsarium(cost)) return alert("Pulsarium insuficiente! São necessários 1.500 Pulsarium.");
+      const thirtyDaysMs = 30 * 24 * 3600 * 1000;
+      const baseTs = Math.max(Date.now(), parseInt(state.premiumExpiresAt || 0, 10));
+      state.premiumExpiresAt = baseTs + thirtyDaysMs;
+      saveState();
+      renderAll();
+      alert("Conta Premium (30 dias) ativada! Acúmulo de Arena elevado para 20 PA e missões diárias para 12.");
+    }
+
+    function renderMarket() {
       const boxPlans = document.getElementById("marketAccountPlansBox");
       const boxChests = document.getElementById("marketBlueChestsGrid");
       const boxAuction = document.getElementById("marketPlayerAuctionBox");
@@ -5933,14 +6029,14 @@
           <div class="item-row" style="flex-direction:column; align-items:flex-start;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
               <strong style="color:#d8b4fe; font-size:14px;">🟣 Conta Promovida</strong>
-              <span class="badge badge-promoted">Busca por Créditos</span>
+              <span class="badge badge-promoted">250 Pulsarium</span>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
               Libera buscas avançadas por adversários na Arena pagas em <strong>Créditos</strong>. Pode ser adquirida com <strong>Pulsarium Blue ou Roxo</strong>.
             </p>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; width:100%;">
-              <button class="btn-primary" onclick="alert('Prévia: ativação com Pulsarium Blue será habilitada na etapa de regras.')">Ativar c/ Pulsarium Blue</button>
-              <button onclick="alert('Prévia: ativação com Pulsarium Roxo será habilitada na etapa de regras.')">Ativar c/ Pulsarium Roxo</button>
+              <button class="btn-primary" onclick="buyPromotedAccount('blue')">Ativar c/ Pulsarium Blue</button>
+              <button onclick="buyPromotedAccount('purple')">Ativar c/ Pulsarium Roxo</button>
             </div>
           </div>
 
@@ -5955,27 +6051,44 @@
               <li>Missões diárias aumentadas de <strong>6 para 12</strong></li>
               <li>Validade de <strong>30 dias</strong> contados do horário da compra</li>
             </ul>
-            <button class="btn-primary" style="width:100%;" onclick="alert('Prévia: compra de Conta Premium (1.500 Pulsarium • 30 dias) será habilitada na próxima etapa.')">
+            <button class="btn-primary" style="width:100%;" onclick="buyPremiumAccount30d()">
               Assinar Conta Premium (1.500 Pulsarium • 30d)
             </button>
           </div>
         </div>
       `;
 
-      boxChests.innerHTML = PULSARIUM_BLUE_CHESTS.map(c => `
-        <div class="chest-card">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-              <strong style="font-size:13px; color:#fff;">${c.name}</strong>
-              <span class="badge" style="color:#38bdf8; border-color:#38bdf8;">${c.priceBrl}</span>
+      if (boxChests) {
+        boxChests.className = "";
+        const hotspotsHtml = PULSARIUM_BLUE_CHESTS.map((c, idx) => {
+          const col = idx % 4;
+          const row = Math.floor(idx / 4);
+          const leftPct = (2.1 + col * 24.7).toFixed(2);
+          const topPct = (8.5 + row * 44.4).toFixed(2);
+          const widthPct = "21.8";
+          const heightPct = "43.5";
+          return `
+            <div class="chest-hotspot"
+              data-chest-idx="${idx}"
+              style="left:${leftPct}%; top:${topPct}%; width:${widthPct}%; height:${heightPct}%;"
+              onmouseenter="showChestHoverCard(${idx}, event)"
+              onmousemove="moveChestHoverCard(event)"
+              onmouseleave="scheduleHideChestHoverCard()"
+              onclick="showChestHoverCard(${idx}, event)">
             </div>
-            <div style="font-size:12px; color:#7dd3fc; font-weight:700; margin-top:4px;">+${c.amount.toLocaleString("pt-BR")} Pulsarium Blue</div>
+          `;
+        }).join("");
+
+        boxChests.innerHTML = `
+          <div class="chests-showcase-wrap" onmouseleave="scheduleHideChestHoverCard()">
+            <img class="chests-master-img" src="./assests/baus-pulsarium-blue.jpg" alt="Baús de Pulsarium Blue — Mercado Mundial" />
+            ${hotspotsHtml}
           </div>
-          <button class="btn-primary" style="width:100%; font-size:12px;" onclick="previewMercadoPagoCheckout('${c.name} (+${c.amount} Blue)', '${c.priceBrl}')">
-            Pagar c/ Mercado Pago
-          </button>
-        </div>
-      `).join("");
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+            Passe o mouse sobre qualquer um dos 8 baús para ver a quantidade de Pulsarium Blue e abrir o link de compra.
+          </div>
+        `;
+      }
 
       const starterUids = new Set(state.starterItemUids || ["eq_1", "eq_2", "eq_3", "inv_1"]);
       const starterMechs = new Set(state.starterMechIds || ["leve"]);
@@ -5996,7 +6109,7 @@
                 </div>
               </div>
             </div>
-            <button ${state.level < 10 || isBound ? "disabled" : ""} onclick="alert('Prévia: listagem por Créditos no Mercado Mundial.')">
+            <button ${state.level < 10 || isBound ? "disabled" : ""} onclick="alert('Anúncio no Mercado Mundial (Nv.10+) disponível em breve.')">
               ${isBound ? "🔒 Bloqueado" : "Anunciar"}
             </button>
           </div>
@@ -6014,7 +6127,7 @@
                 ${isStarterMech ? "🔒 Mech Inicial / Intransferível (Bloqueado no Mercado)" : "🔓 Mech negociável por Créditos (Nv.10+)"}
               </div>
             </div>
-            <button ${state.level < 10 || isStarterMech ? "disabled" : ""} onclick="alert('Prévia: venda de Mech no Mercado Mundial.')">
+            <button ${state.level < 10 || isStarterMech ? "disabled" : ""} onclick="alert('Venda de Mech no Mercado Mundial (Nv.10+) disponível em breve.')">
               ${isStarterMech ? "🔒 Bloqueado" : "Vender Mech"}
             </button>
           </div>
@@ -6023,7 +6136,7 @@
 
       boxAuction.innerHTML = `
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Negociação livre em <strong>Créditos</strong> para: armas upadas, equipamentos, mechs, sucatas e lotes de Pulsarium. Itens e mechs iniciais possuem marcação anti-farm permanente.
+          Negociação por <strong>Créditos</strong> (Nv.10+): armas upadas, equipamentos, mechs, sucatas e Pulsarium. Itens e mechs iniciais possuem marcação anti-farm permanente.
         </div>
         <div class="grid-2">
           <div>
@@ -6038,7 +6151,7 @@
                 <strong style="font-size:12px;">🔩 Sucata (${(state.scrap || 0).toLocaleString("pt-BR")} disp.) &amp; 💎 Pulsarium</strong>
                 <div style="font-size:11px; color:var(--text-muted);">Venda por Créditos liberada no Nível 10+</div>
               </div>
-              <button ${state.level < 10 ? "disabled" : ""} onclick="alert('Prévia: venda de Sucata e Pulsarium por Créditos (Nv.10+).')">
+              <button ${state.level < 10 ? "disabled" : ""} onclick="alert('Venda de Sucata e Pulsarium por Créditos (Nv.10+) disponível em breve.')">
                 Negociar Recursos
               </button>
             </div>
@@ -6048,5 +6161,21 @@
     }
 
   </script>
+
+  <div id="chestHoverCard" role="dialog" aria-live="polite">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+      <strong id="chestCardTitle" style="font-size:14px; color:#7dd3fc;">Baú</strong>
+      <span id="chestCardPrice" class="badge" style="color:#ffd166; border-color:#ffd166;">R$ 0,00</span>
+    </div>
+    <div id="chestCardAmount" style="font-size:15px; font-weight:800; color:#38bdf8; margin-bottom:8px;">+0 Pulsarium Blue</div>
+    <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+      Válido para apostas na Arena e compras na loja. Redirecionamento seguro via Mercado Pago.
+    </p>
+    <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+      <button id="chestCardBuyBtn" class="btn-primary" style="flex:1; font-size:12px; padding:7px 10px;">Comprar via Mercado Pago</button>
+      <a id="chestCardLink" href="#checkout-mercadopago" onclick="return handleChestCheckoutLink(event)" style="font-size:11px; color:#7dd3fc; text-decoration:underline; white-space:nowrap;">Link ➔</a>
+    </div>
+  </div>
+
 </body>
 </html>
