@@ -674,8 +674,7 @@
     }
     .badge-warn { background: rgba(217,78,78,0.16); color: #ff8585; border-color: #d94e4e; }
     .badge-ok { background: rgba(63,185,125,0.16); color: #6ee7b7; border-color: #3fb97d; }
-  /* === MERCADO MUNDIAL & MOEDAS === */
-
+  
     .pill.pulsarium-purple strong { color: #c084fc; }
     .pill.pulsarium-blue strong { color: #38bdf8; }
     .badge-promoted { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: #a855f7; }
@@ -784,6 +783,7 @@
         <div class="pill">Piloto: <strong id="topPilotName">—</strong> (<span id="topFactionLabel">Neutro</span>)</div>
         <div class="pill">Nível <strong id="topLevel">1</strong> • XP <strong id="topXp">0/100</strong></div>
         <div class="pill credits">Créditos: <strong id="topCredits">0</strong></div>
+        <div class="pill pulsarium">Pulsarium: <strong id="topPulsarium">0</strong></div>
         <div class="pill pulsarium-purple">Pulsarium Roxo: <strong id="topPulsariumPurple">0</strong></div>
         <div class="pill pulsarium-blue">Pulsarium Blue: <strong id="topPulsariumBlue">0</strong></div>
         <div class="pill">Conta: <strong id="topAccountTierBadge">Padrão</strong></div>
@@ -827,7 +827,10 @@
         <div class="panel-title"><span>🎖 Ficha &amp; Habilidades do Piloto</span></div>
         <div style="display:grid; grid-template-columns: 210px 1fr; gap:16px; align-items:start;">
           <div>
-            <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; border-radius:10px; border:2px solid var(--accent);" />
+            <div style="position:relative; width:100%; border-radius:10px; overflow:hidden; border:2px solid var(--accent);">
+              <img id="pilotMainPortraitImg" src="https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6'" alt="Retrato do Piloto" style="width:100%; display:block;" />
+              <img id="pilotFactionCornerIcon" src="" alt="Ícone da Facção" style="display:none; position:absolute; left:6px; bottom:6px; width:28%; aspect-ratio:1/1; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.85)); pointer-events:none;" />
+            </div>
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:6px;" id="pilotPortraitActiveLabel">Veterano Padrão</div>
             <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="openAvatarModal()">🪪 Mudar Avatar</button>
             <div id="factionChoiceBox" style="margin-top:10px;"></div>
@@ -1402,6 +1405,12 @@
     /* =========================================================================
        ASSETS & CONSTANTS
     ========================================================================= */
+    
+    function setTextById(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
     const ASSETS = {
       pilot: "https://github.com/user-attachments/assets/ed7b8f1b-7950-4030-a89e-59620618c1d6",
       lore: "https://github.com/user-attachments/assets/8977b4d8-ed00-45ef-ab46-833b3bcf849e",
@@ -1632,8 +1641,8 @@
     function renderAvatarCarousel() {
       const list = getUnlockedAvatarsList();
       const item = list[avatarCarouselIdx] || PILOT_PORTRAITS[0];
-      document.getElementById("avatarCarouselTitle").textContent = item.name;
-      document.getElementById("avatarCarouselCounter").textContent = `${avatarCarouselIdx + 1} / ${list.length}`;
+      setTextById("avatarCarouselTitle", item.name);
+      setTextById("avatarCarouselCounter", `${avatarCarouselIdx + 1} / ${list.length}`);
       const imgEl = document.getElementById("avatarCarouselImg");
       imgEl.src = item.url;
 
@@ -1928,6 +1937,13 @@
         lastAttackedByMap: {},
         lastChallengedSamePlayerMap: {},
         lastPassiveTickTs: Date.now(),
+        pulsariumPurple: 0,
+        pulsariumBlue: 120,
+        promotedAccount: false,
+        premiumExpiresAt: 0,
+        starterMechIds: ["leve"],
+        starterItemUids: ["eq_1", "eq_2", "eq_3", "inv_1"],
+        marketListings: [],
         clanName: null,
         clanChat: ["[Sistema]: Canal tático do esquadrão online."]
       };
@@ -2177,7 +2193,7 @@
     }
 
     function showReportModal(title, htmlContent) {
-      document.getElementById("reportModalTitle").textContent = title;
+      setTextById("reportModalTitle", title);
       document.getElementById("reportModalBody").innerHTML = htmlContent;
       document.getElementById("reportModal").classList.add("open");
     }
@@ -2366,7 +2382,7 @@
       const m = MECH_CATALOG.find(x => x.id === mechId);
       if (!m) return;
       pendingSlotChoiceMechId = mechId;
-      document.getElementById("slotChoiceMechTitle").textContent = `${m.name} — Nível ${m.reqLevel} (${m.price.toLocaleString("pt-BR")} cr)`;
+      setTextById("slotChoiceMechTitle", `${m.name} — Nível ${m.reqLevel} (${m.price.toLocaleString("pt-BR")} cr)`);
       document.getElementById("mechSlotChoiceModal").classList.add("open");
     }
 
@@ -3290,11 +3306,11 @@
       attackerWrap.classList.add(turn.attacker === "player" ? "anim-attack-right" : "anim-attack-left");
 
       setTimeout(() => {
-        const heatNote = turn.heatInfo ? ` <span style="color:#ffd166; font-size:11px;">${turn.heatInfo}</span>` : "";
-      const refNote = (turn.reflected && turn.reflected > 0) ? ` <strong style="color:#60a5fa;">[Refletido: ${turn.reflected} dano ao atacante!]</strong>` : "";
-      if (turn.outcome === "overheat") {
-        detail = `está em <strong>${turn.weapon}</strong> e não disparou neste turno!${heatNote}`;
-      } else if (turn.outcome === "miss") {
+        if (turn.outcome === "overheat") {
+          defenderWrap.classList.add("anim-miss-dust");
+          defenderFx.textContent = "🔥";
+          defenderFx.classList.add("fx-dust", "play");
+        } else if (turn.outcome === "miss") {
           defenderWrap.classList.add("anim-miss-dust");
           defenderFx.textContent = "💨";
           defenderFx.classList.add("fx-dust", "play");
@@ -3326,12 +3342,16 @@
       const atkLabel = isPlayer ? `🟢 <strong>${playerName}</strong>` : `🔴 <strong>${enemyName}</strong>`;
       const dmgTypeBadge = turn.damageType === "laser" ? "[LASER]" : "[PROJÉTIL]";
       const drainNote = (!isPlayer && turn.plasmaDrained > 0) ? ` <em>(-${turn.plasmaDrained} EN escudo plasma)</em>` : "";
+      const heatNote = turn.heatInfo ? ` <span style="color:#ffd166; font-size:11px;">${turn.heatInfo}</span>` : "";
+      const refNote = (turn.reflected && turn.reflected > 0) ? ` <strong style="color:#60a5fa;">[Refletido: ${turn.reflected} dano ao atacante!]</strong>` : "";
       let detail = "";
-      if (turn.outcome === "miss") {
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}`;
+      if (turn.outcome === "overheat") {
+        detail = `está em <strong>${turn.weapon}</strong> e não disparou neste turno!${heatNote}`;
+      } else if (turn.outcome === "miss") {
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge}, mas o tiro <strong>ERROU</strong> e levantou poeira no solo! (0 dano)${drainNote}${heatNote}`;
       } else if (turn.outcome === "blocked") {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
-        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts fixos absorvidos)!${drainNote}`;
+        detail = `disparou <strong>${turn.weapon}</strong> ${dmgTypeBadge} — <strong>BLOQUEADO</strong> pelo ${defSrc} (${turn.blocked} pts fixos absorvidos)!${drainNote}${heatNote}`;
       } else {
         const defSrc = turn.defLabel || (turn.damageType === "laser" ? "escudo de plasma" : "blindagem");
         const blkInfo = turn.blocked > 0 ? ` (${turn.blocked} fixo absorvido por ${defSrc})` : "";
@@ -3349,15 +3369,15 @@
         clearInterval(activeCombatSession.timer);
       }
 
-      document.getElementById("dynCombatTitle").textContent = title;
-      document.getElementById("dynPlayerName").textContent = playerName;
+      setTextById("dynCombatTitle", title);
+      setTextById("dynPlayerName", playerName);
       document.getElementById("dynPlayerImg").src = playerImg;
-      document.getElementById("dynEnemyName").textContent = enemyName;
+      setTextById("dynEnemyName", enemyName);
       document.getElementById("dynEnemyImg").src = enemyImg;
 
-      document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${simData.playerMaxPool}/${simData.playerMaxPool}`;
+      setTextById("dynPlayerHpLabel", `Integridade: ${simData.playerMaxPool}/${simData.playerMaxPool}`);
       document.getElementById("dynPlayerHpBar").style.width = "100%";
-      document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${simData.enemyMaxPool}/${simData.enemyMaxPool}`;
+      setTextById("dynEnemyHpLabel", `Integridade: ${simData.enemyMaxPool}/${simData.enemyMaxPool}`);
       document.getElementById("dynEnemyHpBar").style.width = "100%";
 
       const feed = document.getElementById("dynCombatLogFeed");
@@ -3365,7 +3385,7 @@
 
       document.getElementById("skipDynCombatBtn").style.display = "inline-block";
       document.getElementById("finishDynCombatBtn").style.display = "none";
-      document.getElementById("dynCombatTurnBadge").textContent = `Turno 0/${simData.turns.length}`;
+      setTextById("dynCombatTurnBadge", `Turno 0/${simData.turns.length}`);
       document.getElementById("dynamicCombatModal").classList.add("open");
 
       activeCombatSession = {
@@ -3387,13 +3407,13 @@
         const turn = s.simData.turns[s.idx];
         s.idx += 1;
 
-        document.getElementById("dynCombatTurnBadge").textContent = `Turno ${s.idx}/${s.simData.turns.length}`;
+        setTextById("dynCombatTurnBadge", `Turno ${s.idx}/${s.simData.turns.length}`);
         triggerCombatVisualEffects(turn);
         appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
 
-        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
+        setTextById("dynPlayerHpLabel", `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`);
         document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
-        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
+        setTextById("dynEnemyHpLabel", `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`);
         document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
 
         if (s.idx >= s.simData.turns.length) {
@@ -3424,7 +3444,7 @@
       feed.appendChild(endLine);
       feed.scrollTop = feed.scrollHeight;
 
-      document.getElementById("dynCombatTurnBadge").textContent = "Combate Concluído";
+      setTextById("dynCombatTurnBadge", "Combate Concluído");
       document.getElementById("skipDynCombatBtn").style.display = "none";
       document.getElementById("finishDynCombatBtn").style.display = "inline-block";
     }
@@ -3440,9 +3460,9 @@
         const turn = s.simData.turns[s.idx];
         s.idx += 1;
         appendCombatTurnLog(turn, s.idx, s.playerName, s.enemyName);
-        document.getElementById("dynPlayerHpLabel").textContent = `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`;
+        setTextById("dynPlayerHpLabel", `Integridade: ${turn.pHp}/${s.simData.playerMaxPool}`);
         document.getElementById("dynPlayerHpBar").style.width = `${(turn.pHp / s.simData.playerMaxPool) * 100}%`;
-        document.getElementById("dynEnemyHpLabel").textContent = `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`;
+        setTextById("dynEnemyHpLabel", `Integridade: ${turn.eHp}/${s.simData.enemyMaxPool}`);
         document.getElementById("dynEnemyHpBar").style.width = `${(turn.eHp / s.simData.enemyMaxPool) * 100}%`;
       }
       completeDynamicCombatPlayback();
@@ -4586,8 +4606,8 @@
     }
 
     function getFactionLogoSrc(faction) {
-      if (faction === "rebel") return "./assets/asset-escudo-irmandade.png";
-      if (faction === "order") return "./assets/asset-escudo-ordem.png";
+      if (faction === "rebel") return "./assests/icone-irmandade.webp";
+      if (faction === "order") return "./assests/icone-ordem.webp";
       return "";
     }
 
@@ -4898,7 +4918,7 @@
       const logoHtml = logoSrc ? `<img src="${logoSrc}" alt="${p.faction}" style="width:20px; height:20px; object-fit:cover; border-radius:4px; vertical-align:middle; margin-left:6px;" />` : "";
       const atkCheck = canAttackTargetFromRanking(p);
 
-      document.getElementById("dossierTitle").textContent = `🪪 Ficha do Piloto — ${p.name}`;
+      setTextById("dossierTitle", `🪪 Ficha do Piloto — ${p.name}`);
       document.getElementById("dossierBody").innerHTML = `
         <div class="dossier-grid">
           <div style="text-align:center;">
@@ -4941,8 +4961,8 @@
       if (!it) return;
       const sc = getScaledItemValues(it);
       document.getElementById("hoverItemImg").src = it.img;
-      document.getElementById("hoverItemName").textContent = it.name;
-      document.getElementById("hoverItemLevel").textContent = `Nv.${sc.level}`;
+      setTextById("hoverItemName", it.name);
+      setTextById("hoverItemLevel", `Nv.${sc.level}`);
       const lines = [
         `<div><strong>Tipo:</strong> ${it.type.toUpperCase()}</div>`,
         `<div><strong>Requisito:</strong> Nível ${it.reqLevel}</div>`,
@@ -4967,8 +4987,8 @@
       const dict = window.__PILOT_BONUS_DETAILS || {};
       const info = dict[key];
       if (!card || !info) return;
-      document.getElementById("pilotBonusModalTitle").textContent = info.title;
-      document.getElementById("pilotBonusModalBadge").textContent = info.badge;
+      setTextById("pilotBonusModalTitle", info.title);
+      setTextById("pilotBonusModalBadge", info.badge);
       document.getElementById("pilotBonusModalBody").innerHTML = info.lines
         .map(line => `<div class="bonus-detail-line">${line}</div>`)
         .join("");
@@ -4986,34 +5006,22 @@
       const st = getComputedStats();
       const factionNames = { neutral: "Neutro", rebel: "Irmandade Rebelde", order: "Ordem da Hegemonia" };
 
-      document.getElementById("topPilotName").textContent = state.username;
-      document.getElementById("topFactionLabel").textContent = factionNames[state.faction];
-      document.getElementById("topLevel").textContent = state.level;
-      document.getElementById("topXp").textContent = `${state.xp}/${getXpRequiredForNextLevel(state.level)}`;
-      document.getElementById("topCredits").textContent = state.credits.toLocaleString("pt-BR");
-      if (typeof ensureEconomyFields === "function") ensureEconomyFields();
-      document.getElementById("topPulsarium").textContent = state.pulsarium.toLocaleString("pt-BR");
-      const _elPur = document.getElementById("topPulsariumPurple");
-      const _elBlu = document.getElementById("topPulsariumBlue");
-      const _elTr = document.getElementById("topAccountTierBadge");
-      if (_elPur) _elPur.textContent = (state.pulsariumPurple || 0).toLocaleString("pt-BR");
-      if (_elBlu) _elBlu.textContent = (state.pulsariumBlue || 0).toLocaleString("pt-BR");
-      if (_elTr) {
-        const _isP = !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
-        const _isPr = !!state.promotedAccount;
-        _elTr.textContent = _isP ? "Premium (30d)" : (_isPr ? "Promovida" : "Padrão");
-      }
-      document.getElementById("topScrap").textContent = state.scrap.toLocaleString("pt-BR");
-      document.getElementById("topArenaAp").textContent = `${state.arenaAp}/10`;
+      setTextById("topPilotName", state.username);
+      setTextById("topFactionLabel", factionNames[state.faction]);
+      setTextById("topLevel", state.level);
+      setTextById("topXp", `${state.xp}/${getXpRequiredForNextLevel(state.level)}`);
+      setTextById("topCredits", state.credits.toLocaleString("pt-BR"));
+      setTextById("topPulsarium", state.pulsarium.toLocaleString("pt-BR"));
+      setTextById("topScrap", state.scrap.toLocaleString("pt-BR"));
+      setTextById("topArenaAp", `${state.arenaAp}/10`);
 
       // Damage Alert Bar (REQ 4)
       const repairCost = calculateRepairCost();
       const alertBar = document.getElementById("damageAlertBar");
       if (repairCost > 0) {
         alertBar.style.display = "block";
-        document.getElementById("damageAlertText").textContent =
-          `Vida ${st.curHp}/${st.maxHp} • Blindagem ${st.curArmor}/${st.maxArmor} • Energia ${st.curEnergy}/${st.maxEnergy} • Calor ${st.curHeat}/${st.maxHeat}`;
-        document.getElementById("quickRepairBannerBtn").textContent = `🔧 Consertar Mech (${repairCost} cr)`;
+        setTextById("damageAlertText", `Vida ${st.curHp}/${st.maxHp} • Blindagem ${st.curArmor}/${st.maxArmor} • Energia ${st.curEnergy}/${st.maxEnergy} • Calor ${st.curHeat}/${st.maxHeat}`);
+        setTextById("quickRepairBannerBtn", `🔧 Consertar Mech (${repairCost} cr)`);
       } else {
         alertBar.style.display = "none";
       }
@@ -5026,6 +5034,17 @@
       renderWork();
       renderBank();
       renderClansAndRanking(st);
+      if (typeof ensureEconomyFields === "function") ensureEconomyFields();
+      const _elPur = document.getElementById("topPulsariumPurple");
+      const _elBlu = document.getElementById("topPulsariumBlue");
+      const _elTr = document.getElementById("topAccountTierBadge");
+      if (_elPur) _elPur.textContent = (state.pulsariumPurple || 0).toLocaleString("pt-BR");
+      if (_elBlu) _elBlu.textContent = (state.pulsariumBlue || 0).toLocaleString("pt-BR");
+      if (_elTr) {
+        const _isP = !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
+        const _isPr = !!state.promotedAccount;
+        _elTr.textContent = _isP ? "Premium (30d)" : (_isPr ? "Promovida" : "Padrão");
+      }
       if (typeof renderMarket === "function") renderMarket(st);
     }
 
@@ -5107,16 +5126,16 @@
         `;
       }
 
-      document.getElementById("hangarMechTitle").textContent = st.mech.name;
+      setTextById("hangarMechTitle", st.mech.name);
       document.getElementById("hangarMechImg").src = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
 
-      document.getElementById("barHpText").textContent = `${st.curHp}/${st.maxHp}`;
+      setTextById("barHpText", `${st.curHp}/${st.maxHp}`);
       document.getElementById("barHpFill").style.width = `${(st.curHp / st.maxHp) * 100}%`;
-      document.getElementById("barArmorText").textContent = `${st.curArmor}/${st.maxArmor}`;
+      setTextById("barArmorText", `${st.curArmor}/${st.maxArmor}`);
       document.getElementById("barArmorFill").style.width = `${(st.curArmor / st.maxArmor) * 100}%`;
-      document.getElementById("barEnergyText").textContent = `${st.curEnergy}/${st.maxEnergy}`;
+      setTextById("barEnergyText", `${st.curEnergy}/${st.maxEnergy}`);
       document.getElementById("barEnergyFill").style.width = `${(st.curEnergy / st.maxEnergy) * 100}%`;
-      document.getElementById("barHeatText").textContent = `${st.curHeat}/${st.maxHeat}`;
+      setTextById("barHeatText", `${st.curHeat}/${st.maxHeat}`);
       document.getElementById("barHeatFill").style.width = `${(st.curHeat / st.maxHeat) * 100}%`;
 
       document.getElementById("hangarSpecsSidebar").innerHTML = renderMechSpecsHtml(st.mech.id, false);
@@ -5141,7 +5160,7 @@
 
       // Inventory items
       const invEl = document.getElementById("inventoryList");
-      document.getElementById("invCountLabel").textContent = `${state.inventory.length} peças`;
+      setTextById("invCountLabel", `${state.inventory.length} peças`);
       invEl.innerHTML = state.inventory.length ? state.inventory.map(inv => {
         const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
         return `
@@ -5159,8 +5178,7 @@
       }).join("") : `<p style="font-size:12px; color:var(--text-muted);">Depósito vazio.</p>`;
 
       // Mechanic Repair & Evolutions & Salvage
-      document.getElementById("repairCostDetail").textContent =
-        repairCost > 0 ? `Custo atual do reparo: ${repairCost} créditos (0,5% base: ${Math.round((st.mech.price + st.totalEquipPrice) * 0.005)} cr)` : "Chassi sem avarias no momento.";
+      setTextById("repairCostDetail", repairCost > 0 ? `Custo atual do reparo: ${repairCost} créditos (0,5% base: ${Math.round((st.mech.price + st.totalEquipPrice) * 0.005)} cr)` : "Chassi sem avarias no momento.");
       document.getElementById("mechanicRepairBtn").disabled = repairCost <= 0;
 
       const evo = ensureMechEvolutionEntry(st.mech.id);
@@ -5250,6 +5268,16 @@
       const activePort = PILOT_PORTRAITS.find(p => p.id === (state.pilotPortraitId || "pilot_default")) || PILOT_PORTRAITS[0];
       const mainImgEl = document.getElementById("pilotMainPortraitImg");
       if (mainImgEl) mainImgEl.src = getPilotPortraitUrl();
+      const cornerIconEl = document.getElementById("pilotFactionCornerIcon");
+      if (cornerIconEl) {
+        const facIconSrc = getFactionLogoSrc(state.faction);
+        if (facIconSrc) {
+          cornerIconEl.src = facIconSrc;
+          cornerIconEl.style.display = "block";
+        } else {
+          cornerIconEl.style.display = "none";
+        }
+      }
       const lblEl = document.getElementById("pilotPortraitActiveLabel");
       if (lblEl) lblEl.textContent = activePort.name;
 
@@ -5437,7 +5465,7 @@
 
     function renderMissions(st) {
       syncFactionCardAssets();
-      document.getElementById("missionsUsedCount").textContent = state.missionsToday;
+      setTextById("missionsUsedCount", state.missionsToday);
 
       // Active Mission Live Countdown Timer
       const activeBox = document.getElementById("activeMissionBox");
@@ -5849,8 +5877,8 @@
     }
 
     function renderBank() {
-      document.getElementById("bankStoredVal").textContent = `${state.bankStored.toLocaleString("pt-BR")} cr`;
-      document.getElementById("bankLimitVal").textContent = `${(500 * state.level).toLocaleString("pt-BR")} cr`;
+      setTextById("bankStoredVal", `${state.bankStored.toLocaleString("pt-BR")} cr`);
+      setTextById("bankLimitVal", `${(500 * state.level).toLocaleString("pt-BR")} cr`);
     }
 
     function renderClansAndRanking(st) {
@@ -5880,19 +5908,14 @@
       `).join("");
     }
   
-    // === CAMADA DE SERVIDOR (API REST + FALLBACK LOCAL PARA TESTES) ===
     window.SERVER_CONFIG = {
-      baseUrl: "", // Ex.: "https://sua-api.railway.app" (deixe vazio para testar localmente via localStorage)
+      baseUrl: "",
       tokenKey: "acocalor_server_jwt"
     };
 
     const apiClient = {
       getToken() {
         return localStorage.getItem(window.SERVER_CONFIG.tokenKey) || "";
-      },
-      setToken(tok) {
-        if (tok) localStorage.setItem(window.SERVER_CONFIG.tokenKey, tok);
-        else localStorage.removeItem(window.SERVER_CONFIG.tokenKey);
       },
       async request(path, options = {}) {
         const base = (window.SERVER_CONFIG.baseUrl || "").replace(/\/$/, "");
@@ -5902,9 +5925,7 @@
         if (tok) headers["Authorization"] = "Bearer " + tok;
         const res = await fetch(base + path, Object.assign({}, options, { headers }));
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(json.error || ("Erro HTTP " + res.status));
-        }
+        if (!res.ok) throw new Error(json.error || ("Erro HTTP " + res.status));
         return { offline: false, data: json };
       },
       async syncPilotState(pilotState) {
@@ -6030,9 +6051,9 @@
       document.querySelectorAll(".chest-hotspot").forEach(el => {
         el.classList.toggle("active", parseInt(el.dataset.chestIdx || "-1", 10) === idx);
       });
-      document.getElementById("chestCardTitle").textContent = c.name;
-      document.getElementById("chestCardPrice").textContent = c.priceBrl;
-      document.getElementById("chestCardAmount").textContent = `+${c.amount.toLocaleString("pt-BR")} Pulsarium Blue`;
+      setTextById("chestCardTitle", c.name);
+      setTextById("chestCardPrice", c.priceBrl);
+      setTextById("chestCardAmount", `+${c.amount.toLocaleString("pt-BR")} Pulsarium Blue`);
       const buyBtn = document.getElementById("chestCardBuyBtn");
       const linkEl = document.getElementById("chestCardLink");
       if (buyBtn) buyBtn.onclick = () => simulateMercadoPagoBlueChest(c.amount, c.name, c.priceBrl);
