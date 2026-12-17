@@ -783,7 +783,6 @@
         <div class="pill">Piloto: <strong id="topPilotName">—</strong> (<span id="topFactionLabel">Neutro</span>)</div>
         <div class="pill">Nível <strong id="topLevel">1</strong> • XP <strong id="topXp">0/100</strong></div>
         <div class="pill credits">Créditos: <strong id="topCredits">0</strong></div>
-        <div class="pill pulsarium">Pulsarium: <strong id="topPulsarium">0</strong></div>
         <div class="pill pulsarium-purple">Pulsarium Roxo: <strong id="topPulsariumPurple">0</strong></div>
         <div class="pill pulsarium-blue">Pulsarium Blue: <strong id="topPulsariumBlue">0</strong></div>
         <div class="pill">Conta: <strong id="topAccountTierBadge">Padrão</strong></div>
@@ -1041,11 +1040,11 @@
             <span style="font-size:11px; color:var(--text-muted);">Nível ≥ Atual: <strong>10 Créditos</strong> • Filtro Exato / Limite Nível / Poder: <strong style="color:var(--pulsarium);">10 Pulsarium</strong></span>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <select id="arenaSearchModeSelect" style="width:auto; min-width:210px; padding:7px 10px;" onchange="updateArenaSearchInputVisibility()">
+            <select id="arenaSearchModeSelect" style="width:auto; min-width:230px; padding:7px 10px;" onchange="updateArenaSearchInputVisibility()">
               <option value="gte">Nível Igual ou Superior (10 Créditos)</option>
-              <option value="exact">Número Exato de Nível (10 Pulsarium)</option>
-              <option value="up_to_level">Até o Limite de Nível (10 Pulsarium)</option>
-              <option value="by_power">Por Poder de Combate (10 Pulsarium)</option>
+              <option value="exact">🔒 Número Exato de Nível (Apenas Premium)</option>
+              <option value="up_to_level">🔒 Até o Limite de Nível (Apenas Premium)</option>
+              <option value="by_power">🔒 Por Poder de Combate (Apenas Premium)</option>
             </select>
             <input type="number" id="arenaSearchValueInput" min="1" placeholder="Valor do filtro" style="width:140px; padding:7px 10px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff; font-size:13px;" />
             <button class="btn-primary" id="arenaExecuteSearchBtn" onclick="executeArenaFilteredSearch()">🔎 Buscar Adversários</button>
@@ -1937,8 +1936,8 @@
         lastAttackedByMap: {},
         lastChallengedSamePlayerMap: {},
         lastPassiveTickTs: Date.now(),
-        pulsariumPurple: 0,
-        pulsariumBlue: 120,
+        pulsariumPurple: 120,
+        pulsariumBlue: 0,
         promotedAccount: false,
         premiumExpiresAt: 0,
         starterMechIds: ["leve"],
@@ -3634,10 +3633,36 @@
     /* =========================================================================
        REQ 3, 6, 7, 21: ARENA PVP
     ========================================================================= */
+    function syncArenaSearchOptionsLock() {
+      const modeEl = document.getElementById("arenaSearchModeSelect");
+      if (!modeEl || !state) return;
+      const prem = isPremiumActive();
+      const labels = {
+        gte: "Nível Igual ou Superior (10 Créditos)",
+        exact: (prem ? "Número Exato de Nível (10 Pulsarium)" : "🔒 Número Exato de Nível (Apenas Premium)"),
+        up_to_level: (prem ? "Até o Limite de Nível (10 Pulsarium)" : "🔒 Até o Limite de Nível (Apenas Premium)"),
+        by_power: (prem ? "Por Poder de Combate (10 Pulsarium)" : "🔒 Por Poder de Combate (Apenas Premium)")
+      };
+      Array.from(modeEl.options).forEach(opt => {
+        if (labels[opt.value]) opt.textContent = labels[opt.value];
+        if (opt.value !== "gte") {
+          opt.disabled = !prem;
+        }
+      });
+      if (!prem && modeEl.value !== "gte") {
+        modeEl.value = "gte";
+      }
+    }
+
     function updateArenaSearchInputVisibility() {
+      syncArenaSearchOptionsLock();
       const modeEl = document.getElementById("arenaSearchModeSelect");
       const valEl = document.getElementById("arenaSearchValueInput");
       if (!modeEl || !valEl || !state) return;
+      const prem = isPremiumActive();
+      if (!prem && modeEl.value !== "gte") {
+        modeEl.value = "gte";
+      }
       const st = getComputedStats();
       const mode = modeEl.value;
       if (mode === "gte") {
@@ -3670,6 +3695,9 @@
       const usesPulsarium = (mode === "exact" || mode === "up_to_level" || mode === "by_power");
 
       if (!silent) {
+        if (mode !== "gte" && !isPremiumActive()) {
+          return alert("🔒 Esta opção de busca na Arena é exclusiva para Conta Premium!");
+        }
         if (usesPulsarium) {
           if ((state.pulsarium || 0) < 10) {
             return alert("Pulsarium insuficiente para esta busca avançada! São necessários 10 Pulsarium.");
@@ -5563,6 +5591,7 @@
 
     function renderArena(st) {
       const stats = st || getComputedStats();
+      if (typeof syncArenaSearchOptionsLock === "function") syncArenaSearchOptionsLock();
       document.getElementById("arenaBetEnabledChk").checked = !!state.arenaDefenseBet.enabled;
       document.getElementById("arenaBetMaxInput").value = state.arenaDefenseBet.maxPulsarium;
 
@@ -5963,15 +5992,45 @@
       if (!Array.isArray(state.marketListings)) state.marketListings = [];
     }
 
-    function spendAnyPulsarium(amount) {
+    function isPremiumActive() {
+      ensureEconomyFields();
+      return !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
+    }
+
+    function syncTotalPulsarium() {
+      ensureEconomyFields();
+      state.pulsarium = Math.max(0, state.pulsariumPurple) + Math.max(0, state.pulsariumBlue);
+    }
+
+    function addPurplePulsarium(amount) {
+      ensureEconomyFields();
+      const add = Math.max(0, parseInt(amount || 0, 10));
+      state.pulsariumPurple += add;
+      syncTotalPulsarium();
+    }
+
+    function spendAnyPulsarium(amount, preferredKind = "auto") {
       ensureEconomyFields();
       const need = Math.max(0, parseInt(amount || 0, 10));
+      if (need === 0) return true;
+      if (preferredKind === "purple") {
+        if (state.pulsariumPurple < need) return false;
+        state.pulsariumPurple -= need;
+        syncTotalPulsarium();
+        return true;
+      }
+      if (preferredKind === "blue") {
+        if (state.pulsariumBlue < need) return false;
+        state.pulsariumBlue -= need;
+        syncTotalPulsarium();
+        return true;
+      }
       if (state.pulsarium < need) return false;
       const fromPurple = Math.min(state.pulsariumPurple, need);
       state.pulsariumPurple -= fromPurple;
       const rem = need - fromPurple;
       state.pulsariumBlue -= rem;
-      state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
+      syncTotalPulsarium();
       return true;
     }
 
@@ -6017,17 +6076,25 @@
       alert("Conta Promovida ativada! Buscas avançadas na Arena por Créditos liberadas.");
     }
 
-    function buyPremiumAccount30d() {
+    function buyPremiumAccount30d(currencyKind = "auto") {
       ensureEconomyFields();
       const cost = 1500;
-      if (!spendAnyPulsarium(cost)) return alert("Pulsarium insuficiente! São necessários 1.500 Pulsarium.");
+      if (currencyKind === "purple") {
+        if (state.pulsariumPurple < cost) return alert(`Pulsarium Roxo insuficiente! São necessários ${cost} Pulsarium Roxo.`);
+        spendAnyPulsarium(cost, "purple");
+      } else if (currencyKind === "blue") {
+        if (state.pulsariumBlue < cost) return alert(`Pulsarium Blue insuficiente! São necessários ${cost} Pulsarium Blue.`);
+        spendAnyPulsarium(cost, "blue");
+      } else {
+        if (!spendAnyPulsarium(cost, "auto")) return alert("Pulsarium insuficiente! São necessários 1.500 Pulsarium (Roxo ou Blue).");
+      }
       const thirtyDaysMs = 30 * 24 * 3600 * 1000;
       const baseTs = Math.max(Date.now(), parseInt(state.premiumExpiresAt || 0, 10));
       state.premiumExpiresAt = baseTs + thirtyDaysMs;
       saveState();
       apiClient.syncPilotState(state);
       renderAll();
-      alert("Conta Premium (30 dias) ativada! Acúmulo de Arena elevado para 20 PA e missões diárias para 12.");
+      alert("Conta Premium (30 dias) ativada! Buscas avançadas na Arena desbloqueadas, acúmulo de 20 PA e 12 missões diárias.");
     }
 
     let hideChestTimer = null;
@@ -6100,12 +6167,11 @@
       const boxAuction = document.getElementById("marketPlayerAuctionBox");
       if (!boxPlans || !boxChests || !boxAuction) return;
 
-      const isPrem = !!(state.premiumExpiresAt && state.premiumExpiresAt > Date.now());
-      const isProm = !!state.promotedAccount;
+      const isPrem = isPremiumActive();
       const badgeProm = document.getElementById("marketPromotedStatus");
       const badgePrem = document.getElementById("marketPremiumStatus");
       const badgeGate = document.getElementById("marketAuctionGateBadge");
-      if (badgeProm) badgeProm.textContent = `Conta Promovida: ${isProm ? "Ativa" : "Inativa"}`;
+      if (badgeProm) badgeProm.style.display = "none";
       if (badgePrem) badgePrem.textContent = `Conta Premium: ${isPrem ? "Ativa (30d)" : "Padrão"}`;
       if (badgeGate) {
         badgeGate.textContent = state.level >= 10 ? "Liberado (Nv.10+)" : `Requer Nível 10+ (Atual: ${state.level})`;
@@ -6114,34 +6180,25 @@
 
       boxPlans.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:10px;">
-          <div class="item-row" style="flex-direction:column; align-items:flex-start;">
-            <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-              <strong style="color:#d8b4fe; font-size:14px;">🟣 Conta Promovida</strong>
-              <span class="badge badge-promoted">250 Pulsarium</span>
-            </div>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-              Libera buscas avançadas por adversários na Arena pagas em <strong>Créditos</strong>. Pode ser adquirida com <strong>Pulsarium Blue ou Roxo</strong>.
-            </p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; width:100%;">
-              <button class="btn-primary" onclick="buyPromotedAccount('blue')">Ativar c/ Pulsarium Blue</button>
-              <button onclick="buyPromotedAccount('purple')">Ativar c/ Pulsarium Roxo</button>
-            </div>
-          </div>
-
           <div class="item-row" style="flex-direction:column; align-items:flex-start; border-color:#facc15;">
             <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
               <strong style="color:#fde047; font-size:14px;">👑 Conta Premium (30 Dias)</strong>
               <span class="badge badge-premium">1.500 Pulsarium</span>
             </div>
             <ul style="font-size:12px; color:#dce5f0; margin:6px 0 8px 16px;">
-              <li>Busca refinada por adversários na Arena</li>
+              <li>Desbloqueia buscas avançadas na Arena (Nível Exato, Limite de Nível e Poder de Combate)</li>
               <li>Acúmulo de combates da Arena aumentado de <strong>10 para 20</strong> (1/h)</li>
               <li>Missões diárias aumentadas de <strong>6 para 12</strong></li>
               <li>Validade de <strong>30 dias</strong> contados do horário da compra</li>
             </ul>
-            <button class="btn-primary" style="width:100%;" onclick="buyPremiumAccount30d()">
-              Assinar Conta Premium (1.500 Pulsarium • 30d)
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%;">
+              <button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('purple')">
+                Assinar c/ Pulsarium Roxo (1.500)
+              </button>
+              <button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('blue')">
+                Assinar c/ Pulsarium Blue (1.500)
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -6164,7 +6221,7 @@
 
       boxChests.innerHTML = `
         <div class="chests-showcase-wrap" onmouseleave="scheduleHideChestHoverCard()">
-          <img class="chests-master-img" src="./assests/baus-pulsarium-blue.jpg" alt="Baús de Pulsarium Blue — Mercado Mundial" />
+          <img class="chests-master-img" src="./assets/baus-pulsarium-blue.webp" alt="Baús de Pulsarium Blue — Mercado Mundial" />
           ${hotspotsHtml}
         </div>
         <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
