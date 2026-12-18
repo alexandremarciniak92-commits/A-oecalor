@@ -6052,14 +6052,90 @@
     function renderClansAndRanking(st) {
       const clanEl = document.getElementById("clanContentArea");
       if (state.level < 10) {
-        clanEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted);">Esquadrões são liberados a partir do <strong>Nível 10</strong>.</p>`;
+        clanEl.innerHTML = `<p style="font-size:12px; color:var(--text-muted);">Esquadrões e Quartéis Generais são liberados a partir do <strong>Nível 10</strong>.</p>`;
       } else {
-        clanEl.innerHTML = `
-          <p style="font-size:12px; margin-bottom:8px;">Esquadrão Ativo: <strong>${state.clanName || "Vanguarda de Ferro"}</strong></p>
-          <div style="background:#0e1116; border:1px solid var(--border); border-radius:6px; padding:8px; font-size:12px; max-height:140px; overflow-y:auto;">
-            ${state.clanChat.map(line => `<div style="margin-bottom:4px;">${line}</div>`).join("")}
+        const reg = ensureClanRegistry();
+        const myClan = reg.clans.find(c => c.name === state.clanName || (Array.isArray(c.members) && c.members.includes(state.username)));
+        const enemyClans = reg.clans.filter(c => state.faction !== "neutral" && c.faction !== state.faction && !c.activeWar);
+        const sameFactionClans = reg.clans.filter(c => c.faction === state.faction);
+
+        let myClanHtml = "";
+        if (myClan) {
+          const maxMembers = getClanMaxMembers(myClan.level);
+          const evoCost = myClan.level * 5000;
+          const warHtml = myClan.activeWar
+            ? `<div style="background:rgba(217,78,78,0.16); border:1px solid #e04848; border-radius:8px; padding:10px; margin-top:10px; font-size:12px;">
+                 <strong style="color:#ff8585;">⚔ Guerra Ativa vs ${myClan.activeWar.opponent}</strong>
+                 <div>Modo: ${myClan.activeWar.mode === "days" ? `${myClan.activeWar.limit} dias` : `${myClan.activeWar.limit} combates`} • Escrow: <strong>${myClan.activeWar.betCredits} cr</strong></div>
+                 <div>Placar: <strong>${myClan.activeWar.wins}V</strong> (Dano ${myClan.activeWar.dmg}) × <strong>${myClan.activeWar.opponentWins}V</strong> (Dano ${myClan.activeWar.opponentDmg})</div>
+               </div>`
+            : `<div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:10px; font-size:12px;">
+                 <strong style="color:#ffd166;">⚔ Declarar Guerra (Facção Contrária)</strong>
+                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                   <select id="warTargetClanSelect">
+                     ${enemyClans.length ? enemyClans.map(ec => `<option value="${ec.id}">${ec.name} (${ec.faction})</option>`).join("") : `<option value="">Sem clã inimigo livre</option>`}
+                   </select>
+                   <select id="warModeSelect">
+                     <option value="days">Tempo (2 a 7 dias)</option>
+                     <option value="battles">Combates (100 a 1000)</option>
+                   </select>
+                   <input type="number" id="warLimitInput" min="2" max="1000" value="2" placeholder="Limite (dias/lutas)" />
+                   <input type="number" id="warBetCreditsInput" min="0" value="0" placeholder="Aposta em créditos" />
+                 </div>
+                 <button class="btn-danger" style="width:100%; margin-top:8px;" ${enemyClans.length ? "" : "disabled"} onclick="declareClanWar()">Declarar Guerra</button>
+               </div>`;
+
+          myClanHtml = `
+            <div style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:12px; font-size:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <strong style="font-size:14px; color:#ffd166;">🏰 QG: ${myClan.name}</strong>
+                <span class="badge">Nv.${myClan.level} • ${myClan.members.length}/${maxMembers} membros</span>
+              </div>
+              <div style="margin-top:6px; color:var(--text-muted);">
+                Cofre: <strong style="color:#f6c453;">${myClan.vaultCredits} cr</strong> •
+                <strong style="color:#c084fc;">${myClan.vaultPurple} Roxo</strong> •
+                <strong style="color:#38bdf8;">${myClan.vaultBlue} Blue</strong> •
+                Taxa filiação: <strong>${myClan.joinFee} cr</strong> • Mín.: <strong>Nv.${myClan.minLevel} / ⚡${myClan.minPower}</strong>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                <select id="clanDonateCurrency" style="width:auto; padding:6px;">
+                  <option value="credits">Créditos</option>
+                  <option value="purple">Pulsarium Roxo</option>
+                  <option value="blue">Pulsarium Blue</option>
+                </select>
+                <input type="number" id="clanDonateAmount" min="1" value="100" style="width:110px; padding:6px;" />
+                <button class="btn-success" onclick="donateToClan()">Doar ao Cofre</button>
+                <button class="btn-primary" onclick="evolveClanCapacity()">Evoluir +5 Vagas (${evoCost} cr)</button>
+              </div>
+              ${warHtml}
+            </div>
+          `;
+        }
+
+        const createBoxHtml = `
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; font-size:12px;">
+            <strong style="color:var(--accent);">➕ Criar Quartel General (Início: 10 vagas)</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+              <input type="text" id="newClanNameInput" placeholder="Nome do Clã / QG" />
+              <input type="number" id="newClanFeeInput" min="0" value="100" placeholder="Taxa filiação (cr)" />
+              <input type="number" id="newClanMinLvlInput" min="10" value="10" placeholder="Nível mínimo" />
+              <input type="number" id="newClanMinPwrInput" min="0" value="100" placeholder="Poder mínimo" />
+            </div>
+            <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="createClanHQ()">Fundar Quartel General</button>
           </div>
         `;
+
+        const listHtml = sameFactionClans.map(c => `
+          <div class="item-row" style="margin-bottom:6px;">
+            <div style="font-size:12px;">
+              <strong>${c.name}</strong> <span class="badge">Nv.${c.level}</span>
+              <div style="color:var(--text-muted);">Taxa: ${c.joinFee} cr • Mín. Nv.${c.minLevel} / ⚡${c.minPower} • ${c.members.length}/${getClanMaxMembers(c.level)}</div>
+            </div>
+            <button ${myClan ? "disabled" : ""} onclick="joinClanById('${c.id}')">${myClan ? "Já em Clã" : "Ingressar"}</button>
+          </div>
+        `).join("");
+
+        clanEl.innerHTML = myClanHtml + createBoxHtml + `<div style="font-size:12px; font-weight:700; margin-bottom:6px;">Clãs da Sua Facção</div>` + (listHtml || `<p style="font-size:12px; color:var(--text-muted);">Escolha uma facção para ver clãs.</p>`);
       }
 
       const ranks = [
@@ -6381,74 +6457,83 @@
 
       const starterUids = new Set(state.starterItemUids || ["eq_1", "eq_2", "eq_3", "inv_1"]);
       const starterMechs = new Set(state.starterMechIds || ["leve"]);
+      const activeListings = loadGlobalMarketListings().filter(l => l.status === "active");
+      const ledgerItems = loadPublicLedger().slice(0, 15);
 
-      const invPreviewHtml = state.inventory.length ? state.inventory.map(inv => {
-        const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
-        if (!it) return "";
-        const isBound = starterUids.has(inv.uid) || !!inv.starterBound;
-        const lvl = getItemLevel(it.id);
-        return `
-          <div class="item-row">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img src="${it.img}" alt="${it.name}" />
-              <div>
-                <strong style="font-size:12px;">${it.name} <span class="badge">Nv.${lvl}</span></strong>
-                <div style="font-size:11px; color:${isBound ? "#ff9e9e" : "#6ee7b7"};">
-                  ${isBound ? "🔒 Inicial / Intransferível (Bloqueado no Mercado)" : "🔓 Elegível para venda por Créditos (Nv.10+)"}
-                </div>
-              </div>
-            </div>
-            <button ${state.level < 10 || isBound ? "disabled" : ""} onclick="alert('Anúncio no Mercado Mundial (Nv.10+) pronto para integração com o servidor.')">
-              ${isBound ? "🔒 Bloqueado" : "Anunciar"}
-            </button>
-          </div>
-        `;
-      }).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhuma peça no inventário.</p>`;
+      const mechOptions = (state.ownedMechs || [])
+        .filter(mid => !starterMechs.has(mid) && state.ownedMechs.length > 1)
+        .map(mid => {
+          const mDef = MECH_CATALOG.find(x => x.id === mid) || { name: mid };
+          const evo = ensureMechEvolutionEntry(mid);
+          const modsTxt = (evo.customSlots && evo.customSlots.length) ? ` [${evo.customSlots.join(",")}]` : "";
+          return `<option value="mech:${mid}">Mech: ${mDef.name}${modsTxt}</option>`;
+        });
 
-      const mechPreviewHtml = (state.ownedMechs || []).map(mid => {
-        const mDef = MECH_CATALOG.find(x => x.id === mid) || MECH_CATALOG[0];
-        const isStarterMech = starterMechs.has(mid);
+      const itemOptions = (state.inventory || [])
+        .filter(inv => !starterUids.has(inv.uid) && !inv.starterBound)
+        .map(inv => {
+          const it = ITEM_CATALOG.find(i => i.id === inv.itemId);
+          if (!it) return "";
+          return `<option value="item:${inv.uid}">Peça: ${it.name} (Nv.${getItemLevel(it.id)})</option>`;
+        })
+        .filter(Boolean);
+
+      const allTargetOptions = [...mechOptions, ...itemOptions].join("");
+
+      const listingsHtml = activeListings.length ? activeListings.map(lst => {
+        const modsSummary = lst.kind === "mech"
+          ? `Slots extra: ${(lst.mods && lst.mods.customSlots && lst.mods.customSlots.length) ? lst.mods.customSlots.join(", ") : "Nenhum"}`
+          : `Nível: ${lst.itemLevel || 1}`;
+        const priceLabel = lst.listingType === "auction"
+          ? `Lance atual: ${(lst.highestBid || lst.price).toLocaleString("pt-BR")} cr (Base ${lst.price})`
+          : `Preço: ${Number(lst.price).toLocaleString("pt-BR")} cr`;
         return `
           <div class="item-row">
             <div>
-              <strong style="font-size:12px;">${mDef.name}</strong>
-              <div style="font-size:11px; color:${isStarterMech ? "#ff9e9e" : "#6ee7b7"};">
-                ${isStarterMech ? "🔒 Mech Inicial / Intransferível (Bloqueado no Mercado)" : "🔓 Mech negociável por Créditos (Nv.10+)"}
-              </div>
+              <strong style="font-size:13px;">${lst.name}</strong> <span class="badge">${lst.listingType === "auction" ? "Leilão" : "Venda Fixa"}</span>
+              <div style="font-size:11px; color:var(--text-muted);">Vendedor: <strong>${lst.seller}</strong> • ${modsSummary} • ${priceLabel}</div>
             </div>
-            <button ${state.level < 10 || isStarterMech ? "disabled" : ""} onclick="alert('Venda de Mech no Mercado Mundial (Nv.10+) pronta para integração com o servidor.')">
-              ${isStarterMech ? "🔒 Bloqueado" : "Vender Mech"}
+            <button class="btn-primary" ${state.level < 10 || lst.seller === state.username ? "disabled" : ""} onclick="buyOrBidMarketListing('${lst.id}')">
+              ${lst.seller === state.username ? "Seu Anúncio" : (lst.listingType === "auction" ? "Dar Lance" : "Comprar")}
             </button>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhum anúncio ativo no momento.</p>`;
+
+      const ledgerHtml = ledgerItems.length ? ledgerItems.map(tx => `
+        <div class="item-row" style="font-size:11px;">
+          <div>
+            <strong>${tx.itemName}</strong> (${tx.kind}) — <strong>${Number(tx.price).toLocaleString("pt-BR")} cr</strong>
+            <div style="color:var(--text-muted);">${tx.seller} ➔ ${tx.buyer} • ${tx.ts}</div>
+          </div>
+        </div>
+      `).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhuma transação registrada ainda.</p>`;
 
       boxAuction.innerHTML = `
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          Negociação por <strong>Créditos</strong> (Nv.10+): armas upadas, equipamentos, mechs, sucatas e Pulsarium. Itens e mechs iniciais possuem bloqueio anti-farm permanente.
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px;">
+          <strong style="font-size:13px; color:var(--accent);">➕ Criar Anúncio (Venda Fixa ou Leilão • Nv.10+)</strong>
+          <div style="display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:8px; margin-top:8px;">
+            <select id="mktCreateTarget">${allTargetOptions || `<option value="">Sem itens/mechs negociáveis</option>`}</select>
+            <select id="mktCreateType">
+              <option value="fixed">Venda Fixa</option>
+              <option value="auction">Leilão</option>
+            </select>
+            <input type="number" id="mktCreatePrice" min="1" placeholder="Valor (cr)" />
+            <button class="btn-primary" ${state.level < 10 || !allTargetOptions ? "disabled" : ""} onclick="createMarketListingFromForm()">Publicar</button>
+          </div>
         </div>
         <div class="grid-2">
           <div>
-            <h4 style="font-size:13px; color:var(--accent); margin-bottom:8px;">Peças &amp; Armas do Depósito</h4>
-            <div class="inv-scroll" style="max-height:220px;">${invPreviewHtml}</div>
+            <h4 style="font-size:13px; color:var(--accent); margin-bottom:8px;">Anúncios Ativos</h4>
+            <div class="inv-scroll" style="max-height:260px;">${listingsHtml}</div>
           </div>
           <div>
-            <h4 style="font-size:13px; color:#7dd3fc; margin-bottom:8px;">Mechs do Hangar, Sucata &amp; Pulsarium</h4>
-            <div style="margin-bottom:8px;">${mechPreviewHtml}</div>
-            <div class="item-row">
-              <div>
-                <strong style="font-size:12px;">🔩 Sucata (${(state.scrap || 0).toLocaleString("pt-BR")} disp.) &amp; 💎 Pulsarium</strong>
-                <div style="font-size:11px; color:var(--text-muted);">Venda por Créditos liberada no Nível 10+</div>
-              </div>
-              <button ${state.level < 10 ? "disabled" : ""} onclick="alert('Venda de Sucata e Pulsarium por Créditos (Nv.10+) pronta para integração com o servidor.')">
-                Negociar Recursos
-              </button>
-            </div>
+            <h4 style="font-size:13px; color:#6ee7b7; margin-bottom:8px;">Livro Público de Transações (Auditoria)</h4>
+            <div class="inv-scroll" style="max-height:260px;">${ledgerHtml}</div>
           </div>
         </div>
       `;
     }
-
 
     /* =========================================================================
        MODIFICAÇÕES: HANGAR, PINTURA, DIFICULDADE, BARRAS DE COMBATE,
