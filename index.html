@@ -850,7 +850,9 @@
       <div class="panel">
         <div class="panel-title">
           <span>Baia Principal do Hangar — <span id="hangarMechTitle">Chassi Leve</span></span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="hangarMechSelect" onchange="selectHangarMech(this.value)" style="width:auto; min-width:170px; padding:5px 8px; font-size:12px;" title="Selecionar mech ativo no hangar"></select>
+            <button id="toggleMechPaintBtn" onclick="toggleMechPaintMode()" disabled title="Disponível após escolher uma facção">🎨 Pintura: Original</button>
             <span class="badge" id="regenStatusBadge">Regeneração Passiva: +10%/h no Hangar</span>
             <button class="btn-test" onclick="simulateOneHourPass()">[Teste] Simular +1h (Regen 10%)</button>
           </div>
@@ -1000,6 +1002,14 @@
           </div>
         </div>
 
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <strong style="font-size:12px; color:#ffd166;">🎯 Dificuldade do Contrato / Combate:</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="missionDiffSelector">
+            <button id="mDiffBtn_easy" class="btn-primary" onclick="setMissionDifficulty('easy')">🟢 Fácil (50%)</button>
+            <button id="mDiffBtn_medium" onclick="setMissionDifficulty('medium')">🟡 Média (75%)</button>
+            <button id="mDiffBtn_hard" onclick="setMissionDifficulty('hard')">🔴 Difícil (100%)</button>
+          </div>
+        </div>
         <div id="missionsCatalogGrid" class="grid-2"></div>
       </div>
     </div>
@@ -1037,14 +1047,14 @@
         <div id="arenaSearchFiltersPanel" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <strong style="font-size:13px; color:#ffd166;">🔎 Central de Busca Avançada de Adversários</strong>
-            <span style="font-size:11px; color:var(--text-muted);">Nível ≥ Atual: <strong>10 Créditos</strong> • Filtro Exato / Limite Nível / Poder: <strong style="color:var(--pulsarium);">10 Pulsarium</strong></span>
+            <span style="font-size:11px; color:var(--text-muted);">Todas as buscas usam <strong>Créditos</strong> (10 cr) • Filtros extras liberados na <strong>Conta Premium</strong></span>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <select id="arenaSearchModeSelect" style="width:auto; min-width:230px; padding:7px 10px;" onchange="updateArenaSearchInputVisibility()">
               <option value="gte">Nível Igual ou Superior (10 Créditos)</option>
-              <option value="exact">🔒 Número Exato de Nível (Apenas Premium)</option>
-              <option value="up_to_level">🔒 Até o Limite de Nível (Apenas Premium)</option>
-              <option value="by_power">🔒 Por Poder de Combate (Apenas Premium)</option>
+              <option value="exact">🔒 Número Exato de Nível (Premium • 10 cr)</option>
+              <option value="up_to_level">🔒 Até o Limite de Nível (Premium • 10 cr)</option>
+              <option value="by_power">🔒 Por Poder de Combate (Premium • 10 cr)</option>
             </select>
             <input type="number" id="arenaSearchValueInput" min="1" placeholder="Valor do filtro" style="width:140px; padding:7px 10px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff; font-size:13px;" />
             <button class="btn-primary" id="arenaExecuteSearchBtn" onclick="executeArenaFilteredSearch()">🔎 Buscar Adversários</button>
@@ -1129,12 +1139,24 @@
             </p>
             <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
               <div class="pill credits">Saldo no Cofre: <strong id="bankStoredVal">0</strong></div>
-              <div class="pill">Limite Máximo (500 × Nível): <strong id="bankLimitVal">500</strong></div>
+              <div class="pill badge-ok">Limite do Cofre: <strong id="bankLimitVal">Ilimitado</strong></div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;">
               <input type="number" id="bankAmountInput" placeholder="Valor em créditos" style="width:180px; padding:8px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff;" />
               <button class="btn-primary" onclick="bankDeposit()">Depositar</button>
               <button onclick="bankWithdraw()">Sacar (-5% taxa)</button>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:12px;">
+              <strong style="font-size:13px; color:#f6c453;">💱 Câmbio de Moedas (1 Pulsarium = 100 Créditos)</strong>
+              <p style="font-size:11px; color:var(--text-muted); margin:4px 0 8px;">Troque Pulsarium Roxo ou Blue diretamente por Créditos no cofre central.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <select id="bankExchangeCurrency" style="width:auto; min-width:160px; padding:7px 10px;">
+                  <option value="purple">Pulsarium Roxo</option>
+                  <option value="blue">Pulsarium Blue</option>
+                </select>
+                <input type="number" id="bankExchangeAmount" min="1" value="1" placeholder="Qtd. Pulsarium" style="width:130px; padding:8px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff;" />
+                <button class="btn-success" onclick="bankExchangePulsarium()">Trocar por Créditos (×100)</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1336,8 +1358,12 @@
             <div class="dmg-popup-badge" id="dynPlayerDmgBadge"></div>
           </div>
           <strong id="dynPlayerName" style="font-size:13px; color:#fff; display:block;">Seu Mech</strong>
-          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 6px;" id="dynPlayerHpLabel">Integridade: 100/100</div>
-          <div class="stat-bar"><div id="dynPlayerHpBar" class="stat-bar-fill" style="width:100%; background:#3fb97d;"></div></div>
+          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 2px;" id="dynPlayerHpLabel">Integridade: 100/100</div>
+          <div class="stat-bar" style="margin-bottom:4px;"><div id="dynPlayerHpBar" class="stat-bar-fill" style="width:100%; background:#3fb97d;"></div></div>
+          <div style="font-size:10px; color:#fbbf24; margin:2px 0 1px;" id="dynPlayerArmorLabel">Blindagem: 0/0</div>
+          <div class="stat-bar" style="margin-bottom:4px; height:7px;"><div id="dynPlayerArmorBar" class="stat-bar-fill" style="width:0%; background:#f59e0b;"></div></div>
+          <div style="font-size:10px; color:#38bdf8; margin:2px 0 1px;" id="dynPlayerPlasmaLabel">Escudo Plasma: 0/0</div>
+          <div class="stat-bar" style="height:7px;"><div id="dynPlayerPlasmaBar" class="stat-bar-fill" style="width:0%; background:#06b6d4;"></div></div>
         </div>
 
         <div style="text-align:center; font-weight:900; font-size:18px; color:var(--accent);">VS</div>
@@ -1350,8 +1376,12 @@
             <div class="dmg-popup-badge" id="dynEnemyDmgBadge"></div>
           </div>
           <strong id="dynEnemyName" style="font-size:13px; color:#fff; display:block;">Adversário</strong>
-          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 6px;" id="dynEnemyHpLabel">Integridade: 100/100</div>
-          <div class="stat-bar"><div id="dynEnemyHpBar" class="stat-bar-fill" style="width:100%; background:#e04848;"></div></div>
+          <div style="font-size:11px; color:var(--text-muted); margin:3px 0 2px;" id="dynEnemyHpLabel">Integridade: 100/100</div>
+          <div class="stat-bar" style="margin-bottom:4px;"><div id="dynEnemyHpBar" class="stat-bar-fill" style="width:100%; background:#e04848;"></div></div>
+          <div style="font-size:10px; color:#fbbf24; margin:2px 0 1px;" id="dynEnemyArmorLabel">Blindagem: 0/0</div>
+          <div class="stat-bar" style="margin-bottom:4px; height:7px;"><div id="dynEnemyArmorBar" class="stat-bar-fill" style="width:0%; background:#f59e0b;"></div></div>
+          <div style="font-size:10px; color:#38bdf8; margin:2px 0 1px;" id="dynEnemyPlasmaLabel">Escudo Plasma: 0/0</div>
+          <div class="stat-bar" style="height:7px;"><div id="dynEnemyPlasmaBar" class="stat-bar-fill" style="width:0%; background:#06b6d4;"></div></div>
         </div>
       </div>
 
@@ -1687,14 +1717,14 @@
         evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 5, price: 6500,
+        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 9, price: 6500,
         baseHp: 240, baseArmor: 140, baseEnergy: 160, baseHeatCap: 55,
         maxWeight: 48, speed: 13,
         slots: { weapon: 3, armor: 2, heatsink: 2, cell: 1 },
         evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "leve_evo_1", name: "Mech Leve Evo 1", reqLevel: 9, price: 12000,
+        id: "leve_evo_1", name: "Mech Leve Evo 1", reqLevel: 5, price: 12000,
         baseHp: 165, baseArmor: 95, baseEnergy: 125, baseHeatCap: 45,
         maxWeight: 36, speed: 17,
         slots: { weapon: 3, armor: 1, heatsink: 1, cell: 1 },
@@ -1837,21 +1867,19 @@
       { id: "mech_hazmat", name: "Mech de Contenção Biológica Hazmat", powerBase: 198, skill: "Pressurização Química & Garra Pesada", story: "Manômetros verdes brilham na penumbra enquanto um cilindro tóxico borbulha nas costas do chassi. Com garras industriais pesadas e faixas de perigo, o autômato avança contra você.", img: "./inimigos/mech-contencao-biologica-hazmat.jpg" }
     ];
 
-    const SKILL_COST_LADDER = [1, 3, 7, 15, 25];
+    const SKILL_COST_EXPONENT = Math.log(1000) / Math.log(20);
 
     function getSkillUpgradeCost(skillKey, curLvl) {
-      const step = Math.max(0, (parseInt(curLvl || 1, 10)) - 1);
+      const lvl = Math.max(1, parseInt(curLvl || 1, 10));
       let rawCost;
-      if (step < SKILL_COST_LADDER.length) {
-        rawCost = SKILL_COST_LADDER[step];
+      if (lvl === 1) {
+        rawCost = 1;
+      } else if (lvl === 20) {
+        rawCost = 1000;
       } else {
-        const lastLadderVal = SKILL_COST_LADDER[SKILL_COST_LADDER.length - 1];
-        rawCost = Math.round(lastLadderVal * Math.pow(1.45, step - (SKILL_COST_LADDER.length - 1)));
+        rawCost = Math.round(Math.pow(lvl, SKILL_COST_EXPONENT));
       }
-      // Critical / tactics skill costs ~20% more
-      const isCritSkill = skillKey === "tactics";
-      const finalCost = isCritSkill ? Math.round(rawCost * 1.2) : rawCost;
-      return Math.max(1, finalCost);
+      return Math.max(1, rawCost);
     }
 
     const PILOT_SKILLS_DEF = [
@@ -2478,7 +2506,7 @@
       const mechUpgradeHeatBonus = mechUpCount * 8; // +8°C por upgrade estrutural na oficina (up 1, 2 e 3 = +24°C)
       const heatDissipationPerTurn = bonusCool;
 
-      const levelHpBonus = Math.max(0, ((state.level || 1) - 1) * 100);
+      const levelHpBonus = Math.max(0, ((state.level || 1) - 1) * mech.baseHp);
       const effectiveMaxWeight = Math.round(mech.maxWeight * structMult);
       const maxHp = Math.round((mech.baseHp + levelHpBonus) * structMult);
       const maxArmor = Math.round((mech.baseArmor + bonusArmor) * armMult);
@@ -2747,6 +2775,9 @@
       if (state.activeWork) return alert("Conclua seu turno de trabalho antes de iniciar uma missão!");
       const m = MISSIONS_DATA.find(x => x.id === missionId);
       if (!m) return;
+      if (state.faction !== "neutral" && m.faction !== state.faction) {
+        return alert("Missões da facção contrária estão bloqueadas após o juramento de facção!");
+      }
 
       runActionLoader({
         title: "Despachando mech para zona de operação...",
@@ -2806,8 +2837,7 @@
       const powerScalingFactor = Math.max(0.95, Math.min(1.65, 0.85 + powerRatio * 0.28));
       const tierThreatFactor = Math.max(0.95, enemy.powerBase / 160);
 
-      const diffPool = ["easy", "medium", "hard"];
-      const diffKey = isBoss ? "hard" : diffPool[Math.floor(Math.random() * diffPool.length)];
+      const diffKey = isBoss ? "hard" : (selectedMissionDifficulty || "easy");
       const diffPct = isBoss ? 1.0 : (diffKey === "hard" ? 1.0 : diffKey === "medium" ? 0.75 : 0.50);
       const enemyPower = Math.max(10, Math.round(stPilot.combatPower * diffPct));
       pendingAmbush = {
@@ -2822,9 +2852,9 @@
       renderAll();
       return;
 
-      // Normal mission completion without ambush
+      // Normal mission completion without ambush (gera Pulsarium Roxo)
       state.credits += credits;
-      state.pulsarium += pulsarium;
+      addPurplePulsarium(pulsarium);
       state.scrap += scrap;
       gainXp(35 + state.level * 5);
       saveState();
@@ -3374,10 +3404,21 @@
       setTextById("dynEnemyName", enemyName);
       document.getElementById("dynEnemyImg").src = enemyImg;
 
+      const stBars = getComputedStats();
+      const defBars = getDefensiveLoadoutStats();
       setTextById("dynPlayerHpLabel", `Integridade: ${simData.playerMaxPool}/${simData.playerMaxPool}`);
       document.getElementById("dynPlayerHpBar").style.width = "100%";
+      setTextById("dynPlayerArmorLabel", `Blindagem: ${stBars.curArmor}/${stBars.maxArmor}`);
+      document.getElementById("dynPlayerArmorBar").style.width = stBars.maxArmor ? `${(stBars.curArmor / stBars.maxArmor) * 100}%` : "0%";
+      setTextById("dynPlayerPlasmaLabel", `Escudo Plasma: ${defBars.plasmaFinalMax > 0 ? "Ativo" : "Inativo"}`);
+      document.getElementById("dynPlayerPlasmaBar").style.width = defBars.plasmaFinalMax > 0 ? "100%" : "0%";
+
       setTextById("dynEnemyHpLabel", `Integridade: ${simData.enemyMaxPool}/${simData.enemyMaxPool}`);
       document.getElementById("dynEnemyHpBar").style.width = "100%";
+      setTextById("dynEnemyArmorLabel", `Blindagem: ${Math.round(simData.enemyMaxPool * 0.4)}/${Math.round(simData.enemyMaxPool * 0.4)}`);
+      document.getElementById("dynEnemyArmorBar").style.width = "100%";
+      setTextById("dynEnemyPlasmaLabel", `Escudo Plasma: —`);
+      document.getElementById("dynEnemyPlasmaBar").style.width = "0%";
 
       const feed = document.getElementById("dynCombatLogFeed");
       feed.innerHTML = `<div class="combat-log-line system-turn">⚡ Sensores travados! Iniciando troca de fogo entre ${playerName} e ${enemyName}...</div>`;
@@ -3490,7 +3531,7 @@
         const p = Math.round(amb.rewards.pulsarium * 0.5);
         const s = Math.round(amb.rewards.scrap * 0.5);
         state.credits += c;
-        state.pulsarium += p;
+        addPurplePulsarium(p);
         state.scrap += s;
         gainXp(halfXp);
         state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + Math.round(st.maxArmor * 0.12));
@@ -3567,8 +3608,8 @@
           bonusCardHtml = `<div class="reward-card rc-scrap"><div class="rc-label">🔩 Sucata Extra</div><div class="rc-val">+${extraScrap}</div></div>`;
         } else {
           const extraPuls = Math.max(2, Math.round(amb.rewards.pulsarium * 2.0));
-          state.pulsarium += extraPuls;
-          bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Pulsarium Extra</div><div class="rc-val">+${extraPuls}</div></div>`;
+          addPurplePulsarium(extraPuls);
+          bonusCardHtml = `<div class="reward-card rc-pulsarium"><div class="rc-label">🔮 Pulsarium Roxo Extra</div><div class="rc-val">+${extraPuls}</div></div>`;
         }
       }
 
@@ -3639,9 +3680,9 @@
       const prem = isPremiumActive();
       const labels = {
         gte: "Nível Igual ou Superior (10 Créditos)",
-        exact: (prem ? "Número Exato de Nível (10 Pulsarium)" : "🔒 Número Exato de Nível (Apenas Premium)"),
-        up_to_level: (prem ? "Até o Limite de Nível (10 Pulsarium)" : "🔒 Até o Limite de Nível (Apenas Premium)"),
-        by_power: (prem ? "Por Poder de Combate (10 Pulsarium)" : "🔒 Por Poder de Combate (Apenas Premium)")
+        exact: (prem ? "Número Exato de Nível (10 Créditos)" : "🔒 Número Exato de Nível (Premium • 10 cr)"),
+        up_to_level: (prem ? "Até o Limite de Nível (10 Créditos)" : "🔒 Até o Limite de Nível (Premium • 10 cr)"),
+        by_power: (prem ? "Por Poder de Combate (10 Créditos)" : "🔒 Por Poder de Combate (Premium • 10 cr)")
       };
       Array.from(modeEl.options).forEach(opt => {
         if (labels[opt.value]) opt.textContent = labels[opt.value];
@@ -3692,27 +3733,20 @@
       const roster = ensureGlobalServerRoster();
       const st = getComputedStats();
       const mode = searchMode || "gte";
-      const usesPulsarium = (mode === "exact" || mode === "up_to_level" || mode === "by_power");
-
       if (!silent) {
         if (mode !== "gte" && !isPremiumActive()) {
           return alert("🔒 Esta opção de busca na Arena é exclusiva para Conta Premium!");
         }
-        if (usesPulsarium) {
-          if ((state.pulsarium || 0) < 10) {
-            return alert("Pulsarium insuficiente para esta busca avançada! São necessários 10 Pulsarium.");
-          }
-          state.pulsarium -= 10;
-        } else {
-          if ((state.credits || 0) < 10) {
-            return alert("Créditos insuficientes para buscar adversários! São necessários 10 Créditos.");
-          }
-          state.credits -= 10;
+        if ((state.credits || 0) < 10) {
+          return alert("Créditos insuficientes para buscar adversários! São necessários 10 Créditos.");
         }
+        state.credits -= 10;
         saveState();
       }
 
-      let pool = [...roster];
+      let pool = (state.faction && state.faction !== "neutral")
+        ? roster.filter(p => p.faction && p.faction !== state.faction)
+        : [...roster];
       if (mode === "gte") {
         const minLvl = filterValue > 0 ? filterValue : state.level;
         const matched = pool.filter(p => p.level >= minLvl);
@@ -4281,13 +4315,31 @@
     ========================================================================= */
     function bankDeposit() {
       const val = parseInt(document.getElementById("bankAmountInput").value || "0", 10);
-      const limit = 500 * state.level;
       if (val <= 0 || val > state.credits) return alert("Valor inválido ou saldo insuficiente.");
-      if (state.bankStored + val > limit) return alert(`Limite máximo do cofre é ${limit} créditos.`);
       state.credits -= val;
       state.bankStored += val;
       saveState();
       renderAll();
+    }
+
+    function bankExchangePulsarium() {
+      ensureEconomyFields();
+      const kind = document.getElementById("bankExchangeCurrency")?.value || "purple";
+      const qty = Math.max(0, parseInt(document.getElementById("bankExchangeAmount")?.value || "0", 10));
+      if (qty <= 0) return alert("Informe uma quantidade válida de Pulsarium.");
+      if (kind === "purple") {
+        if (state.pulsariumPurple < qty) return alert(`Pulsarium Roxo insuficiente! Saldo: ${state.pulsariumPurple}.`);
+        state.pulsariumPurple -= qty;
+      } else {
+        if (state.pulsariumBlue < qty) return alert(`Pulsarium Blue insuficiente! Saldo: ${state.pulsariumBlue}.`);
+        state.pulsariumBlue -= qty;
+      }
+      const gained = qty * 100;
+      state.credits += gained;
+      syncTotalPulsarium();
+      saveState();
+      renderAll();
+      alert(`Câmbio concluído: ${qty} Pulsarium ${kind === "purple" ? "Roxo" : "Blue"} → +${gained.toLocaleString("pt-BR")} Créditos!`);
     }
 
     function bankWithdraw() {
@@ -4612,7 +4664,7 @@
       const armMult = 1 + ((sk.armorMastery || 1) - 1) * 0.008;
       const tacMult = 1 + ((sk.tactics || 1) - 1) * 0.005;
       const structMult = 1 + ((sk.structuralReinforcement || 1) - 1) * 0.01;
-      const levelHpBonus = Math.max(0, ((pState.level || 1) - 1) * 100);
+      const levelHpBonus = Math.max(0, ((pState.level || 1) - 1) * mDef.baseHp);
       const maxHp = Math.round((mDef.baseHp + levelHpBonus) * structMult);
       const maxArmor = Math.round((mDef.baseArmor + bonusArmor) * armMult);
       return Math.round((totalDmg * gunMult * 1.45) + (maxArmor * 0.45) + (maxHp * 0.35) + (mDef.speed * 2.5 * tacMult));
@@ -4706,6 +4758,9 @@
       if (!targetPilot || targetPilot.isPlayer) return { allowed: false, reason: "Você mesmo" };
       if ((state.arenaAp || 0) <= 0) {
         return { allowed: false, reason: "Sem PA de Arena" };
+      }
+      if (state.faction && state.faction !== "neutral" && targetPilot.faction === state.faction) {
+        return { allowed: false, reason: "Mesma facção (apenas facções contrárias)" };
       }
       return { allowed: true, reason: "Disponível para desafio" };
     }
@@ -5160,6 +5215,7 @@
         <div class="spec-row"><span>Slots de Dissipadores</span><strong>${slots.heatsink} encaixes</strong></div>
         <div class="spec-row"><span>Slots Célula Energia</span><strong>${slots.cell} encaixes</strong></div>
         ${extraChoiceRow}
+        <div class="spec-row"><span>Modificações Oficina</span><strong style="color:#6ee7b7; text-align:right;">${(evo.customSlots && evo.customSlots.length) ? evo.customSlots.map((s,i)=>`${i+1}:${s}`).join(", ") : "Nenhuma"}</strong></div>
         ${includeSellBtn && state.ownedMechs.includes(mechId) ? `
           <button class="btn-danger" style="margin-top:8px; width:100%;" onclick="sellMech('${mechId}')">
             Vender Chassi (30% = ${Math.round(m.price * 0.3)} cr)
@@ -5212,7 +5268,21 @@
       }
 
       setTextById("hangarMechTitle", st.mech.name);
-      document.getElementById("hangarMechImg").src = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
+      document.getElementById("hangarMechImg").src = getMechImageForCurrentPaint(st.mech.id);
+      const hSel = document.getElementById("hangarMechSelect");
+      if (hSel) {
+        hSel.innerHTML = (state.ownedMechs || []).map(mid => {
+          const md = MECH_CATALOG.find(x => x.id === mid) || { name: mid };
+          return `<option value="${mid}" ${mid === state.equippedMechId ? "selected" : ""}>${md.name}</option>`;
+        }).join("");
+      }
+      const pBtn = document.getElementById("toggleMechPaintBtn");
+      if (pBtn) {
+        const hasFac = state.faction && state.faction !== "neutral";
+        pBtn.disabled = !hasFac;
+        const curMode = (state.mechPaintModes && state.mechPaintModes[state.equippedMechId]) || "faction";
+        pBtn.textContent = hasFac ? `🎨 Pintura: ${curMode === "original" ? "Original" : "Facção"}` : "🎨 Pintura: Original (Nv.10+)";
+      }
 
       setTextById("barHpText", `${st.curHp}/${st.maxHp}`);
       document.getElementById("barHpFill").style.width = `${(st.curHp / st.maxHp) * 100}%`;
@@ -5443,6 +5513,14 @@
             `<strong>Efeitos:</strong> Amplia chance de acerto crítico, eficiência de fuga em emboscadas e bônus de espólios em combate.`
           ]
         },
+        reflect: {
+          title: "🪞 Dano Refletido em Combate",
+          badge: `+${Number(st.reflectPct.toFixed(1))}%`,
+          lines: [
+            `<strong>Porcentagem Atual:</strong> +${Number(st.reflectPct.toFixed(1))}% do dano recebido é refletido ao atacante.`,
+            `<strong>Origem:</strong> Engenharia de Blindagem (Nv.${state.skills.armorMastery || 1}) — concede +0,5% por nível acima do Nv.1.`
+          ]
+        },
         structural: {
           title: "🏗 Reforço Estrutural (Mult. Skill) & Células (Base)",
           badge: `+${structSkillPct}% Skill`,
@@ -5460,6 +5538,7 @@
         <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('thermal')" onmouseleave="hidePilotBonusHover()">Dissipação Térmica: <strong>+${thermSkillPct}% Skill</strong></div>
         <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('tactics')" onmouseleave="hidePilotBonusHover()">Eficiência Tática: <strong>+${tacSkillPct}% Skill</strong></div>
         <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('structural')" onmouseleave="hidePilotBonusHover()">Reforço Estrutural: <strong>+${structSkillPct}% Skill (Carga &amp; HP)</strong></div>
+        <div class="pill bonus-pill-interactive" onmouseenter="showPilotBonusHover('reflect')" onmouseleave="hidePilotBonusHover()">Dano Refletido: <strong>+${Number(st.reflectPct.toFixed(1))}%</strong></div>
       `;
 
       const fBox = document.getElementById("factionChoiceBox");
@@ -5619,6 +5698,9 @@
       if (ordCard) ordCard.style.boxShadow = selectedMissionFaction === "order" ? "0 0 18px rgba(59,130,246,0.55)" : "none";
 
       // Faction Missions Catalog filtered by selected faction card
+      if (state.faction !== "neutral" && selectedMissionFaction !== state.faction) {
+        selectedMissionFaction = state.faction;
+      }
       const factionMissions = MISSIONS_DATA.filter(m => m.faction === selectedMissionFaction);
       document.getElementById("missionsCatalogGrid").innerHTML = factionMissions.map(m => {
         const isRebel = m.faction === "rebel";
@@ -5964,7 +6046,7 @@
 
     function renderBank() {
       setTextById("bankStoredVal", `${state.bankStored.toLocaleString("pt-BR")} cr`);
-      setTextById("bankLimitVal", `${(500 * state.level).toLocaleString("pt-BR")} cr`);
+      setTextById("bankLimitVal", "Ilimitado (saque: taxa 5%)");
     }
 
     function renderClansAndRanking(st) {
@@ -6365,6 +6447,276 @@
           </div>
         </div>
       `;
+    }
+
+
+    /* =========================================================================
+       MODIFICAÇÕES: HANGAR, PINTURA, DIFICULDADE, BARRAS DE COMBATE,
+       LIVRO DE TRANSAÇÕES, CLÃS & GUERRA, E MERCADO/LEILÃO
+    ========================================================================= */
+    let selectedMissionDifficulty = "easy";
+
+    function setMissionDifficulty(diff) {
+      selectedMissionDifficulty = ["easy", "medium", "hard"].includes(diff) ? diff : "easy";
+      ["easy", "medium", "hard"].forEach(k => {
+        const b = document.getElementById("mDiffBtn_" + k);
+        if (b) b.classList.toggle("btn-primary", k === selectedMissionDifficulty);
+      });
+    }
+
+    function getActiveMechPaintFaction() {
+      if (!state) return "neutral";
+      if (!state.faction || state.faction === "neutral") return "neutral";
+      if (!state.mechPaintModes) state.mechPaintModes = {};
+      const mode = state.mechPaintModes[state.equippedMechId] || "faction";
+      return mode === "original" ? "neutral" : state.faction;
+    }
+
+    function getMechImageForCurrentPaint(mechId) {
+      const mEntry = ASSETS.mechs[mechId] || ASSETS.mechs.leve;
+      const paintFac = getActiveMechPaintFaction();
+      return mEntry[paintFac] || mEntry.neutral;
+    }
+
+    function selectHangarMech(mechId) {
+      if (!state || !state.ownedMechs.includes(mechId)) return;
+      state.equippedMechId = mechId;
+      saveState();
+      renderAll();
+    }
+
+    function toggleMechPaintMode() {
+      if (!state || !state.faction || state.faction === "neutral") {
+        return alert("Escolha uma facção (Nível 10+) para liberar a pintura de facção!");
+      }
+      if (!state.mechPaintModes) state.mechPaintModes = {};
+      const cur = state.mechPaintModes[state.equippedMechId] || "faction";
+      state.mechPaintModes[state.equippedMechId] = cur === "original" ? "faction" : "original";
+      saveState();
+      renderAll();
+    }
+
+    // Ledger & Registry for item/mech identity and public transaction audit
+    const GLOBAL_LEDGER_KEY = "acocalor_public_tx_ledger_v1";
+    const GLOBAL_MARKET_KEY = "acocalor_public_market_listings_v1";
+    const GLOBAL_CLANS_KEY = "acocalor_public_clans_v1";
+
+    function loadPublicLedger() {
+      try { return JSON.parse(localStorage.getItem(GLOBAL_LEDGER_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function recordPublicTransaction(tx) {
+      const list = loadPublicLedger();
+      list.unshift(Object.assign({ id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), ts: new Date().toLocaleString("pt-BR") }, tx));
+      localStorage.setItem(GLOBAL_LEDGER_KEY, JSON.stringify(list.slice(0, 100)));
+    }
+    function loadGlobalMarketListings() {
+      try { return JSON.parse(localStorage.getItem(GLOBAL_MARKET_KEY) || "[]"); } catch (_) { return []; }
+    }
+    function saveGlobalMarketListings(list) {
+      localStorage.setItem(GLOBAL_MARKET_KEY, JSON.stringify(list));
+    }
+
+    function createMarketListingFromForm() {
+      if (state.level < 10) return alert("Mercado Mundial liberado a partir do Nível 10.");
+      const targetVal = document.getElementById("mktCreateTarget")?.value || "";
+      const listType = document.getElementById("mktCreateType")?.value || "fixed";
+      const price = Math.max(1, parseInt(document.getElementById("mktCreatePrice")?.value || "0", 10));
+      if (!targetVal || price <= 0) return alert("Selecione um item/mech e informe um valor válido.");
+      const [kind, id] = targetVal.split(":");
+      const listings = loadGlobalMarketListings();
+
+      if (kind === "mech") {
+        if ((state.starterMechIds || []).includes(id)) return alert("Mechs iniciais são intransferíveis.");
+        const mDef = MECH_CATALOG.find(x => x.id === id);
+        if (!mDef) return;
+        if (state.ownedMechs.length <= 1) return alert("Você precisa manter pelo menos 1 mech no hangar.");
+        const evo = JSON.parse(JSON.stringify(ensureMechEvolutionEntry(id)));
+        state.ownedMechs = state.ownedMechs.filter(x => x !== id);
+        if (state.equippedMechId === id) state.equippedMechId = state.ownedMechs[0];
+        listings.unshift({
+          id: "lst_" + Date.now(), seller: state.username, kind: "mech",
+          templateId: id, name: mDef.name, mods: evo, listingType: listType,
+          price, highestBid: 0, highestBidder: null, status: "active"
+        });
+      } else if (kind === "item") {
+        const idx = state.inventory.findIndex(x => x.uid === id);
+        if (idx === -1) return alert("Item não encontrado no inventário.");
+        const inv = state.inventory[idx];
+        if ((state.starterItemUids || []).includes(inv.uid)) return alert("Itens iniciais são intransferíveis.");
+        const it = ITEM_CATALOG.find(x => x.id === inv.itemId);
+        if (!it) return;
+        const lvl = getItemLevel(it.id);
+        state.inventory.splice(idx, 1);
+        listings.unshift({
+          id: "lst_" + Date.now(), seller: state.username, kind: "item",
+          templateId: it.id, uid: inv.uid, name: it.name, itemLevel: lvl,
+          listingType: listType, price, highestBid: 0, highestBidder: null, status: "active"
+        });
+      }
+      saveGlobalMarketListings(listings);
+      saveState();
+      renderAll();
+      alert("Anúncio publicado com identidade e modificações registradas!");
+    }
+
+    function buyOrBidMarketListing(listingId) {
+      if (state.level < 10) return alert("Requer Nível 10+.");
+      const listings = loadGlobalMarketListings();
+      const lst = listings.find(x => x.id === listingId && x.status === "active");
+      if (!lst) return alert("Anúncio não disponível.");
+      if (lst.seller === state.username) return alert("Você não pode comprar seu próprio anúncio.");
+
+      if (lst.listingType === "auction") {
+        const minBid = Math.max(lst.price, (lst.highestBid || 0) + 1);
+        const bidVal = parseInt(prompt(`Lance mínimo para ${lst.name}: ${minBid} créditos`, String(minBid)) || "0", 10);
+        if (!bidVal || bidVal < minBid) return alert("Lance abaixo do mínimo.");
+        if (state.credits < bidVal) return alert("Créditos insuficientes.");
+        lst.highestBid = bidVal;
+        lst.highestBidder = state.username;
+        saveGlobalMarketListings(listings);
+        renderAll();
+        alert(`Lance de ${bidVal.toLocaleString("pt-BR")} cr registrado para ${lst.name}!`);
+        return;
+      }
+
+      if (state.credits < lst.price) return alert("Créditos insuficientes.");
+      state.credits -= lst.price;
+      if (lst.kind === "mech") {
+        if (!state.ownedMechs.includes(lst.templateId)) state.ownedMechs.push(lst.templateId);
+        state.mechEvolutions[lst.templateId] = JSON.parse(JSON.stringify(lst.mods || { armor: 0, energyOrHeat: 0, weapon: 0, customSlots: [] }));
+      } else {
+        state.inventory.push({ uid: lst.uid || ("mkt_" + Date.now()), itemId: lst.templateId });
+        if (lst.itemLevel) state.itemLevels[lst.templateId] = Math.max(getItemLevel(lst.templateId), lst.itemLevel);
+      }
+      lst.status = "sold";
+      recordPublicTransaction({
+        seller: lst.seller, buyer: state.username, itemName: lst.name,
+        kind: lst.kind, price: lst.price, mods: lst.mods || { itemLevel: lst.itemLevel || 1 }
+      });
+      saveGlobalMarketListings(listings);
+      saveState();
+      renderAll();
+      alert(`Compra concluída! ${lst.name} transferido para seu ${lst.kind === "mech" ? "hangar" : "inventário"} e registrado no Livro Público.`);
+    }
+
+    // Clans HQ, Donations, Evolutions, Requirements & War System
+    function ensureClanRegistry() {
+      let data;
+      try { data = JSON.parse(localStorage.getItem(GLOBAL_CLANS_KEY) || "null"); } catch (_) { data = null; }
+      if (!data || !Array.isArray(data.clans)) {
+        data = {
+          clans: [
+            { id: "clan_vanguarda", name: "Vanguarda de Ferro", faction: "order", level: 1, vaultCredits: 5000, vaultPurple: 50, vaultBlue: 20, joinFee: 100, minLevel: 10, minPower: 100, leader: "Marechal Kael", members: ["Marechal Kael"], warEnabled: ["Marechal Kael"], activeWar: null },
+            { id: "clan_cinzas", name: "Filhos das Cinzas", faction: "rebel", level: 1, vaultCredits: 5000, vaultPurple: 50, vaultBlue: 20, joinFee: 100, minLevel: 10, minPower: 100, leader: "Valkiria_Zero", members: ["Valkiria_Zero"], warEnabled: ["Valkiria_Zero"], activeWar: null }
+          ]
+        };
+        localStorage.setItem(GLOBAL_CLANS_KEY, JSON.stringify(data));
+      }
+      return data;
+    }
+    function saveClanRegistry(data) {
+      localStorage.setItem(GLOBAL_CLANS_KEY, JSON.stringify(data));
+    }
+    function getClanMaxMembers(lvl) {
+      return 10 + Math.max(0, (parseInt(lvl || 1, 10) - 1)) * 5;
+    }
+    function createClanHQ() {
+      if (state.level < 10) return alert("Requer Nível 10+.");
+      if (state.faction === "neutral") return alert("Escolha uma facção antes de criar um Quartel General.");
+      const name = (document.getElementById("newClanNameInput")?.value || "").trim();
+      const joinFee = Math.max(0, parseInt(document.getElementById("newClanFeeInput")?.value || "0", 10));
+      const minLvl = Math.max(10, parseInt(document.getElementById("newClanMinLvlInput")?.value || "10", 10));
+      const minPwr = Math.max(0, parseInt(document.getElementById("newClanMinPwrInput")?.value || "0", 10));
+      if (name.length < 3) return alert("Nome do clã deve ter pelo menos 3 caracteres.");
+      const reg = ensureClanRegistry();
+      if (reg.clans.some(c => c.name.toLowerCase() === name.toLowerCase())) return alert("Já existe um clã com esse nome.");
+      reg.clans.push({
+        id: "clan_" + Date.now(), name, faction: state.faction, level: 1,
+        vaultCredits: 0, vaultPurple: 0, vaultBlue: 0,
+        joinFee, minLevel: minLvl, minPower: minPwr,
+        leader: state.username, members: [state.username], warEnabled: [state.username], activeWar: null
+      });
+      state.clanName = name;
+      saveClanRegistry(reg);
+      saveState();
+      renderAll();
+      alert(`Quartel General "${name}" fundado com capacidade inicial de 10 membros!`);
+    }
+    function joinClanById(clanId) {
+      const reg = ensureClanRegistry();
+      const clan = reg.clans.find(c => c.id === clanId);
+      if (!clan) return;
+      if (state.faction !== clan.faction) return alert("Você só pode ingressar em clãs da sua própria facção.");
+      const maxM = getClanMaxMembers(clan.level);
+      if (clan.members.length >= maxM) return alert("Este clã está lotado!");
+      const st = getComputedStats();
+      if (state.level < clan.minLevel) return alert(`Requer Nível mínimo ${clan.minLevel}.`);
+      if (st.combatPower < clan.minPower) return alert(`Requer Poder mínimo ${clan.minPower}.`);
+      if (state.credits < clan.joinFee) return alert(`Taxa de filiação: ${clan.joinFee} créditos.`);
+      state.credits -= clan.joinFee;
+      clan.vaultCredits += clan.joinFee;
+      if (!clan.members.includes(state.username)) clan.members.push(state.username);
+      state.clanName = clan.name;
+      saveClanRegistry(reg);
+      saveState();
+      renderAll();
+    }
+    function donateToClan() {
+      const reg = ensureClanRegistry();
+      const clan = reg.clans.find(c => c.name === state.clanName);
+      if (!clan) return;
+      const cur = document.getElementById("clanDonateCurrency")?.value || "credits";
+      const amt = Math.max(0, parseInt(document.getElementById("clanDonateAmount")?.value || "0", 10));
+      if (amt <= 0) return alert("Informe um valor válido.");
+      ensureEconomyFields();
+      if (cur === "credits") {
+        if (state.credits < amt) return alert("Créditos insuficientes.");
+        state.credits -= amt; clan.vaultCredits += amt;
+      } else if (cur === "purple") {
+        if (state.pulsariumPurple < amt) return alert("Pulsarium Roxo insuficiente.");
+        state.pulsariumPurple -= amt; clan.vaultPurple += amt; syncTotalPulsarium();
+      } else {
+        if (state.pulsariumBlue < amt) return alert("Pulsarium Blue insuficiente.");
+        state.pulsariumBlue -= amt; clan.vaultBlue += amt; syncTotalPulsarium();
+      }
+      saveClanRegistry(reg);
+      saveState();
+      renderAll();
+      alert("Doação depositada no Cofre do Clã!");
+    }
+    function evolveClanCapacity() {
+      const reg = ensureClanRegistry();
+      const clan = reg.clans.find(c => c.name === state.clanName);
+      if (!clan) return;
+      const cost = clan.level * 5000;
+      if (clan.vaultCredits < cost) return alert(`O Cofre do Clã precisa de ${cost.toLocaleString("pt-BR")} créditos para evoluir (+5 vagas).`);
+      clan.vaultCredits -= cost;
+      clan.level += 1;
+      saveClanRegistry(reg);
+      renderAll();
+      alert(`Clã evoluído para Nível ${clan.level}! Nova capacidade: ${getClanMaxMembers(clan.level)} membros.`);
+    }
+    function declareClanWar() {
+      const reg = ensureClanRegistry();
+      const myClan = reg.clans.find(c => c.name === state.clanName);
+      if (!myClan) return;
+      if (myClan.activeWar) return alert("Seu clã já está participando de uma guerra!");
+      const targetId = document.getElementById("warTargetClanSelect")?.value;
+      const mode = document.getElementById("warModeSelect")?.value || "days";
+      const rawVal = parseInt(document.getElementById("warLimitInput")?.value || "2", 10);
+      const betCredits = Math.max(0, parseInt(document.getElementById("warBetCreditsInput")?.value || "0", 10));
+      const target = reg.clans.find(c => c.id === targetId);
+      if (!target || target.faction === myClan.faction) return alert("Escolha um clã da facção contrária.");
+      if (target.activeWar) return alert("O clã inimigo já está em guerra.");
+      const limit = mode === "days" ? Math.max(2, Math.min(7, rawVal)) : Math.max(100, Math.min(1000, rawVal));
+      if (myClan.vaultCredits < betCredits) return alert("Créditos insuficientes no Cofre do Clã para a reserva (escrow) da aposta.");
+      myClan.vaultCredits -= betCredits;
+      const warObj = { opponent: target.name, mode, limit, betCredits, wins: 0, dmg: 0, opponentWins: 0, opponentDmg: 0, startedAt: Date.now() };
+      myClan.activeWar = warObj;
+      target.activeWar = Object.assign({}, warObj, { opponent: myClan.name });
+      saveClanRegistry(reg);
+      renderAll();
+      alert(`Guerra declarada contra ${target.name} (${mode === "days" ? limit + " dias" : limit + " combates"})! Aposta em escrow: ${betCredits} cr.`);
     }
 
   </script>
