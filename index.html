@@ -788,8 +788,10 @@
         <div class="pill">Conta: <strong id="topAccountTierBadge">Padrão</strong></div>
         <div class="pill scrap">Sucata: <strong id="topScrap">0</strong></div>
         <div class="pill">Arena PA: <strong id="topArenaAp">10/10</strong></div>
+        <div class="pill" id="syncStatusPill"><span id="syncStatusBadge" style="color:#93a1b3;">☁ Aguardando</span></div>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-test" onclick="forceSyncWithServer()" title="Buscar estado mais recente ou salvar no servidor">🔄 Sincronizar</button>
         <button class="btn-test" onclick="testLevelUp()">[Teste] +1 Nível</button>
         <button class="btn-test" onclick="testAddResources()">[Teste] +Recursos</button>
         <button class="btn-danger" onclick="logoutPilot()">Encerrar Sessão</button>
@@ -1976,10 +1978,72 @@
       };
     }
 
-    function saveState() {
+    let isHydratingFromServer = false;
+    let serverSyncTimer = null;
+    let hasPendingServerSync = false;
+
+    function mergeWithDefaults(username, rawObj) {
+      const merged = Object.assign(defaultPilotState(username), rawObj || {});
+      merged.username = (rawObj && rawObj.username) || username;
+      if (!merged.itemLevels || typeof merged.itemLevels !== "object") merged.itemLevels = {};
+      if (typeof merged.normalMissionCombats !== "number") merged.normalMissionCombats = 0;
+      if (!merged.skills || typeof merged.skills !== "object") merged.skills = {};
+      if (typeof merged.skills.structuralReinforcement !== "number") merged.skills.structuralReinforcement = 1;
+      if (typeof merged.hangarLevel !== "number") merged.hangarLevel = 0;
+      if (!merged.arenaStats || typeof merged.arenaStats !== "object") {
+        merged.arenaStats = { wins: 0, losses: 0, ties: 0, totalDmgDealt: 0, totalDmgTaken: 0, creditsNet: 0, pulsariumNet: 0 };
+      }
+      if (!merged.lastAttackedByMap || typeof merged.lastAttackedByMap !== "object") merged.lastAttackedByMap = {};
+      if (!merged.lastChallengedSamePlayerMap || typeof merged.lastChallengedSamePlayerMap !== "object") merged.lastChallengedSamePlayerMap = {};
+      if (typeof merged.lastAnyCombatTs !== "number") merged.lastAnyCombatTs = 0;
+      return merged;
+    }
+
+    function saveState(immediateSync = false) {
       if (!currentUser || !state) return;
       localStorage.setItem("acocalor_v11_user_" + currentUser, JSON.stringify(state));
+      if (isHydratingFromServer) return;
+      hasPendingServerSync = true;
+      if (typeof apiClient === "undefined" || !apiClient.syncPilotState) return;
+      if (typeof apiClient.updateSyncBadge === "function") {
+        apiClient.updateSyncBadge("saving", "⏳ Salvando...");
+      }
+      if (serverSyncTimer) {
+        clearTimeout(serverSyncTimer);
+        serverSyncTimer = null;
+      }
+      if (immediateSync) {
+        hasPendingServerSync = false;
+        apiClient.syncPilotState(state);
+      } else {
+        serverSyncTimer = setTimeout(() => {
+          serverSyncTimer = null;
+          if (currentUser && state && hasPendingServerSync) {
+            hasPendingServerSync = false;
+            apiClient.syncPilotState(state);
+          }
+        }, 350);
+      }
     }
+
+    function flushPendingServerSync(useKeepalive = false) {
+      if (serverSyncTimer) {
+        clearTimeout(serverSyncTimer);
+        serverSyncTimer = null;
+      }
+      if (currentUser && state && hasPendingServerSync && typeof apiClient !== "undefined" && apiClient.syncPilotState) {
+        hasPendingServerSync = false;
+        return apiClient.syncPilotState(state, useKeepalive);
+      }
+      return Promise.resolve();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushPendingServerSync(true);
+    });
+    window.addEventListener("pagehide", () => {
+      flushPendingServerSync(true);
+    });
 
     function loadState(username) {
       const raw = localStorage.getItem("acocalor_v11_user_" + username);
@@ -2077,19 +2141,49 @@
       startIntroPlayback(true);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       bindAllResilientImages();
       const persistedUser = localStorage.getItem("acocalor_active_session_user");
       if (persistedUser) {
+        isHydratingFromServer = true;
         currentUser = persistedUser;
         state = loadState(persistedUser);
-        saveState();
         document.getElementById("authScreen").style.display = "none";
         document.getElementById("appContainer").style.display = "block";
         applyFactionTheme();
+        if (typeof apiClient !== "undefined" && apiClient.updateSyncBadge) {
+          apiClient.updateSyncBadge("saving", "☁ Sincronizando...");
+        }
+        try {
+          if (typeof apiClient !== "undefined" && apiClient.fetchPilotState) {
+            const remoteResp = await apiClient.fetchPilotStateWithMeta(persistedUser);
+            if (remoteResp && remoteResp.state) {
+              state = mergeWithDefaults(persistedUser, remoteResp.state);
+              currentUser = state.username || persistedUser;
+              localStorage.setItem("acocalor_active_session_user", currentUser);
+              if (remoteResp.updatedAt) {
+                localStorage.setItem("acocalor_server_updated_at_" + currentUser, remoteResp.updatedAt);
+              }
+              localStorage.setItem("acocalor_v11_user_" + currentUser, JSON.stringify(state));
+              if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("ok", "☁ Sincronizado");
+            } else if (remoteResp && remoteResp.offline) {
+              if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("warn", "⚠ Modo Local");
+            } else {
+              if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("warn", "⚠ Sem registro no servidor");
+            }
+          }
+        } catch (err) {
+          console.warn("[Hidratação] Erro ao buscar estado do servidor:", err.message);
+          if (typeof apiClient !== "undefined" && apiClient.updateSyncBadge) {
+            apiClient.updateSyncBadge("warn", "⚠ Modo Local");
+          }
+        } finally {
+          isHydratingFromServer = false;
+        }
         processPassiveRegenAndTimers();
         rerollArenaOpponents(true);
         renderAll();
+        if (typeof refreshSharedDataFromServer === "function") refreshSharedDataFromServer();
         return;
       }
       const vid = document.getElementById("introVideo");
@@ -2128,42 +2222,145 @@
       if (acc.pass) document.getElementById("loginPass").value = acc.pass;
     }
 
-    function handleRegister() {
+    async function handleRegister() {
       const u = document.getElementById("regUser").value.trim();
+      const email = (document.getElementById("regEmail")?.value || "").trim();
       const p = document.getElementById("regPass").value.trim();
-      if (u.length < 3 || p.length < 3) return alert("Informe codinome e senha com pelo menos 3 caracteres.");
-      if (localStorage.getItem("acocalor_v11_acc_" + u)) return alert("Este codinome já está registrado.");
+      if (u.length < 3 || p.length < 4) return alert("Informe codinome (mín. 3) e senha (mín. 4 caracteres).");
+
+      const initialState = defaultPilotState(u);
+      try {
+        const resp = await apiClient.request("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ username: u, email: email || null, password: p, initialState })
+        });
+        if (!resp.offline && resp.data && resp.data.ok) {
+          if (resp.data.token) apiClient.setToken(resp.data.token);
+          const serverUser = resp.data.username || u;
+          currentUser = serverUser;
+          localStorage.setItem("acocalor_active_session_user", serverUser);
+          localStorage.setItem("acocalor_v11_acc_" + serverUser, JSON.stringify({ user: serverUser, pass: p }));
+          isHydratingFromServer = true;
+          state = mergeWithDefaults(serverUser, resp.data.state || initialState);
+          localStorage.setItem("acocalor_v11_user_" + serverUser, JSON.stringify(state));
+          if (resp.data.updatedAt) {
+            localStorage.setItem("acocalor_server_updated_at_" + serverUser, resp.data.updatedAt);
+          }
+          isHydratingFromServer = false;
+          if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("ok", "☁ Sincronizado");
+          enterGame();
+          return;
+        }
+      } catch (err) {
+        // Erros reais da API (409 já existe, 400 validação etc.) não devem cair em fallback offline
+        if (err && err.httpStatus && err.httpStatus >= 400 && err.httpStatus < 500) {
+          return alert(err.message || "Erro ao registrar conta no servidor.");
+        }
+        const goOffline = confirm("Não foi possível conectar ao servidor central (" + (err.message || "rede") + "). Deseja criar uma conta local temporária?");
+        if (!goOffline) return;
+      }
+
+      if (localStorage.getItem("acocalor_v11_acc_" + u)) return alert("Este codinome já está registrado localmente.");
       localStorage.setItem("acocalor_v11_acc_" + u, JSON.stringify({ user: u, pass: p }));
       currentUser = u;
-      localStorage.setItem('acocalor_active_session_user', u);
-      state = defaultPilotState(u);
-      saveState();
+      localStorage.setItem("acocalor_active_session_user", u);
+      apiClient.clearToken();
+      state = initialState;
+      localStorage.setItem("acocalor_v11_user_" + u, JSON.stringify(state));
+      if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("warn", "⚠ Modo Local");
       enterGame();
     }
 
-    function handleLogin() {
+    async function handleLogin() {
       const u = document.getElementById("loginUser").value.trim();
       const p = document.getElementById("loginPass").value.trim();
-      if (!u) return alert("Informe o codinome.");
-      const rawAcc = localStorage.getItem("acocalor_v11_acc_" + u);
-      if (!rawAcc) {
-        // Auto-create convenience if user types a new handle directly
-        localStorage.setItem("acocalor_v11_acc_" + u, JSON.stringify({ user: u, pass: p || "1234" }));
-      } else {
+      if (!u || !p) return alert("Informe codinome e senha.");
+
+      try {
+        const resp = await apiClient.request("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ username: u, password: p })
+        });
+        if (!resp.offline && resp.data && resp.data.ok) {
+          if (resp.data.token) apiClient.setToken(resp.data.token);
+          const serverUser = resp.data.username || u;
+          currentUser = serverUser;
+          localStorage.setItem("acocalor_active_session_user", serverUser);
+          isHydratingFromServer = true;
+          state = resp.data.state
+            ? mergeWithDefaults(serverUser, resp.data.state)
+            : loadState(serverUser);
+          localStorage.setItem("acocalor_v11_user_" + serverUser, JSON.stringify(state));
+          if (resp.data.updatedAt) {
+            localStorage.setItem("acocalor_server_updated_at_" + serverUser, resp.data.updatedAt);
+          }
+          isHydratingFromServer = false;
+          if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("ok", "☁ Sincronizado");
+          enterGame();
+          return;
+        }
+      } catch (err) {
+        if (err && err.httpStatus === 401) {
+          return alert("Senha incorreta no servidor.");
+        }
+        if (err && err.httpStatus === 404) {
+          const hasLocalState = !!localStorage.getItem("acocalor_v11_user_" + u);
+          if (hasLocalState && p.length >= 4) {
+            const migrate = confirm(`A conta "${u}" ainda não está no servidor central, mas existe salva neste navegador.
+Deseja enviar este progresso para o servidor central agora?`);
+            if (migrate) {
+              try {
+                const localPilot = loadState(u);
+                const regResp = await apiClient.request("/api/auth/register", {
+                  method: "POST",
+                  body: JSON.stringify({ username: u, password: p, initialState: localPilot })
+                });
+                if (regResp.data && regResp.data.token) apiClient.setToken(regResp.data.token);
+                const serverUser = (regResp.data && regResp.data.username) || u;
+                currentUser = serverUser;
+                localStorage.setItem("acocalor_active_session_user", serverUser);
+                isHydratingFromServer = true;
+                state = mergeWithDefaults(serverUser, (regResp.data && regResp.data.state) || localPilot);
+                localStorage.setItem("acocalor_v11_user_" + serverUser, JSON.stringify(state));
+                isHydratingFromServer = false;
+                if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("ok", "☁ Migrado & Sincronizado");
+                enterGame();
+                return;
+              } catch (migErr) {
+                return alert("Falha ao migrar conta local: " + migErr.message);
+              }
+            }
+          }
+          return alert("Conta não encontrada no servidor central. Use a aba 'Criar Conta' (senha mín. 4 caracteres).");
+        }
+        if (err && err.httpStatus >= 400 && err.httpStatus < 500) {
+          return alert(err.message || "Falha no login.");
+        }
+        // Rede/servidor indisponível: fallback offline somente se já houver conta local
+        const rawAcc = localStorage.getItem("acocalor_v11_acc_" + u);
+        if (!rawAcc) {
+          return alert("Servidor indisponível e nenhuma conta local encontrada neste dispositivo.");
+        }
         const acc = JSON.parse(rawAcc);
-        if (acc.pass && p && acc.pass !== p) return alert("Senha incorreta.");
+        if (acc.pass && acc.pass !== p) return alert("Senha incorreta (modo local).");
+        currentUser = u;
+        localStorage.setItem("acocalor_active_session_user", u);
+        apiClient.clearToken();
+        state = loadState(u);
+        if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("warn", "⚠ Modo Local");
+        enterGame();
+        return;
       }
-      currentUser = u;
-      localStorage.setItem('acocalor_active_session_user', u);
-      state = loadState(u);
-      saveState();
-      enterGame();
     }
 
-    function logoutPilot() {
-      saveState();
-      localStorage.removeItem('acocalor_active_session_user');
+    async function logoutPilot() {
+      try {
+        await flushPendingServerSync(true);
+      } catch (_) {}
+      localStorage.removeItem("acocalor_active_session_user");
+      if (typeof apiClient !== "undefined" && apiClient.clearToken) apiClient.clearToken();
       currentUser = null;
+      state = null;
       document.getElementById("appContainer").style.display = "none";
       document.getElementById("authScreen").style.display = "flex";
       finishIntroVideo();
@@ -2178,6 +2375,7 @@
       processPassiveRegenAndTimers();
       rerollArenaOpponents(true);
       renderAll();
+      if (typeof refreshSharedDataFromServer === "function") refreshSharedDataFromServer();
     }
 
     /* =========================================================================
@@ -2345,7 +2543,8 @@
           state.scrap -= cost.scrap;
           state.pulsarium -= cost.pulsarium;
           state.itemLevels[itemId] = curLvl + 1;
-          saveState();
+          saveState(true);
+          apiClient.logAudit("item_upgrade", { credits: -cost.credits, scrap: -cost.scrap, purple: -cost.pulsarium }, { itemId, newLevel: curLvl + 1 });
         }
       });
     }
@@ -2675,7 +2874,8 @@
         onComplete: () => {
           state.credits -= cost;
           state.mechCondition = { hpLost: 0, armorLost: 0, energyLost: 0, heatCurrent: 0 };
-          saveState();
+          saveState(true);
+          apiClient.logAudit("repair", { credits: -cost }, { mechId: state.equippedMechId });
         }
       });
     }
@@ -2730,7 +2930,8 @@
           state.scrap -= costs.scrap;
           state.credits -= costs.credits;
           evo.customSlots.push(slotChoice);
-          saveState();
+          saveState(true);
+          apiClient.logAudit("mech_evolve", { credits: -costs.credits, scrap: -costs.scrap, purple: -costs.pulsarium }, { mechId: mech.id, slotChoice });
         }
       });
     }
@@ -2752,8 +2953,9 @@
         onComplete: () => {
           state.inventory.splice(idx, 1);
           state.scrap += scrapGained;
-          state.pulsarium += pulsariumGained;
-          saveState();
+          if (pulsariumGained > 0) addPurplePulsarium(pulsariumGained);
+          saveState(true);
+          apiClient.logAudit("salvage", { scrap: scrapGained, purple: pulsariumGained }, { itemId: it.id });
         }
       });
     }
@@ -2789,7 +2991,8 @@
             missionId: m.id,
             endTs: Date.now() + 10 * 60 * 1000
           };
-          saveState();
+          saveState(true);
+          apiClient.logAudit("mission_start", {}, { missionId: m.id, missionName: m.name, difficulty: selectedMissionDifficulty });
         }
       });
     }
@@ -3536,7 +3739,8 @@
         gainXp(halfXp);
         state.mechCondition.armorLost = Math.min(st.maxArmor, state.mechCondition.armorLost + Math.round(st.maxArmor * 0.12));
         state.mechCondition.heatCurrent = Math.min(st.maxHeat, state.mechCondition.heatCurrent + 25);
-        saveState();
+        saveState(true);
+        apiClient.logAudit("ambush_flee", { credits: c, purple: p, scrap: s }, { missionId: amb.mission.id, enemy: amb.enemy.name, xpGained: halfXp });
         renderAll();
         showReportModal("Retirada Tática Executada", `
           <p style="margin-bottom:10px;">Você acionou propulsores de fuga contra <strong>${amb.enemy.name}</strong>, salvando metade dos espólios e metade do XP (itens exclusivos de vitória não vêm na fuga).</p>
@@ -3613,7 +3817,8 @@
         }
       }
 
-      saveState();
+      saveState(true);
+      apiClient.logAudit("ambush_fight", { credits: doubleCredits, purple: (victory && bonusCardHtml.includes("Pulsarium") ? Math.max(2, Math.round(amb.rewards.pulsarium * 2.0)) : 0), scrap: (victory && bonusCardHtml.includes("Sucata") ? Math.round(amb.rewards.scrap * 2.2) : 0) }, { missionId: amb.mission.id, enemy: amb.enemy.name, victory, dmgDealt, dmgTaken, xpGained });
       renderAll();
 
       startDynamicCombatModal({
@@ -3897,7 +4102,8 @@
         state.arenaStats.creditsNet += pulsariumDelta;
       }
 
-      saveState();
+      saveState(true);
+      apiClient.logAudit("arena_battle", { credits: lootedCredits, purple: pulsariumDelta }, { opponent: opp.name, win, isTie, dmgDealt, dmgTaken, xpDelta });
       renderAll();
 
       startDynamicCombatModal({
@@ -4070,7 +4276,8 @@
             evoEntry.chosenEquipSlot = chosenEquipSlot;
           }
           state.mechCondition = { hpLost: 0, armorLost: 0, energyLost: 0, heatCurrent: 0 };
-          saveState();
+          saveState(true);
+          apiClient.logAudit("mech_buy", { credits: -m.price }, { mechId, chosenEquipSlot });
         }
       });
     }
@@ -4088,7 +4295,8 @@
           state.ownedMechs = state.ownedMechs.filter(id => id !== mechId);
           if (state.equippedMechId === mechId) state.equippedMechId = state.ownedMechs[0];
           state.credits += refund;
-          saveState();
+          saveState(true);
+          apiClient.logAudit("mech_sell", { credits: refund }, { mechId });
         }
       });
     }
@@ -4114,7 +4322,8 @@
         onComplete: () => {
           state.credits -= it.price;
           state.inventory.push({ uid: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2,5), itemId: it.id });
-          saveState();
+          saveState(true);
+          apiClient.logAudit("shop_buy", { credits: -it.price }, { itemId: it.id, name: it.name });
         }
       });
     }
@@ -4122,7 +4331,7 @@
     function sellInventoryItem(uid) {
       const idx = state.inventory.findIndex(x => x.uid === uid);
       if (idx === -1) return;
-      const it = ITEM_CATALOG.find(x => i.id === state.inventory[idx].itemId);
+      const it = ITEM_CATALOG.find(x => x.id === state.inventory[idx].itemId);
       const sellVal = Math.round(it.price * 0.30);
 
       runActionLoader({
@@ -4133,7 +4342,8 @@
         onComplete: () => {
           state.inventory.splice(idx, 1);
           state.credits += sellVal;
-          saveState();
+          saveState(true);
+          apiClient.logAudit("shop_sell", { credits: sellVal }, { itemId: it.id, name: it.name });
         }
       });
     }
@@ -4318,7 +4528,8 @@
       if (val <= 0 || val > state.credits) return alert("Valor inválido ou saldo insuficiente.");
       state.credits -= val;
       state.bankStored += val;
-      saveState();
+      saveState(true);
+      apiClient.logAudit("bank_deposit", { credits: -val }, { bankStored: state.bankStored });
       renderAll();
     }
 
@@ -4337,7 +4548,8 @@
       const gained = qty * 100;
       state.credits += gained;
       syncTotalPulsarium();
-      saveState();
+      saveState(true);
+      apiClient.logAudit("bank_exchange", { credits: gained, purple: kind === "purple" ? -qty : 0, blue: kind === "blue" ? -qty : 0 }, { kind, qty });
       renderAll();
       alert(`Câmbio concluído: ${qty} Pulsarium ${kind === "purple" ? "Roxo" : "Blue"} → +${gained.toLocaleString("pt-BR")} Créditos!`);
     }
@@ -4349,7 +4561,8 @@
       const net = val - fee;
       state.bankStored -= val;
       state.credits += net;
-      saveState();
+      saveState(true);
+      apiClient.logAudit("bank_withdraw", { credits: net }, { gross: val, fee, bankStored: state.bankStored });
       renderAll();
       alert(`Saque realizado: +${net} créditos (taxa de ${fee} créditos retida pelo agiota).`);
     }
@@ -4528,6 +4741,9 @@
       document.getElementById(tabId).classList.add("active");
       if (btn) btn.classList.add("active");
       renderAll();
+      if ((tabId === "tabClans" || tabId === "tabMarket") && typeof refreshSharedDataFromServer === "function") {
+        refreshSharedDataFromServer();
+      }
     }
 
 
@@ -6161,6 +6377,20 @@
       getToken() {
         return localStorage.getItem(window.SERVER_CONFIG.tokenKey) || "";
       },
+      setToken(tok) {
+        if (tok) localStorage.setItem(window.SERVER_CONFIG.tokenKey, tok);
+      },
+      clearToken() {
+        localStorage.removeItem(window.SERVER_CONFIG.tokenKey);
+      },
+      updateSyncBadge(mode, text) {
+        const el = document.getElementById("syncStatusBadge");
+        if (!el) return;
+        el.textContent = text;
+        if (mode === "ok") el.style.color = "#6ee7b7";
+        else if (mode === "saving") el.style.color = "#ffd166";
+        else el.style.color = "#ff9e9e";
+      },
       async request(path, options = {}) {
         const base = (window.SERVER_CONFIG.baseUrl || "").replace(/\/$/, "");
         if (!base) return { offline: true, data: null };
@@ -6169,31 +6399,179 @@
         if (tok) headers["Authorization"] = "Bearer " + tok;
         const res = await fetch(base + path, Object.assign({}, options, { headers }));
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || ("Erro HTTP " + res.status));
+        if (!res.ok) {
+          const e = new Error(json.error || ("Erro HTTP " + res.status));
+          e.httpStatus = res.status;
+          throw e;
+        }
         return { offline: false, data: json };
       },
-      async fetchPilotState(username) {
+      async fetchPilotStateWithMeta(username) {
         try {
           const resp = await this.request("/api/pilot/" + encodeURIComponent(username));
-          if (!resp.offline && resp.data && resp.data.state) {
-            return resp.data.state;
+          if (resp.offline) return { offline: true, state: null, updatedAt: null };
+          if (resp.data && resp.data.state) {
+            return { offline: false, state: resp.data.state, updatedAt: resp.data.updatedAt || null };
           }
+          return { offline: false, state: null, updatedAt: null };
         } catch (err) {
+          if (err && err.httpStatus === 404) return { offline: false, state: null, updatedAt: null };
           console.warn("[Servidor] Falha ao carregar piloto:", err.message);
+          return { offline: true, state: null, updatedAt: null };
         }
-        return null;
       },
-      async syncPilotState(pilotState) {
+      async fetchPilotState(username) {
+        const meta = await this.fetchPilotStateWithMeta(username);
+        return meta ? meta.state : null;
+      },
+      async syncPilotState(pilotState, useKeepalive = false) {
+        if (!pilotState || !pilotState.username) return { ok: false };
         try {
-          await this.request("/api/pilot/sync", {
+          const resp = await this.request("/api/pilot/sync", {
             method: "POST",
+            keepalive: !!useKeepalive,
             body: JSON.stringify({ username: pilotState.username, state: pilotState })
           });
+          if (!resp.offline && resp.data && resp.data.ok) {
+            if (resp.data.updatedAt) {
+              localStorage.setItem("acocalor_server_updated_at_" + pilotState.username, resp.data.updatedAt);
+            }
+            this.updateSyncBadge("ok", "☁ Sincronizado");
+            return { ok: true, updatedAt: resp.data.updatedAt };
+          }
         } catch (err) {
           console.warn("[Servidor] Falha ao sincronizar estado:", err.message);
+          if (err && err.httpStatus === 401) {
+            this.updateSyncBadge("warn", "⚠ Faça login p/ salvar");
+          } else {
+            this.updateSyncBadge("warn", "⚠ Offline / Não salvo");
+          }
         }
+        return { ok: false };
+      },
+      logAudit(actionType, deltas = {}, details = {}) {
+        if (!state || !state.username) return;
+        const payload = {
+          username: state.username,
+          actionType,
+          deltaCredits: Number(deltas.credits || 0),
+          deltaPurple: Number(deltas.purple || 0),
+          deltaBlue: Number(deltas.blue || 0),
+          deltaScrap: Number(deltas.scrap || 0),
+          balanceAfter: {
+            credits: state.credits || 0,
+            purple: state.pulsariumPurple || 0,
+            blue: state.pulsariumBlue || 0,
+            scrap: state.scrap || 0,
+            level: state.level || 1
+          },
+          details: details || {}
+        };
+        this.request("/api/audit/log", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        }).catch(err => console.warn("[Audit] Falha ao enviar log:", err.message));
       }
     };
+
+    async function forceSyncWithServer() {
+      if (!currentUser || !state) return;
+      if (apiClient.getToken()) {
+        apiClient.updateSyncBadge("saving", "⏳ Sincronizando...");
+        const remoteMeta = await apiClient.fetchPilotStateWithMeta(currentUser);
+        const localTs = Date.parse(localStorage.getItem("acocalor_server_updated_at_" + currentUser) || "") || 0;
+        const remoteTs = remoteMeta && remoteMeta.updatedAt ? Date.parse(remoteMeta.updatedAt) : 0;
+        if (remoteMeta && remoteMeta.state && remoteTs > localTs) {
+          isHydratingFromServer = true;
+          state = mergeWithDefaults(currentUser, remoteMeta.state);
+          localStorage.setItem("acocalor_v11_user_" + currentUser, JSON.stringify(state));
+          localStorage.setItem("acocalor_server_updated_at_" + currentUser, remoteMeta.updatedAt);
+          isHydratingFromServer = false;
+          apiClient.updateSyncBadge("ok", "☁ Atualizado do Servidor");
+          renderAll();
+          await refreshSharedDataFromServer();
+          alert("Progresso mais recente carregado do servidor central!");
+          return;
+        }
+        const saved = await apiClient.syncPilotState(state);
+        await refreshSharedDataFromServer();
+        if (saved && saved.ok) {
+          alert("Seu progresso foi salvo no servidor central!");
+        } else {
+          alert("Não foi possível salvar no servidor agora. Verifique sua conexão ou faça login novamente.");
+        }
+      } else {
+        alert("Você está em Modo Local sem token JWT. Encerre a sessão e entre pela aba 'Entrar na Conta' ou 'Criar Conta' para sincronizar com o servidor.");
+      }
+    }
+
+    async function refreshSharedDataFromServer() {
+      if (typeof apiClient === "undefined" || !apiClient.request) return;
+      try {
+        const [clansRes, marketRes, ledgerRes] = await Promise.allSettled([
+          apiClient.request("/api/clans"),
+          apiClient.request("/api/market/listings"),
+          apiClient.request("/api/ledger")
+        ]);
+        let changed = false;
+        if (clansRes.status === "fulfilled" && clansRes.value && clansRes.value.data && Array.isArray(clansRes.value.data.clans) && clansRes.value.data.clans.length) {
+          const mappedClans = clansRes.value.data.clans.map(c => ({
+            id: c.id,
+            name: c.name,
+            faction: c.faction,
+            level: Number(c.level || 1),
+            vaultCredits: Number(c.vault_credits || 0),
+            vaultPurple: Number(c.vault_purple || 0),
+            vaultBlue: Number(c.vault_blue || 0),
+            joinFee: Number(c.join_fee || 0),
+            minLevel: Number(c.min_level || 10),
+            minPower: Number(c.min_power || 0),
+            leader: c.leader,
+            members: Array.isArray(c.members_json) ? c.members_json : [],
+            warEnabled: Array.isArray(c.war_enabled_json) ? c.war_enabled_json : [],
+            activeWar: c.active_war_json || null
+          }));
+          saveClanRegistry({ clans: mappedClans });
+          changed = true;
+        }
+        if (marketRes.status === "fulfilled" && marketRes.value && marketRes.value.data && Array.isArray(marketRes.value.data.listings)) {
+          const mappedListings = marketRes.value.data.listings.map(l => ({
+            id: l.id,
+            uid: l.item_uid || null,
+            seller: l.seller_username,
+            kind: l.kind,
+            templateId: l.template_id,
+            name: l.name,
+            mods: l.mods_json || {},
+            itemLevel: (l.mods_json && l.mods_json.itemLevel) || 1,
+            listingType: l.listing_type || "fixed",
+            price: Number(l.price || 0),
+            highestBid: Number(l.highest_bid || 0),
+            highestBidder: l.highest_bidder || null,
+            status: l.status || "active"
+          }));
+          saveGlobalMarketListings(mappedListings);
+          changed = true;
+        }
+        if (ledgerRes.status === "fulfilled" && ledgerRes.value && ledgerRes.value.data && Array.isArray(ledgerRes.value.data.ledger) && ledgerRes.value.data.ledger.length) {
+          const mappedLedger = ledgerRes.value.data.ledger.map(tx => ({
+            id: "srv_" + tx.id,
+            seller: tx.seller_username,
+            buyer: tx.buyer_username,
+            itemName: (tx.snapshot_json && tx.snapshot_json.name) || tx.item_uid || "Item",
+            kind: (tx.snapshot_json && tx.snapshot_json.kind) || tx.tx_type,
+            price: Number(tx.amount || 0),
+            mods: (tx.snapshot_json && tx.snapshot_json.mods) || {},
+            ts: tx.created_at ? new Date(tx.created_at).toLocaleString("pt-BR") : ""
+          }));
+          localStorage.setItem(GLOBAL_LEDGER_KEY, JSON.stringify(mappedLedger.slice(0, 100)));
+          changed = true;
+        }
+        if (changed && state) renderAll();
+      } catch (err) {
+        console.warn("[Sync Geral] Falha ao atualizar dados compartilhados:", err.message);
+      }
+    }
 
     const PULSARIUM_BLUE_CHESTS = [
       { amount: 300, name: "Baú Faísca de Pulsarium", priceBrl: "R$ 9,90" },
@@ -6638,8 +7016,27 @@
           listingType: listType, price, highestBid: 0, highestBidder: null, status: "active"
         });
       }
+      const createdListing = listings[0];
       saveGlobalMarketListings(listings);
       saveState();
+      apiClient.logAudit("market_list", {}, { listingId: createdListing && createdListing.id, kind, name: createdListing && createdListing.name, price, listingType: listType });
+      if (createdListing && typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/market/listings", {
+          method: "POST",
+          body: JSON.stringify({
+            id: createdListing.id,
+            itemUid: createdListing.uid || null,
+            seller: createdListing.seller,
+            kind: createdListing.kind,
+            templateId: createdListing.templateId,
+            name: createdListing.name,
+            mods: createdListing.mods || { itemLevel: createdListing.itemLevel || 1 },
+            listingType: createdListing.listingType,
+            price: createdListing.price
+          })
+        }).catch(err => console.warn("[Mercado] Falha ao sincronizar anúncio:", err.message));
+        if (apiClient.syncPilotState) apiClient.syncPilotState(state);
+      }
       renderAll();
       alert("Anúncio publicado com identidade e modificações registradas!");
     }
@@ -6659,6 +7056,13 @@
         lst.highestBid = bidVal;
         lst.highestBidder = state.username;
         saveGlobalMarketListings(listings);
+        if (typeof apiClient !== "undefined" && apiClient.request) {
+          apiClient.request("/api/market/listings/" + encodeURIComponent(lst.id) + "/bid", {
+            method: "POST",
+            body: JSON.stringify({ bidder: state.username, amount: bidVal })
+          }).catch(err => console.warn("[Mercado] Falha ao sincronizar lance:", err.message));
+          apiClient.logAudit("market_bid", {}, { listingId: lst.id, name: lst.name, bidVal });
+        }
         renderAll();
         alert(`Lance de ${bidVal.toLocaleString("pt-BR")} cr registrado para ${lst.name}!`);
         return;
@@ -6679,7 +7083,14 @@
         kind: lst.kind, price: lst.price, mods: lst.mods || { itemLevel: lst.itemLevel || 1 }
       });
       saveGlobalMarketListings(listings);
-      saveState();
+      saveState(true);
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/market/listings/" + encodeURIComponent(lst.id) + "/buy", {
+          method: "POST",
+          body: JSON.stringify({ buyer: state.username })
+        }).catch(err => console.warn("[Mercado] Falha ao sincronizar compra:", err.message));
+        apiClient.logAudit("market_buy", { credits: -lst.price }, { listingId: lst.id, seller: lst.seller, name: lst.name, kind: lst.kind });
+      }
       renderAll();
       alert(`Compra concluída! ${lst.name} transferido para seu ${lst.kind === "mech" ? "hangar" : "inventário"} e registrado no Livro Público.`);
     }
@@ -6705,7 +7116,7 @@
     function getClanMaxMembers(lvl) {
       return 10 + Math.max(0, (parseInt(lvl || 1, 10) - 1)) * 5;
     }
-    function createClanHQ() {
+    async function createClanHQ() {
       if (state.level < 10) return alert("Requer Nível 10+.");
       if (state.faction === "neutral") return alert("Escolha uma facção antes de criar um Quartel General.");
       const name = (document.getElementById("newClanNameInput")?.value || "").trim();
@@ -6715,15 +7126,32 @@
       if (name.length < 3) return alert("Nome do clã deve ter pelo menos 3 caracteres.");
       const reg = ensureClanRegistry();
       if (reg.clans.some(c => c.name.toLowerCase() === name.toLowerCase())) return alert("Já existe um clã com esse nome.");
-      reg.clans.push({
+      const newClan = {
         id: "clan_" + Date.now(), name, faction: state.faction, level: 1,
         vaultCredits: 0, vaultPurple: 0, vaultBlue: 0,
         joinFee, minLevel: minLvl, minPower: minPwr,
         leader: state.username, members: [state.username], warEnabled: [state.username], activeWar: null
-      });
+      };
+      reg.clans.push(newClan);
       state.clanName = name;
       saveClanRegistry(reg);
       saveState();
+      try {
+        if (typeof apiClient !== "undefined" && apiClient.request) {
+          const cResp = await apiClient.request("/api/clans", {
+            method: "POST",
+            body: JSON.stringify({ name, faction: state.faction, leader: state.username, joinFee, minLevel: minLvl, minPower: minPwr })
+          });
+          if (cResp && cResp.data && cResp.data.id) {
+            newClan.id = cResp.data.id;
+            saveClanRegistry(reg);
+          }
+          apiClient.logAudit("clan_create", {}, { clanName: name, faction: state.faction, joinFee, minLvl, minPwr });
+          if (apiClient.syncPilotState) apiClient.syncPilotState(state);
+        }
+      } catch (err) {
+        console.warn("[Clãs] Falha ao sincronizar com o servidor:", err.message);
+      }
       renderAll();
       alert(`Quartel General "${name}" fundado com capacidade inicial de 10 membros!`);
     }
@@ -6765,7 +7193,14 @@
         state.pulsariumBlue -= amt; clan.vaultBlue += amt; syncTotalPulsarium();
       }
       saveClanRegistry(reg);
-      saveState();
+      saveState(true);
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/clans/" + encodeURIComponent(clan.id) + "/donate", {
+          method: "POST",
+          body: JSON.stringify({ currency: cur, amount: amt })
+        }).catch(err => console.warn("[Clãs] Falha ao sincronizar doação:", err.message));
+        apiClient.logAudit("clan_donate", { credits: cur === "credits" ? -amt : 0, purple: cur === "purple" ? -amt : 0, blue: cur === "blue" ? -amt : 0 }, { clanName: clan.name, cur, amt });
+      }
       renderAll();
       alert("Doação depositada no Cofre do Clã!");
     }
@@ -6778,6 +7213,12 @@
       clan.vaultCredits -= cost;
       clan.level += 1;
       saveClanRegistry(reg);
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/clans/" + encodeURIComponent(clan.id) + "/evolve", {
+          method: "POST"
+        }).catch(err => console.warn("[Clãs] Falha ao sincronizar evolução:", err.message));
+        apiClient.logAudit("clan_evolve", {}, { clanName: clan.name, newLevel: clan.level });
+      }
       renderAll();
       alert(`Clã evoluído para Nível ${clan.level}! Nova capacidade: ${getClanMaxMembers(clan.level)} membros.`);
     }
@@ -6800,6 +7241,13 @@
       myClan.activeWar = warObj;
       target.activeWar = Object.assign({}, warObj, { opponent: myClan.name });
       saveClanRegistry(reg);
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/clans/" + encodeURIComponent(myClan.id) + "/war/declare", {
+          method: "POST",
+          body: JSON.stringify({ targetClanId: target.id, mode, limit, betCredits })
+        }).catch(err => console.warn("[Clãs] Falha ao sincronizar guerra:", err.message));
+        apiClient.logAudit("clan_war_declare", {}, { myClan: myClan.name, opponent: target.name, mode, limit, betCredits });
+      }
       renderAll();
       alert(`Guerra declarada contra ${target.name} (${mode === "days" ? limit + " dias" : limit + " combates"})! Aposta em escrow: ${betCredits} cr.`);
     }
