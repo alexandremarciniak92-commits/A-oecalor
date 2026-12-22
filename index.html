@@ -707,6 +707,7 @@
     #chestHoverCard.visible { display: block; }
 
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
@@ -756,14 +757,19 @@
           <input type="text" id="regUser" placeholder="Escolha seu codinome" />
         </div>
         <div class="form-group">
-          <label>E-mail de Recuperação</label>
-          <input type="email" id="regEmail" placeholder="piloto@setor9.com" />
+          <label>E-mail Válido (Confirmação Obrigatória)</label>
+          <input type="email" id="regEmail" required placeholder="piloto@setor9.com" />
         </div>
         <div class="form-group">
           <label>Senha</label>
           <input type="password" id="regPass" placeholder="Mínimo 4 caracteres" />
         </div>
+        <div class="form-group">
+          <label>Verificação Anti-Robô</label>
+          <div id="turnstileWidgetBox" style="min-height:66px; display:flex; justify-content:center;"></div>
+        </div>
         <button class="btn-primary" style="width:100%; margin-top:4px;" onclick="handleRegister()">Registrar Piloto</button>
+        <div id="registerStatusMsg" style="display:none; margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--accent); background:rgba(224,159,62,0.12); font-size:12px; color:#ffd166;"></div>
       </div>
 
       <div style="margin-top:12px; text-align:center;">
@@ -2198,11 +2204,36 @@
       renderSavedPilots();
     });
 
+    const TURNSTILE_SITE_KEY = "COLE_SUA_SITE_KEY_DO_TURNSTILE_AQUI";
+    let turnstileWidgetId = null;
+    let turnstileTokenCache = "";
+
+    function mountTurnstileWidget() {
+      const box = document.getElementById("turnstileWidgetBox");
+      if (!box || !TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.startsWith("COLE_")) return;
+      if (!window.turnstile || typeof window.turnstile.render !== "function") {
+        setTimeout(mountTurnstileWidget, 300);
+        return;
+      }
+      if (turnstileWidgetId !== null) {
+        try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+        return;
+      }
+      turnstileWidgetId = window.turnstile.render(box, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "dark",
+        callback: (token) => { turnstileTokenCache = token || ""; },
+        "expired-callback": () => { turnstileTokenCache = ""; },
+        "error-callback": () => { turnstileTokenCache = ""; }
+      });
+    }
+
     function switchAuthTab(mode) {
       document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
       document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
       document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
       document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
+      if (mode === "register") mountTurnstileWidget();
     }
 
     function renderSavedPilots() {
@@ -2224,16 +2255,54 @@
 
     async function handleRegister() {
       const u = document.getElementById("regUser").value.trim();
-      const email = (document.getElementById("regEmail")?.value || "").trim();
+      const email = (document.getElementById("regEmail")?.value || "").trim().toLowerCase();
       const p = document.getElementById("regPass").value.trim();
-      if (u.length < 3 || p.length < 4) return alert("Informe codinome (mín. 3) e senha (mín. 4 caracteres).");
+      const statusEl = document.getElementById("registerStatusMsg");
+
+      if (statusEl) {
+        statusEl.style.display = "none";
+        statusEl.textContent = "";
+      }
+
+      if (u.length < 3 || p.length < 4) {
+        return alert("Informe codinome (mín. 3) e senha (mín. 4 caracteres).");
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        return alert("Informe um e-mail válido para criar a conta.");
+      }
+
+      let captchaToken = turnstileTokenCache;
+      if (window.turnstile && turnstileWidgetId !== null) {
+        try {
+          captchaToken = window.turnstile.getResponse(turnstileWidgetId) || captchaToken;
+        } catch (_) {}
+      }
+      if (!captchaToken) {
+        return alert("Complete a verificação anti-robô (Turnstile) antes de registrar.");
+      }
 
       const initialState = defaultPilotState(u);
       try {
         const resp = await apiClient.request("/api/auth/register", {
           method: "POST",
-          body: JSON.stringify({ username: u, email: email || null, password: p, initialState })
+          body: JSON.stringify({ username: u, email, password: p, captchaToken, initialState })
         });
+
+        if (!resp.offline && resp.data && resp.data.pendingVerification) {
+          turnstileTokenCache = "";
+          if (window.turnstile && turnstileWidgetId !== null) {
+            try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
+          }
+          if (statusEl) {
+            statusEl.style.display = "block";
+            statusEl.innerHTML =
+              `<strong>Conta criada!</strong> Enviamos um link de confirmação para <strong>${email}</strong>. ` +
+              `Clique no link do e-mail e depois entre na aba <strong>Entrar na Conta</strong>.`;
+          }
+          alert(resp.data.message || "Conta criada! Confirme o link enviado ao seu e-mail antes de fazer login.");
+          return;
+        }
+
         if (!resp.offline && resp.data && resp.data.ok) {
           if (resp.data.token) apiClient.setToken(resp.data.token);
           const serverUser = resp.data.username || u;
@@ -2249,26 +2318,14 @@
           isHydratingFromServer = false;
           if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("ok", "☁ Sincronizado");
           enterGame();
-          return;
         }
       } catch (err) {
-        // Erros reais da API (409 já existe, 400 validação etc.) não devem cair em fallback offline
-        if (err && err.httpStatus && err.httpStatus >= 400 && err.httpStatus < 500) {
-          return alert(err.message || "Erro ao registrar conta no servidor.");
+        turnstileTokenCache = "";
+        if (window.turnstile && turnstileWidgetId !== null) {
+          try { window.turnstile.reset(turnstileWidgetId); } catch (_) {}
         }
-        const goOffline = confirm("Não foi possível conectar ao servidor central (" + (err.message || "rede") + "). Deseja criar uma conta local temporária?");
-        if (!goOffline) return;
+        alert(err.message || "Erro ao registrar conta no servidor.");
       }
-
-      if (localStorage.getItem("acocalor_v11_acc_" + u)) return alert("Este codinome já está registrado localmente.");
-      localStorage.setItem("acocalor_v11_acc_" + u, JSON.stringify({ user: u, pass: p }));
-      currentUser = u;
-      localStorage.setItem("acocalor_active_session_user", u);
-      apiClient.clearToken();
-      state = initialState;
-      localStorage.setItem("acocalor_v11_user_" + u, JSON.stringify(state));
-      if (apiClient.updateSyncBadge) apiClient.updateSyncBadge("warn", "⚠ Modo Local");
-      enterGame();
     }
 
     async function handleLogin() {
