@@ -3111,7 +3111,7 @@ Deseja enviar este progresso para o servidor central agora?`);
 
     function startMission(missionId) {
       const maxMissions = isPremiumActive() ? 12 : 6;
-      if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${maxMissions} missões diárias!`);
+if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${maxMissions} missões diárias!`);
       if (state.activeMission) return alert("Já existe uma missão em andamento!");
       if (state.activeWork) return alert("Conclua seu turno de trabalho antes de iniciar uma missão!");
       const m = MISSIONS_DATA.find(x => x.id === missionId);
@@ -5987,8 +5987,8 @@ Deseja enviar este progresso para o servidor central agora?`);
     function renderMissions(st) {
       syncFactionCardAssets();
       const maxMissions = isPremiumActive() ? 12 : 6;
-      setTextById("missionsUsedCount", state.missionsToday);
-      setTextById("missionsMaxCount", maxMissions);
+setTextById("missionsUsedCount", state.missionsToday);
+setTextById("missionsMaxCount", maxMissions);
 
       // Active Mission Live Countdown Timer
       const activeBox = document.getElementById("activeMissionBox");
