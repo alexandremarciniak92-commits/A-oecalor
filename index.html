@@ -995,7 +995,7 @@
     <div id="tabMissions" class="tab-section">
       <div class="panel">
         <div class="panel-title">
-          <span>Operações Diárias (<span id="missionsUsedCount">0</span>/6 concluídas hoje) • Reset 12:30 BR em <strong id="missionResetCountdown">--:--:--</strong></span>
+         <span>Operações Diárias (<span id="missionsUsedCount">0</span>/<span id="missionsMaxCount">6</span> concluídas hoje) • Reset 12:30 BR em <strong id="missionResetCountdown">--:--:--</strong></span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button class="btn-test" onclick="resetDailyMissionsTest()">[Teste] Resetar Missões Diárias</button>
             <button class="btn-test" onclick="skipActiveMissionTimerTest()">[Teste] Pular Timer</button>
@@ -3110,7 +3110,8 @@ Deseja enviar este progresso para o servidor central agora?`);
     }
 
     function startMission(missionId) {
-      if (state.missionsToday >= 6) return alert("Você já completou as 6 missões diárias!");
+      const maxMissions = isPremiumActive() ? 12 : 6;
+      if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${maxMissions} missões diárias!`);
       if (state.activeMission) return alert("Já existe uma missão em andamento!");
       if (state.activeWork) return alert("Conclua seu turno de trabalho antes de iniciar uma missão!");
       const m = MISSIONS_DATA.find(x => x.id === missionId);
@@ -5985,7 +5986,9 @@ Deseja enviar este progresso para o servidor central agora?`);
 
     function renderMissions(st) {
       syncFactionCardAssets();
+      const maxMissions = isPremiumActive() ? 12 : 6;
       setTextById("missionsUsedCount", state.missionsToday);
+      setTextById("missionsMaxCount", maxMissions);
 
       // Active Mission Live Countdown Timer
       const activeBox = document.getElementById("activeMissionBox");
@@ -6076,7 +6079,7 @@ Deseja enviar este progresso para o servidor central agora?`);
             <div style="font-size:11px; color:#d8e2ee; margin-bottom:8px;">
               Recompensa estimada: <strong>${previewCr} Cr</strong> • <strong>${previewPul} Pulsarium</strong> • <strong>${previewScr} Sucata</strong>
             </div>
-            <button class="btn-primary" style="width:100%;" ${state.activeMission || state.missionsToday >= 6 ? "disabled" : ""} onclick="startMission('${m.id}')">
+            <button class="btn-primary" style="width:100%;" ${state.activeMission || state.missionsToday >= maxMissions ? "disabled" : ""} onclick="startMission('${m.id}')">
               Iniciar Operação (10 min)
             </button>
           </div>
