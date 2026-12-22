@@ -748,6 +748,10 @@
           <input type="password" id="loginPass" placeholder="••••••••" />
         </div>
         <button class="btn-primary" style="width:100%; margin-top:4px;" onclick="handleLogin()">Conectar ao Hangar</button>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px;">
+          <button type="button" style="flex:1; font-size:11px; padding:6px 8px;" onclick="openRecoverModal('email')">Esqueci a senha</button>
+          <button type="button" style="flex:1; font-size:11px; padding:6px 8px;" onclick="openRecoverModal('serial')">Recuperar com Serial Key</button>
+        </div>
         <div id="savedPilotsBox" style="margin-top:12px;"></div>
       </div>
 
@@ -835,6 +839,7 @@
       <button data-tab="tabBank" onclick="openTab('tabBank', this)">🏦 Banco &amp; Agiota</button>
       <button data-tab="tabClans" onclick="openTab('tabClans', this)">🛡 Clãs &amp; Ranking</button>
       <button data-tab="tabMarket" onclick="openTab('tabMarket', this)">🌐 Mercado Mundial</button>
+      <button data-tab="tabProfile" onclick="openTab('tabProfile', this)">👤 Perfil do Usuário</button>
     </div>
 
     <!-- TAB 1: HANGAR & MECHANIC -->
@@ -1239,6 +1244,69 @@
       </div>
     </div>
   </div>
+
+  <!-- TAB 10: PERFIL DO USUÁRIO (RPG + SERIAL KEY) -->
+    <div id="tabProfile" class="tab-section">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title"><span>🪪 Identidade &amp; Lore do Piloto (Opcional)</span></div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+            Preencha detalhes fictícios e de RPG para enriquecer sua ficha. <strong>Não informe CPF, endereço, telefone ou outros dados pessoais sensíveis.</strong>
+          </p>
+          <div class="form-group">
+            <label>Título / Alcunha de Combate</label>
+            <input type="text" id="profileCallsignTitle" maxlength="40" placeholder="Ex: Fantasma das Fendas" />
+          </div>
+          <div class="form-group">
+            <label>Setor de Origem (Fictício)</label>
+            <input type="text" id="profileOrigin" maxlength="50" placeholder="Ex: Refinaria Subterrânea 09" />
+          </div>
+          <div class="form-group">
+            <label>Lema / Frase de Guerra</label>
+            <input type="text" id="profileMotto" maxlength="80" placeholder="Ex: Aço quente não pede desculpa." />
+          </div>
+          <div class="form-group">
+            <label>Estilo de Combate Preferido</label>
+            <select id="profileCombatStyle">
+              <option value="">Não definido</option>
+              <option value="Artilharia Pesada">Artilharia Pesada</option>
+              <option value="Incursão Rápida">Incursão Rápida</option>
+              <option value="Linha de Frente Blindada">Linha de Frente Blindada</option>
+              <option value="Guerra Térmica &amp; Laser">Guerra Térmica &amp; Laser</option>
+              <option value="Sucateiro Tático">Sucateiro Tático</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Biografia / História do Piloto (RPG)</label>
+            <textarea id="profileBio" rows="4" maxlength="500" placeholder="Conte a trajetória do seu piloto no Setor Devastado..." style="width:100%; padding:9px 11px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:var(--text-main); font-size:13px; resize:vertical;"></textarea>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="saveUserProfileLore()">💾 Salvar Perfil de RPG</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>🔑 Chave de Recuperação (Serial Key)</span></div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+            Esta chave única é criptografada no servidor e <strong>nunca é enviada por e-mail ou SMS</strong>. Use-a como prova de titularidade junto ao suporte caso perca o acesso à conta ou tenha o e-mail invadido.
+          </p>
+          <div style="background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:14px; margin-bottom:12px;">
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Status da Chave: <strong id="serialKeyStatusText" style="color:#ffd166;">Verificando...</strong></div>
+            <div id="serialKeyDisplayBox" style="font-family:monospace; font-size:18px; letter-spacing:1.5px; text-align:center; padding:12px; border-radius:6px; background:#0a0d12; border:1px dashed var(--border); color:#93a1b3;">
+              ••••-••••-••••-••••
+            </div>
+            <div style="font-size:11px; color:#93a1b3; margin-top:8px; text-align:center;">
+              Por segurança, a chave volta a ficar oculta automaticamente ao trocar de aba.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" style="flex:1;" id="revealSerialBtn" onclick="toggleRevealSerialKey()">👁 Mostrar Serial Key</button>
+            <button style="flex:1;" id="copySerialBtn" onclick="copyRevealedSerialKey()" disabled>📋 Copiar</button>
+          </div>
+          <button class="btn-danger" style="width:100%; margin-top:10px;" onclick="generateNewSerialKey()">
+            ♻ Gerar / Renovar Serial Key (Invalida a anterior)
+          </button>
+        </div>
+      </div>
+    </div>
 
   <!-- CENTERED POPUP: NO HANGAR CAPACITY WHEN BUYING A MECH -->
   <div id="hangarFullModal" class="modal-backdrop" style="z-index:1160;">
@@ -4813,6 +4881,8 @@ Deseja enviar este progresso para o servidor central agora?`);
       renderAll();
       if ((tabId === "tabClans" || tabId === "tabMarket") && typeof refreshSharedDataFromServer === "function") {
         refreshSharedDataFromServer();
+      if (tabId !== "tabProfile") hideSerialKeyUI();
+      if (tabId === "tabProfile") renderProfileTab();
       }
     }
 
@@ -7322,6 +7392,204 @@ Deseja enviar este progresso para o servidor central agora?`);
       alert(`Guerra declarada contra ${target.name} (${mode === "days" ? limit + " dias" : limit + " combates"})! Aposta em escrow: ${betCredits} cr.`);
     }
 
+    let revealedSerialKey = null;
+
+    function hideSerialKeyUI() {
+      revealedSerialKey = null;
+      const box = document.getElementById("serialKeyDisplayBox");
+      const btn = document.getElementById("revealSerialBtn");
+      const copyBtn = document.getElementById("copySerialBtn");
+      if (box) {
+        box.textContent = "••••-••••-••••-••••";
+        box.style.color = "#93a1b3";
+      }
+      if (btn) btn.textContent = "👁 Mostrar Serial Key";
+      if (copyBtn) copyBtn.disabled = true;
+    }
+
+    function renderProfileTab() {
+      if (!state) return;
+      const prof = state.profileLore || {};
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setVal("profileCallsignTitle", prof.callsignTitle);
+      setVal("profileOrigin", prof.origin);
+      setVal("profileMotto", prof.motto);
+      setVal("profileCombatStyle", prof.combatStyle);
+      setVal("profileBio", prof.bio);
+      loadSerialKeyStatus();
+    }
+
+    function saveUserProfileLore() {
+      if (!state) return;
+      state.profileLore = {
+        callsignTitle: (document.getElementById("profileCallsignTitle")?.value || "").trim().slice(0, 40),
+        origin: (document.getElementById("profileOrigin")?.value || "").trim().slice(0, 50),
+        motto: (document.getElementById("profileMotto")?.value || "").trim().slice(0, 80),
+        combatStyle: (document.getElementById("profileCombatStyle")?.value || "").trim(),
+        bio: (document.getElementById("profileBio")?.value || "").trim().slice(0, 500)
+      };
+      saveState(true);
+      alert("Perfil de RPG salvo com sucesso!");
+    }
+
+    async function loadSerialKeyStatus() {
+      const stEl = document.getElementById("serialKeyStatusText");
+      if (!stEl) return;
+      try {
+        const resp = await apiClient.request("/api/auth/serial-key/status");
+        if (resp.data && resp.data.hasKey) {
+          const dt = resp.data.createdAt ? new Date(resp.data.createdAt).toLocaleString("pt-BR") : "";
+          stEl.textContent = dt ? `Ativa (gerada em ${dt})` : "Ativa";
+          stEl.style.color = "#6ee7b7";
+        } else {
+          stEl.textContent = "Nenhuma chave gerada ainda";
+          stEl.style.color = "#ffd166";
+        }
+      } catch (_) {
+        stEl.textContent = "Disponível apenas com login no servidor";
+        stEl.style.color = "#ff9e9e";
+      }
+    }
+
+    async function generateNewSerialKey() {
+      const ok = confirm("Gerar uma nova Serial Key vai invalidar qualquer chave anterior. Deseja continuar?");
+      if (!ok) return;
+      try {
+        const resp = await apiClient.request("/api/auth/serial-key/generate", { method: "POST" });
+        if (resp.data && resp.data.serialKey) {
+          revealedSerialKey = resp.data.serialKey;
+          const box = document.getElementById("serialKeyDisplayBox");
+          const btn = document.getElementById("revealSerialBtn");
+          const copyBtn = document.getElementById("copySerialBtn");
+          if (box) { box.textContent = revealedSerialKey; box.style.color = "#ffd166"; }
+          if (btn) btn.textContent = "🙈 Ocultar Serial Key";
+          if (copyBtn) copyBtn.disabled = false;
+          loadSerialKeyStatus();
+          alert("Nova Serial Key gerada! Copie e guarde em local seguro — ela nunca é enviada por e-mail.");
+        }
+      } catch (err) {
+        alert(err.message || "Erro ao gerar Serial Key.");
+      }
+    }
+
+    async function toggleRevealSerialKey() {
+      if (revealedSerialKey) {
+        hideSerialKeyUI();
+        return;
+      }
+      try {
+        const resp = await apiClient.request("/api/auth/serial-key/reveal", { method: "POST" });
+        if (resp.data && resp.data.serialKey) {
+          revealedSerialKey = resp.data.serialKey;
+          const box = document.getElementById("serialKeyDisplayBox");
+          const btn = document.getElementById("revealSerialBtn");
+          const copyBtn = document.getElementById("copySerialBtn");
+          if (box) { box.textContent = revealedSerialKey; box.style.color = "#ffd166"; }
+          if (btn) btn.textContent = "🙈 Ocultar Serial Key";
+          if (copyBtn) copyBtn.disabled = false;
+        }
+      } catch (err) {
+        alert(err.message || "Nenhuma Serial Key encontrada. Gere uma primeiro.");
+      }
+    }
+
+    function copyRevealedSerialKey() {
+      if (!revealedSerialKey) return;
+      navigator.clipboard.writeText(revealedSerialKey)
+        .then(() => alert("Serial Key copiada para a área de transferência!"))
+        .catch(() => alert("Não foi possível copiar automaticamente. Selecione e copie manualmente."));
+    }
+    let activeResetToken = new URLSearchParams(window.location.search).get("resetToken") || "";
+
+    function openRecoverModal(mode = "email") {
+      document.getElementById("recoverAccountModal").classList.add("open");
+      switchRecoverMode(mode);
+    }
+
+    function closeRecoverModal() {
+      document.getElementById("recoverAccountModal").classList.remove("open");
+    }
+
+    function switchRecoverMode(mode) {
+      document.getElementById("recTabEmailBtn").classList.toggle("active", mode === "email");
+      document.getElementById("recTabSerialBtn").classList.toggle("active", mode === "serial");
+      document.getElementById("recoverEmailForm").style.display = mode === "email" ? "block" : "none";
+      document.getElementById("recoverSerialForm").style.display = mode === "serial" ? "block" : "none";
+      document.getElementById("recoverTokenForm").style.display = mode === "token" ? "block" : "none";
+      const st = document.getElementById("recoverStatusMsg");
+      if (st) { st.style.display = "none"; st.textContent = ""; }
+    }
+
+    function getCurrentTurnstileToken() {
+      let tok = turnstileTokenCache || "";
+      if (window.turnstile && turnstileWidgetId !== null) {
+        try { tok = window.turnstile.getResponse(turnstileWidgetId) || tok; } catch (_) {}
+      }
+      return tok;
+    }
+
+    async function submitForgotPassword() {
+      const identifier = (document.getElementById("recIdentifier")?.value || "").trim();
+      if (!identifier) return alert("Informe seu codinome ou e-mail.");
+      const captchaToken = getCurrentTurnstileToken();
+      if (!captchaToken) return alert("Abra a aba 'Criar Conta', marque a verificação anti-robô (Turnstile) e tente novamente.");
+      try {
+        const resp = await apiClient.request("/api/auth/forgot-password", {
+          method: "POST",
+          body: JSON.stringify({ identifier, captchaToken })
+        });
+        const st = document.getElementById("recoverStatusMsg");
+        if (st) { st.style.display = "block"; st.textContent = resp.data?.message || "Verifique seu e-mail."; }
+      } catch (err) {
+        alert(err.message || "Erro ao solicitar redefinição.");
+      }
+    }
+
+    async function submitRecoverWithSerial() {
+      const username = (document.getElementById("recSerialUser")?.value || "").trim();
+      const serialKey = (document.getElementById("recSerialKey")?.value || "").trim().toUpperCase();
+      const newPassword = (document.getElementById("recSerialNewPass")?.value || "").trim();
+      if (!username || !serialKey || newPassword.length < 4) {
+        return alert("Preencha codinome, Serial Key e nova senha (mín. 4 caracteres).");
+      }
+      const captchaToken = getCurrentTurnstileToken();
+      if (!captchaToken) return alert("Abra a aba 'Criar Conta', marque a verificação anti-robô (Turnstile) e tente novamente.");
+      try {
+        const resp = await apiClient.request("/api/auth/recover-with-serial", {
+          method: "POST",
+          body: JSON.stringify({ username, serialKey, newPassword, captchaToken })
+        });
+        const st = document.getElementById("recoverStatusMsg");
+        if (st) { st.style.display = "block"; st.textContent = resp.data?.message || "Conta recuperada!"; }
+        alert("Senha atualizada! Você já pode entrar na aba 'Entrar na Conta'.");
+      } catch (err) {
+        alert(err.message || "Falha ao recuperar conta.");
+      }
+    }
+
+    async function submitResetPasswordByToken() {
+      const newPassword = (document.getElementById("recTokenNewPass")?.value || "").trim();
+      if (!activeResetToken || newPassword.length < 4) return alert("Informe a nova senha (mín. 4 caracteres).");
+      try {
+        const resp = await apiClient.request("/api/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({ token: activeResetToken, newPassword })
+        });
+        alert(resp.data?.message || "Senha redefinida com sucesso!");
+        history.replaceState({}, document.title, window.location.pathname);
+        activeResetToken = "";
+        closeRecoverModal();
+      } catch (err) {
+        alert(err.message || "Link inválido ou expirado.");
+      }
+    }
+
+    if (activeResetToken) {
+      window.addEventListener("DOMContentLoaded", () => {
+        openRecoverModal("token");
+      });
+    }
+
   </script>
 
   <div id="chestHoverCard" role="dialog" aria-live="polite">
@@ -7338,7 +7606,6 @@ Deseja enviar este progresso para o servidor central agora?`);
       <a id="chestCardLink" href="#checkout-mercadopago" onclick="return handleChestCheckoutLink(event)" style="font-size:11px; color:#7dd3fc; text-decoration:underline; white-space:nowrap;">Link ➔</a>
     </div>
   </div>
-
 
   <div id="testResourcesModal" class="modal-backdrop" style="z-index:1200;">
     <div class="modal-box" style="max-width:440px;">
@@ -7376,6 +7643,53 @@ Deseja enviar este progresso para o servidor central agora?`);
         </div>
         <button class="btn-success" style="width:100%; margin-top:4px;" onclick="applyCustomTestResources()">Aplicar Recursos</button>
       </div>
+    </div>
+  </div>
+
+  <div id="recoverAccountModal" class="modal-backdrop" style="z-index:1300;">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:#ffd166; font-size:16px;">🔐 Recuperação de Conta</h3>
+        <button onclick="closeRecoverModal()">✕</button>
+      </div>
+      <div class="auth-tabs" style="margin-bottom:12px;">
+        <button id="recTabEmailBtn" class="active" onclick="switchRecoverMode('email')">Por E-mail</button>
+        <button id="recTabSerialBtn" onclick="switchRecoverMode('serial')">Com Serial Key</button>
+      </div>
+
+      <div id="recoverEmailForm">
+        <div class="form-group">
+          <label>Codinome ou E-mail cadastrado</label>
+          <input type="text" id="recIdentifier" placeholder="piloto@setor9.com ou Codinome" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitForgotPassword()">Enviar Link de Redefinição</button>
+      </div>
+
+      <div id="recoverSerialForm" style="display:none;">
+        <div class="form-group">
+          <label>Codinome do Piloto</label>
+          <input type="text" id="recSerialUser" placeholder="Seu codinome" />
+        </div>
+        <div class="form-group">
+          <label>Serial Key de Recuperação</label>
+          <input type="text" id="recSerialKey" placeholder="ACO-XXXX-XXXX-XXXX-XXXX" />
+        </div>
+        <div class="form-group">
+          <label>Nova Senha</label>
+          <input type="password" id="recSerialNewPass" placeholder="Mínimo 4 caracteres" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitRecoverWithSerial()">Recuperar Conta &amp; Trocar Senha</button>
+      </div>
+
+      <div id="recoverTokenForm" style="display:none;">
+        <div class="form-group">
+          <label>Nova Senha</label>
+          <input type="password" id="recTokenNewPass" placeholder="Mínimo 4 caracteres" />
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="submitResetPasswordByToken()">Salvar Nova Senha</button>
+      </div>
+
+      <div id="recoverStatusMsg" style="display:none; margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--accent); background:rgba(224,159,62,0.12); font-size:12px; color:#ffd166;"></div>
     </div>
   </div>
 
