@@ -1632,6 +1632,21 @@
           rebel: "./mech/pesado/mech-pesado-rebelde.png",
           order: "./mech/pesado/mech-pesado-ordem.png"
         },
+        pesado_evo_1: {
+          neutral: "./mech/pesado/mech-pesado-evo-1.png",
+          rebel: "./mech/pesado/mech-pesado-evo-1-rebelde.png",
+          order: "./mech/pesado/mech-pesado-evo-1-ordem.png"
+        },
+        pesado_evo_2: {
+          neutral: "./mech/pesado/mech-pesado-evo-2.png",
+          rebel: "./mech/pesado/mech-pesado-evo-2-rebelde.png",
+          order: "./mech/pesado/mech-pesado-evo-2-ordem.png"
+        },
+        pesado_evo_3: {
+          neutral: "./mech/pesado/mech-pesado-evo-3.png",
+          rebel: "./mech/pesado/mech-pesado-evo-3-rebelde.png",
+          order: "./mech/pesado/mech-pesado-evo-3-ordem.png"
+        },
         leve_evo_3: {
           neutral: "./mech-leve-evo-3.jpg",
           rebel: "./mech-leve-evo-3-rebelde.jpg",
@@ -1906,6 +1921,27 @@
         maxWeight: 78, speed: 12,
         slots: { weapon: 5, armor: 2, heatsink: 2, cell: 1 },
         evoBonus: { extraWeapons: 2, extraEquipChoices: 1 }
+      },
+      {
+        id: "pesado_evo_1", name: "Mech Pesado Evo 1", reqLevel: 39, price: 122000, currency: "credits",
+        baseHp: 520, baseArmor: 335, baseEnergy: 285, baseHeatCap: 95,
+        maxWeight: 104, speed: 9,
+        slots: { weapon: 5, armor: 3, heatsink: 2, cell: 2 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 0 }
+      },
+      {
+        id: "pesado_evo_2", name: "Mech Pesado Evo 2", reqLevel: 43, price: 156000, currency: "credits",
+        baseHp: 615, baseArmor: 405, baseEnergy: 335, baseHeatCap: 110,
+        maxWeight: 124, speed: 8,
+        slots: { weapon: 5, armor: 3, heatsink: 3, cell: 2 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
+      },
+      {
+        id: "pesado_evo_3", name: "Mech Pesado Evo 3", reqLevel: 47, price: 200000, currency: "credits",
+        baseHp: 730, baseArmor: 490, baseEnergy: 390, baseHeatCap: 125,
+        maxWeight: 148, speed: 8,
+        slots: { weapon: 6, armor: 4, heatsink: 3, cell: 2 },
+        evoBonus: { extraWeapons: 2, extraEquipChoices: 1 }
       }
     ];
 
@@ -2061,7 +2097,9 @@
           leve: { armor: 0, energyOrHeat: 0, weapon: 0 },
           medio: { armor: 0, energyOrHeat: 0, weapon: 0 },
           pesado: { armor: 0, energyOrHeat: 0, weapon: 0 },
-          pesado_evo: { armor: 0, energyOrHeat: 0, weapon: 0 }
+          pesado_evo_1: { armor: 0, energyOrHeat: 0, weapon: 0 },
+          pesado_evo_2: { armor: 0, energyOrHeat: 0, weapon: 0 },
+          pesado_evo_3: { armor: 0, energyOrHeat: 0, weapon: 0 }
         },
         mechCondition: {
           hpLost: 0,
@@ -4073,6 +4111,19 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
 
       saveState(true);
       apiClient.logAudit("ambush_fight", { credits: doubleCredits, purple: (victory && bonusCardHtml.includes("Pulsarium") ? Math.max(2, Math.round(amb.rewards.pulsarium * 2.0)) : 0), scrap: (victory && bonusCardHtml.includes("Sucata") ? Math.round(amb.rewards.scrap * 2.2) : 0) }, { missionId: amb.mission.id, enemy: amb.enemy.name, victory, dmgDealt, dmgTaken, xpGained });
+      sendCombatReportToMailbox({
+        category: "MISSÃO",
+        from: "COMANDO",
+        subject: `Missão: ${victory ? "Vitória" : "Derrota"} vs ${amb.enemy.name}`,
+        summaryLines: [
+          `Operação: ${amb.mission.name} (${amb.difficulty || "easy"})`,
+          `Resultado: ${victory ? "VITÓRIA" : "DERROTA"} contra ${amb.enemy.name}`,
+          `Dano causado: ${dmgDealt} | Dano sofrido: ${dmgTaken}`,
+          `Espólios recebidos: Créditos +${doubleCredits} | XP +${xpGained} | Base (Cr ${amb.rewards.credits}, Pul ${amb.rewards.pulsarium}, Suc ${amb.rewards.scrap})`
+        ],
+        simData,
+        extraMeta: { mode: "mission_ambush", missionId: amb.mission.id, enemy: amb.enemy.name, victory, turnsCount: simData.turns.length }
+      });
       renderAll();
 
       startDynamicCombatModal({
@@ -4374,15 +4425,30 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
 
       saveState(true);
       apiClient.logAudit("arena_battle", { credits: lootedCredits, purple: pulsariumDelta }, { opponent: opp.name, win, isTie, dmgDealt, dmgTaken, xpDelta });
-      pushMailboxMessage({
-        folder: "combat",
+      sendCombatReportToMailbox({
         category: "PVP",
         from: "ARENA",
-        to: state.username,
-        subject: `${win ? "Vitória" : (isTie ? "Empate" : "Derrota")} vs ${opp.name}`,
-        body: `Duelo encerrado. Dano causado: ${dmgDealt} | Dano sofrido: ${dmgTaken} | Créditos: ${lootedCredits >= 0 ? "+" : ""}${lootedCredits} | Pulsarium: ${pulsariumDelta >= 0 ? "+" : ""}${pulsariumDelta}.`,
-        read: false
+        subject: `Arena: ${win ? "Vitória" : (isTie ? "Empate" : "Derrota")} vs ${opp.name}`,
+        summaryLines: [
+          `Resultado: ${win ? "VITÓRIA" : (isTie ? "EMPATE" : "DERROTA")} contra ${opp.name} (Nv.${opp.level})`,
+          `Dano causado: ${dmgDealt} | Dano sofrido: ${dmgTaken}`,
+          `Espólios/Saldos: Créditos ${lootedCredits >= 0 ? "+" : ""}${lootedCredits} | Pulsarium ${pulsariumDelta >= 0 ? "+" : ""}${pulsariumDelta} | XP ${xpDelta >= 0 ? "+" : ""}${xpDelta}`
+        ],
+        simData,
+        extraMeta: { mode: "arena_pvp", opponent: opp.name, opponentLevel: opp.level, win, isTie, turnsCount: simData.turns.length }
       });
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/arena/record-duel", {
+          method: "POST",
+          body: JSON.stringify({
+            attacker: state.username,
+            defender: opp.name,
+            outcome: win ? "win" : (isTie ? "tie" : "loss"),
+            dmgDealt,
+            dmgTaken
+          })
+        }).catch(() => {});
+      }
       renderAll();
 
       startDynamicCombatModal({
@@ -5299,6 +5365,30 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         state.arenaStats.losses += 1;
       }
 
+      sendCombatReportToMailbox({
+        category: "PVP-GLOBAL",
+        from: "RANK-GLOBAL",
+        subject: `Desafio Global: ${win ? "Vitória" : (isTie ? "Empate" : "Derrota")} vs ${target.name}`,
+        summaryLines: [
+          `Resultado: ${win ? "VITÓRIA" : (isTie ? "EMPATE" : "DERROTA")} contra ${target.name} (Nv.${target.level})`,
+          `Dano causado: ${dmgDealt} | Dano sofrido: ${dmgTaken}`,
+          `Espólios/Saldos: Créditos +${lootedCredits} | XP ${xpDelta >= 0 ? "+" : ""}${xpDelta}`
+        ],
+        simData,
+        extraMeta: { mode: "arena_global", opponent: target.name, opponentLevel: target.level, win, isTie, turnsCount: simData.turns.length }
+      });
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/arena/record-duel", {
+          method: "POST",
+          body: JSON.stringify({
+            attacker: state.username,
+            defender: target.name,
+            outcome: win ? "win" : (isTie ? "tie" : "loss"),
+            dmgDealt,
+            dmgTaken
+          })
+        }).catch(() => {});
+      }
       saveState();
       renderAll();
 
@@ -6476,6 +6566,43 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       }
     }
 
+    function formatCombatTurnsForMail(simData) {
+      if (!simData || !Array.isArray(simData.turns) || !simData.turns.length) {
+        return "Sem registro detalhado de turnos.";
+      }
+      return simData.turns.map((t, i) => {
+        const lado = t.attacker === "player" ? "VOCÊ" : "ADVERSÁRIO";
+        const tipo = t.damageType === "laser" ? "LASER" : "PROJÉTIL";
+        if (t.outcome === "overheat") return `T${i + 1} [${lado}]: ${t.weapon}`;
+        if (t.outcome === "miss") return `T${i + 1} [${lado}] ${t.weapon} (${tipo}): ERROU (0 dano)`;
+        if (t.outcome === "blocked") return `T${i + 1} [${lado}] ${t.weapon} (${tipo}): BLOQUEADO (${t.blocked} absorvido)`;
+        const crit = t.isCrit ? " CRÍTICO" : "";
+        const blk = t.blocked > 0 ? ` | Bloqueado: ${t.blocked}` : "";
+        return `T${i + 1} [${lado}] ${t.weapon} (${tipo}): ${t.dealt} dano${crit}${blk} | HP ${t.pHp} x ${t.eHp}`;
+      }).join("\n");
+    }
+
+    function sendCombatReportToMailbox({ category, from, subject, summaryLines, simData, extraMeta = {} }) {
+      if (typeof pushMailboxMessage !== "function" || !state) return;
+      const turnsText = formatCombatTurnsForMail(simData);
+      const headerText = (summaryLines || []).join("\n");
+      const metaText = Object.keys(extraMeta).length
+        ? "\nAUDITORIA: " + JSON.stringify(extraMeta)
+        : "";
+      pushMailboxMessage({
+        folder: "combat",
+        category: category || "COMBATE",
+        from: from || "SISTEMA",
+        to: state.username,
+        subject: subject || "Relatório de Combate",
+        body: `${headerText}
+
+--- TURNOS DE ATAQUE ---
+${turnsText}${metaText}`,
+        read: false
+      });
+    }
+
     function pushMailboxMessage(msg) {
       ensureMailboxState();
       const entry = Object.assign({
@@ -6592,7 +6719,51 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       renderMailTab();
     }
 
+    async function syncMailboxFromServer() {
+      if (!state || typeof apiClient === "undefined" || !apiClient.request) return false;
+      try {
+        const resp = await apiClient.request("/api/mail/inbox?username=" + encodeURIComponent(state.username));
+        if (!resp.offline && resp.data && Array.isArray(resp.data.messages)) {
+          ensureMailboxState();
+          const existingIds = new Set(state.mailbox.map(m => m.id));
+          let added = 0;
+          resp.data.messages.forEach(srvMsg => {
+            if (!srvMsg || !srvMsg.id || existingIds.has(srvMsg.id)) return;
+            state.mailbox.push({
+              id: srvMsg.id,
+              folder: srvMsg.folder || "inbox",
+              category: srvMsg.category || "SERVIDOR",
+              from: srvMsg.from || "SISTEMA",
+              to: srvMsg.to || state.username,
+              subject: srvMsg.subject || "Mensagem",
+              body: srvMsg.body || "",
+              createdAt: srvMsg.createdAt ? new Date(srvMsg.createdAt).toLocaleString("pt-BR") : new Date().toLocaleString("pt-BR"),
+              read: Boolean(srvMsg.read)
+            });
+            existingIds.add(srvMsg.id);
+            added += 1;
+          });
+          if (added > 0) {
+            saveState();
+            updateMailUnreadBadge();
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function renderMailTab() {
+      if (!state) return;
+      syncMailboxFromServer().then(changed => {
+        if (changed && document.getElementById("tabMail")?.classList.contains("active")) {
+          renderMailTabLocal();
+        }
+      });
+      renderMailTabLocal();
+    }
+
+    function renderMailTabLocal() {
       if (!state) return;
       ensureMailboxState();
       updateMailUnreadBadge();
