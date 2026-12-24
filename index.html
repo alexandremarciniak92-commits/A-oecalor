@@ -1796,63 +1796,63 @@
 
     const MECH_CATALOG = [
       {
-        id: "leve", name: "Chassi Leve 'Falcão'", reqLevel: 1, price: 2500,
+        id: "leve", name: "Chassi Leve 'Falcão'", reqLevel: 1, price: 2500, currency: "credits",
         baseHp: 120, baseArmor: 60, baseEnergy: 100, baseHeatCap: 35,
         maxWeight: 28, speed: 18,
         slots: { weapon: 2, armor: 1, heatsink: 1, cell: 1 },
         evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 9, price: 6500,
+        id: "medio", name: "Chassi Médio 'Centurião'", reqLevel: 9, price: 3000, currency: "pulsarium_mix",
         baseHp: 240, baseArmor: 140, baseEnergy: 160, baseHeatCap: 55,
         maxWeight: 48, speed: 13,
         slots: { weapon: 3, armor: 2, heatsink: 2, cell: 1 },
         evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "leve_evo_1", name: "Mech Leve Evo 1", reqLevel: 5, price: 12000,
+        id: "leve_evo_1", name: "Mech Leve Evo 1", reqLevel: 5, price: 12000, currency: "credits",
         baseHp: 165, baseArmor: 95, baseEnergy: 125, baseHeatCap: 45,
         maxWeight: 36, speed: 17,
         slots: { weapon: 3, armor: 1, heatsink: 1, cell: 1 },
         evoBonus: { extraWeapons: 1, extraEquipChoices: 0 }
       },
       {
-        id: "medio_evo_1", name: "Mech Médio Evo 1", reqLevel: 14, price: 19500,
+        id: "leve_evo_2", name: "Mech Leve Evo 2", reqLevel: 14, price: 19500, currency: "credits",
+        baseHp: 220, baseArmor: 135, baseEnergy: 155, baseHeatCap: 55,
+        maxWeight: 44, speed: 16,
+        slots: { weapon: 3, armor: 2, heatsink: 1, cell: 1 },
+        evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
+      },
+      {
+        id: "medio_evo_1", name: "Mech Médio Evo 1", reqLevel: 18, price: 29000, currency: "credits",
         baseHp: 300, baseArmor: 180, baseEnergy: 190, baseHeatCap: 65,
         maxWeight: 58, speed: 13,
         slots: { weapon: 4, armor: 2, heatsink: 2, cell: 1 },
         evoBonus: { extraWeapons: 1, extraEquipChoices: 0 }
       },
       {
-        id: "leve_evo_2", name: "Mech Leve Evo 2", reqLevel: 18, price: 29000,
-        baseHp: 220, baseArmor: 135, baseEnergy: 155, baseHeatCap: 55,
-        maxWeight: 44, speed: 16,
-        slots: { weapon: 3, armor: 1, heatsink: 1, cell: 1 },
-        evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
-      },
-      {
-        id: "medio_evo_2", name: "Mech Médio Evo 2", reqLevel: 22, price: 41000,
+        id: "medio_evo_2", name: "Mech Médio Evo 2", reqLevel: 22, price: 41000, currency: "credits",
         baseHp: 375, baseArmor: 230, baseEnergy: 225, baseHeatCap: 75,
         maxWeight: 68, speed: 12,
         slots: { weapon: 4, armor: 2, heatsink: 2, cell: 1 },
         evoBonus: { extraWeapons: 1, extraEquipChoices: 1 }
       },
       {
-        id: "pesado", name: "Chassi Pesado 'Colosso'", reqLevel: 27, price: 56000,
+        id: "pesado", name: "Chassi Pesado 'Colosso'", reqLevel: 27, price: 7000, currency: "pulsarium_mix",
         baseHp: 420, baseArmor: 260, baseEnergy: 230, baseHeatCap: 80,
         maxWeight: 86, speed: 9,
         slots: { weapon: 4, armor: 3, heatsink: 2, cell: 2 },
         evoBonus: { extraWeapons: 0, extraEquipChoices: 0 }
       },
       {
-        id: "leve_evo_3", name: "Mech Leve Evo 3", reqLevel: 31, price: 74000,
+        id: "leve_evo_3", name: "Mech Leve Evo 3", reqLevel: 31, price: 74000, currency: "credits",
         baseHp: 295, baseArmor: 185, baseEnergy: 190, baseHeatCap: 65,
         maxWeight: 52, speed: 15,
-        slots: { weapon: 4, armor: 1, heatsink: 1, cell: 1 },
+        slots: { weapon: 4, armor: 2, heatsink: 2, cell: 2 },
         evoBonus: { extraWeapons: 2, extraEquipChoices: 1 }
       },
       {
-        id: "medio_evo_3", name: "Mech Médio Evo 3", reqLevel: 35, price: 96000,
+        id: "medio_evo_3", name: "Mech Médio Evo 3", reqLevel: 35, price: 96000, currency: "credits",
         baseHp: 470, baseArmor: 295, baseEnergy: 265, baseHeatCap: 85,
         maxWeight: 78, speed: 12,
         slots: { weapon: 5, armor: 2, heatsink: 2, cell: 1 },
@@ -4424,13 +4424,29 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       return true;
     }
 
+    function getPulsariumMixBreakdown(totalNeed) {
+      ensureEconomyFields();
+      const need = Math.max(0, parseInt(totalNeed || 0, 10));
+      const usePurple = Math.min(state.pulsariumPurple || 0, need);
+      const rem = need - usePurple;
+      const useBlue = Math.min(state.pulsariumBlue || 0, rem);
+      const missing = rem - useBlue;
+      return { need, usePurple, useBlue, missing, canAfford: missing === 0 };
+    }
+
     function validateMechPurchaseEligibility(m) {
       if (state.level < m.reqLevel) {
         return `Requer Nível ${m.reqLevel} do piloto.`;
       }
-
-      if (!state.ownedMechs.includes(m.id) && state.credits < m.price) {
-        return "Créditos insuficientes.";
+      if (!state.ownedMechs.includes(m.id)) {
+        if (m.currency === "pulsarium_mix") {
+          const mix = getPulsariumMixBreakdown(m.price);
+          if (!mix.canAfford) {
+            return `Pulsarium insuficiente! Necessário: ${m.price.toLocaleString("pt-BR")} (Roxo + Blue combinados). Faltam ${mix.missing.toLocaleString("pt-BR")}.`;
+          }
+        } else if (state.credits < m.price) {
+          return "Créditos insuficientes.";
+        }
       }
       return null;
     }
@@ -4474,7 +4490,14 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         doneText: `${m.name} estacionado no Hangar!`,
         img: ASSETS.mechs[m.id][state.faction] || ASSETS.mechs[m.id].neutral,
         onComplete: () => {
-          state.credits -= m.price;
+          if (m.currency === "pulsarium_mix") {
+            const mix = getPulsariumMixBreakdown(m.price);
+            state.pulsariumPurple -= mix.usePurple;
+            state.pulsariumBlue -= mix.useBlue;
+            syncTotalPulsarium();
+          } else {
+            state.credits -= m.price;
+          }
           if (!state.ownedMechs.includes(mechId)) state.ownedMechs.push(mechId);
           state.equippedMechId = mechId;
           const evoEntry = ensureMechEvolutionEntry(mechId);
@@ -5776,8 +5799,8 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         <div style="background:rgba(14,17,23,0.92); border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-top:12px; display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><button onclick="stepVisibleShopMech(-1)" title="Anterior">◀</button>${mechSelectorButtonsHtml}<button onclick="stepVisibleShopMech(1)" title="Próximo">▶</button></div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
-            <div><strong style="font-size:14px; color:#fff;">${m.name}</strong><span style="font-size:12px; color:${isNextLocked ? "#ff9e9e" : "#6ee7b7"}; margin-left:8px;">${isNextLocked ? `(Requer Nível ${m.reqLevel})` : `(Liberado • Nível ${m.reqLevel})`}</span><span style="font-size:13px; color:#f6c453; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} Créditos</strong></span></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">${owned ? `<button class="btn-danger" onclick="sellMech('${m.id}')">Vender Chassi (+${Math.round(m.price * 0.30).toLocaleString("pt-BR")} cr)</button>` : ""}<button class="btn-primary" ${equipped || isNextLocked ? "disabled" : ""} onclick="buyMech('${m.id}')">${isNextLocked ? `Bloqueado (Nv.${m.reqLevel})` : equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} cr)`}</button></div>
+            <div><strong style="font-size:14px; color:#fff;">${m.name}</strong><span style="font-size:12px; color:${isNextLocked ? "#ff9e9e" : "#6ee7b7"}; margin-left:8px;">${isNextLocked ? `(Requer Nível ${m.reqLevel})` : `(Liberado • Nível ${m.reqLevel})`}</span><span style="font-size:13px; color:${m.currency === "pulsarium_mix" ? "#d8b4fe" : "#f6c453"}; margin-left:10px;"><strong>${m.price.toLocaleString("pt-BR")} ${m.currency === "pulsarium_mix" ? "Pulsarium (Roxo/Blue/Mix)" : "Créditos"}</strong></span></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">${owned ? `<button class="btn-danger" onclick="sellMech('${m.id}')">Vender Chassi (+${Math.round(m.price * 0.30).toLocaleString("pt-BR")} cr)</button>` : ""}<button class="btn-primary" ${equipped || isNextLocked ? "disabled" : ""} onclick="buyMech('${m.id}')">${isNextLocked ? `Bloqueado (Nv.${m.reqLevel})` : equipped ? "Chassi Equipado" : owned ? "Equipar Chassi" : `Comprar Chassi (${m.price.toLocaleString("pt-BR")} ${m.currency === "pulsarium_mix" ? "Pul" : "cr"})`}</button></div>
           </div>
         </div>
       `;
@@ -6107,7 +6130,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       if (badgeProm) badgeProm.style.display = "none";
       if (badgePrem) badgePrem.textContent = `Conta Premium: ${isPrem ? "Ativa (30d)" : "Padrão"}`;
       if (badgeGate) { badgeGate.textContent = state.level >= 10 ? "Liberado (Nv.10+)" : `Requer Nível 10+ (Atual: ${state.level})`; badgeGate.className = state.level >= 10 ? "badge badge-ok" : "badge badge-warn"; }
-      boxPlans.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;"><div class="item-row" style="flex-direction:column; align-items:flex-start; border-color:#facc15;"><div style="display:flex; justify-content:space-between; width:100%; align-items:center;"><strong style="color:#fde047; font-size:14px;">👑 Conta Premium (30 Dias)</strong><span class="badge badge-premium">1.500 Pulsarium</span></div><ul style="font-size:12px; color:#dce5f0; margin:6px 0 8px 16px;"><li>Desbloqueia buscas avançadas na Arena</li><li>Acúmulo de combates da Arena aumentado de <strong>10 para 20</strong> (1/h)</li><li>Missões diárias aumentadas de <strong>6 para 12</strong></li><li>Validade de <strong>30 dias</strong></li></ul><div style="display:flex; gap:8px; flex-wrap:wrap; width:100%;"><button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('purple')">Assinar c/ Pulsarium Roxo (1.500)</button><button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('blue')">Assinar c/ Pulsarium Blue (1.500)</button></div></div></div>`;
+      boxPlans.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;"><div class="item-row" style="flex-direction:column; align-items:flex-start; border-color:#facc15;"><div style="display:flex; justify-content:space-between; width:100%; align-items:center;"><strong style="color:#fde047; font-size:14px;">👑 Conta Premium (30 Dias)</strong><span class="badge badge-premium">1.500 Pulsarium</span></div><ul style="font-size:12px; color:#dce5f0; margin:6px 0 8px 16px;"><li>Desbloqueia buscas avançadas na Arena</li><li>Acúmulo de combates da Arena aumentado de <strong>10 para 20</strong> (1/h)</li><li>Missões diárias aumentadas de <strong>6 para 12</strong></li><li>Validade de <strong>30 dias</strong></li></ul><div style="display:flex; gap:8px; flex-wrap:wrap; width:100%;"><button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('purple')">Roxo (1.500)</button><button class="btn-primary" style="flex:1;" onclick="buyPremiumAccount30d('blue')">Blue (1.500)</button><button class="btn-success" style="flex:1;" onclick="buyPremiumAccount30d('auto')">Combinar Roxo + Blue</button></div></div></div>`;
       const hotspotsHtml = PULSARIUM_BLUE_CHESTS.map((c, idx) => `<div class="chest-hotspot" data-chest-idx="${idx}" style="left:${(2.1 + (idx % 4) * 24.7).toFixed(2)}%; top:${(8.5 + Math.floor(idx / 4) * 44.4).toFixed(2)}%; width:21.8%; height:43.5%;" onmouseenter="showChestHoverCard(${idx}, event)" onmousemove="moveChestHoverCard(event)" onmouseleave="scheduleHideChestHoverCard()" onclick="showChestHoverCard(${idx}, event)"></div>`).join("");
       boxChests.innerHTML = `<div class="chests-showcase-wrap" onmouseleave="scheduleHideChestHoverCard()"><img class="chests-master-img" src="./assets/baus-pulsarium-blue.webp" alt="Baús de Pulsarium Blue — Mercado Mundial" />${hotspotsHtml}</div>`;
       const starterUids = new Set(state.starterItemUids || ["eq_1", "eq_2", "eq_3", "inv_1"]), starterMechs = new Set(state.starterMechIds || ["leve"]);
