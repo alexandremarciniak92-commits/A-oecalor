@@ -839,6 +839,7 @@
       <button data-tab="tabBank" onclick="openTab('tabBank', this)">🏦 Banco &amp; Agiota</button>
       <button data-tab="tabClans" onclick="openTab('tabClans', this)">🛡 Clãs &amp; Ranking</button>
       <button data-tab="tabMarket" onclick="openTab('tabMarket', this)">🌐 Mercado Mundial</button>
+      <button data-tab="tabMail" onclick="openTab('tabMail', this)">✉️ Caixa de Mensagens <span id="navMailUnreadBadge" class="badge" style="margin-left:4px; display:none;">0</span></button>
       <button data-tab="tabProfile" onclick="openTab('tabProfile', this)">👤 Perfil do Usuário</button>
     </div>
 
@@ -1244,6 +1245,54 @@
       </div>
     </div>
   </div>
+
+    <!-- TAB 10B: CAIXA DE MENSAGENS -->
+    <div id="tabMail" class="tab-section">
+      <div class="panel">
+        <div class="panel-title">
+          <span>✉️ Caixa de Correio &amp; Comunicação — Aço &amp; Calor</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button onclick="setMailFolder('inbox')">📥 Entrada</button>
+            <button onclick="setMailFolder('combat')">⚔ Combates</button>
+            <button onclick="setMailFolder('mechgod')">📣 Mech-god</button>
+            <button onclick="setMailFolder('sent')">📤 Enviadas</button>
+            <button onclick="setMailFolder('archive')">🗄 Arquivadas</button>
+            <button class="btn-primary" onclick="toggleMailComposer(true)">✍ Nova Mensagem</button>
+          </div>
+        </div>
+        <div id="mailComposerBox" style="display:none; background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="text" id="mailToInput" placeholder="Destinatário (codinome ou MECH-GOD)" />
+            <input type="text" id="mailSubjectInput" placeholder="Assunto da mensagem" />
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <button type="button" onclick="insertMailFormat('**', '**')"><strong>B</strong></button>
+            <button type="button" onclick="insertMailFormat('*', '*')"><em>I</em></button>
+            <button type="button" onclick="insertMailFormat('> ', '')">❝ Citação</button>
+          </div>
+          <textarea id="mailBodyInput" rows="4" maxlength="1200" placeholder="Escreva sua mensagem..." style="width:100%; padding:9px 11px; border-radius:6px; background:#0e1116; border:1px solid var(--border); color:#fff; font-size:13px;"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px;">
+            <span id="mailComposerHint" style="font-size:11px; color:var(--text-muted);">Pronto para envio.</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" onclick="toggleMailComposer(false)">Cancelar</button>
+              <button type="button" class="btn-primary" onclick="sendMailMessage()">📨 Enviar Mensagem</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h4 id="mailFolderHeading" style="font-size:13px; color:var(--accent); margin-bottom:8px;">Caixa de Entrada</h4>
+            <div id="mailListBox" class="inv-scroll" style="max-height:380px;"></div>
+          </div>
+          <div>
+            <h4 style="font-size:13px; color:#6ee7b7; margin-bottom:8px;">Leitor de Mensagem</h4>
+            <div id="mailReaderBox" style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:14px; min-height:240px; font-size:13px; color:var(--text-muted);">
+              Selecione uma mensagem na lista para ler o conteúdo completo.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
   <!-- TAB 10: PERFIL DO USUÁRIO (RPG + SERIAL KEY) -->
     <div id="tabProfile" class="tab-section">
@@ -2881,12 +2930,17 @@ Deseja enviar este progresso para o servidor central agora?`);
     }
 
     /* REQ 4: 10% HOURLY PASSIVE REGENERATION IN HANGAR OR WORK (NOT MISSIONS) */
+    function getMaxArenaAp() {
+      return (typeof isPremiumActive === "function" && isPremiumActive()) ? 20 : 10;
+    }
+
     function processPassiveRegenAndTimers() {
       const now = Date.now();
       // Arena AP regen (1 per 5 min, max 10)
+      const maxAp = getMaxArenaAp();
       const elapsedAp = Math.floor((now - state.arenaLastApTs) / (60 * 60 * 1000));
-      if (elapsedAp > 0 && state.arenaAp < 10) {
-        state.arenaAp = Math.min(10, state.arenaAp + elapsedAp);
+      if (elapsedAp > 0 && state.arenaAp < maxAp) {
+        state.arenaAp = Math.min(maxAp, state.arenaAp + elapsedAp);
         state.arenaLastApTs = now;
       }
 
@@ -3960,6 +4014,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         playerImg: myMechImg,
         playerMaxPool: st.maxHp,
         playerArmor: st.curArmor,
+        playerMaxHpRef: st.maxHp,
         playerPower: st.combatPower,
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: amb.enemy.name,
@@ -4217,18 +4272,26 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
     }
 
     function testRefillArenaAp() {
-      state.arenaAp = 10;
+      state.arenaAp = getMaxArenaAp();
       saveState();
       renderAll();
     }
 
-    function fightArenaOpponent(oppId) {
+    async function fightArenaOpponent(oppId) {
       if (state.arenaAp <= 0) return alert("Sem Pontos de Ação na Arena (recarrega 1 PA a cada 1 hora).");
       const opp = arenaOpponentsCache.find(o => o.id === oppId);
       if (!opp) return;
 
       const check = canAttackTargetFromRanking(opp);
-      if (!check.allowed) return alert(`Ataque bloqueado: ${check.reason}.`);
+      if (!check.allowed) {
+        openDuelCooldownModal(`Ataque bloqueado: ${check.reason}.`);
+        return;
+      }
+      const srvCheck = await verifyTargetDuelEligibilityOnServer(opp);
+      if (!srvCheck.eligible) {
+        openDuelCooldownModal(srvCheck.reason);
+        return;
+      }
       const st = getComputedStats();
       state.arenaAp -= 1;
       state.lastAnyCombatTs = Date.now();
@@ -4239,7 +4302,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
 
       const myMechImg = ASSETS.mechs[st.mech.id][state.faction] || ASSETS.mechs[st.mech.id].neutral;
       const oppLvlHpBonus = Math.max(0, ((opp.level || 1) - 1) * 100);
-      const pPool = Math.max(100, st.maxHp);
+      const pPool = Math.max(1, st.curHp);
       const ePool = Math.max(90, Math.round((opp.mechDef.baseHp + oppLvlHpBonus) * 0.9));
 
       const simData = buildTurnByTurnCombat({
@@ -4247,6 +4310,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         playerImg: myMechImg,
         playerMaxPool: pPool,
         playerArmor: st.curArmor,
+        playerMaxHpRef: st.maxHp,
         playerPower: st.combatPower,
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: `${opp.name} (${opp.mechDef.name})`,
@@ -4310,6 +4374,15 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
 
       saveState(true);
       apiClient.logAudit("arena_battle", { credits: lootedCredits, purple: pulsariumDelta }, { opponent: opp.name, win, isTie, dmgDealt, dmgTaken, xpDelta });
+      pushMailboxMessage({
+        folder: "combat",
+        category: "PVP",
+        from: "ARENA",
+        to: state.username,
+        subject: `${win ? "Vitória" : (isTie ? "Empate" : "Derrota")} vs ${opp.name}`,
+        body: `Duelo encerrado. Dano causado: ${dmgDealt} | Dano sofrido: ${dmgTaken} | Créditos: ${lootedCredits >= 0 ? "+" : ""}${lootedCredits} | Pulsarium: ${pulsariumDelta >= 0 ? "+" : ""}${pulsariumDelta}.`,
+        read: false
+      });
       renderAll();
 
       startDynamicCombatModal({
@@ -4949,6 +5022,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       }
       if (tabId !== "tabProfile") hideSerialKeyUI();
       if (tabId === "tabProfile") renderProfileTab();
+      if (tabId === "tabMail") renderMailTab();
     }
 
 
@@ -5119,6 +5193,16 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       if (state.faction && state.faction !== "neutral" && targetPilot.faction === state.faction) {
         return { allowed: false, reason: "Mesma facção (apenas facções contrárias)" };
       }
+      const now = Date.now();
+      const lastSame = (state.lastChallengedSamePlayerMap && state.lastChallengedSamePlayerMap[targetPilot.name]) || 0;
+      if (lastSame && (now - lastSame) < 24 * 3600 * 1000) {
+        const remH = Math.ceil((24 * 3600 * 1000 - (now - lastSame)) / 3600000);
+        return { allowed: false, reason: `Limite de 24h ao mesmo jogador (~${remH}h)` };
+      }
+      const lastPassiveTs = Math.max(targetPilot.lastAttackedTs || 0, targetPilot.lastAnyCombatTs || 0);
+      if (lastPassiveTs && (now - lastPassiveTs) < 3600 * 1000) {
+        return { allowed: false, reason: "Alvo protegido (último duelo < 1h)" };
+      }
       return { allowed: true, reason: "Disponível para desafio" };
     }
 
@@ -5165,6 +5249,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         playerImg: myMechImg,
         playerMaxPool: pPool,
         playerArmor: st.curArmor,
+        playerMaxHpRef: st.maxHp,
         playerPower: st.combatPower,
         playerWeapons: getPlayerEquippedWeaponsList(),
         enemyName: `${target.name} (${target.mechName})`,
@@ -5388,7 +5473,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       setTextById("topCredits", state.credits.toLocaleString("pt-BR"));
       setTextById("topPulsarium", state.pulsarium.toLocaleString("pt-BR"));
       setTextById("topScrap", state.scrap.toLocaleString("pt-BR"));
-      setTextById("topArenaAp", `${state.arenaAp}/10`);
+      setTextById("topArenaAp", `${state.arenaAp}/${getMaxArenaAp()}`);
       const repairCost = calculateRepairCost();
       const alertBar = document.getElementById("damageAlertBar");
       if (repairCost > 0) {
@@ -5418,6 +5503,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         _elTr.textContent = _isP ? "Premium (30d)" : (_isPr ? "Promovida" : "Padrão");
       }
       if (typeof renderMarket === "function") renderMarket(st);
+      if (typeof updateMailUnreadBadge === "function") updateMailUnreadBadge();
     }
 
     function renderMechSpecsHtml(mechId, includeSellBtn) {
@@ -6367,6 +6453,217 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
     }
 
     let activeResetToken = new URLSearchParams(window.location.search).get("resetToken") || "";
+
+    let activeMailFolder = "inbox";
+    let selectedMailId = null;
+
+    function ensureMailboxState() {
+      if (!state) return;
+      if (!Array.isArray(state.mailbox)) {
+        state.mailbox = [
+          {
+            id: "msg_welcome_mechgod",
+            folder: "mechgod",
+            category: "MECH-GOD",
+            from: "MECH-GOD",
+            to: state.username,
+            subject: "Diretriz de Combate — Regras da Arena",
+            body: "Piloto, o **Radar do Setor** agora audita duelos ativos (limite de 24h contra o mesmo alvo) e proteção passiva de 1h após combate.",
+            createdAt: new Date().toLocaleString("pt-BR"),
+            read: false
+          }
+        ];
+      }
+    }
+
+    function pushMailboxMessage(msg) {
+      ensureMailboxState();
+      const entry = Object.assign({
+        id: "mail_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        folder: "inbox",
+        category: "PILOTO",
+        from: "Sistema",
+        to: state.username,
+        subject: "Aviso",
+        body: "",
+        createdAt: new Date().toLocaleString("pt-BR"),
+        read: false
+      }, msg || {});
+      state.mailbox.unshift(entry);
+      saveState();
+      updateMailUnreadBadge();
+    }
+
+    function updateMailUnreadBadge() {
+      const el = document.getElementById("navMailUnreadBadge");
+      if (!el || !state) return;
+      ensureMailboxState();
+      const unread = state.mailbox.filter(m => !m.read && m.folder !== "sent" && m.folder !== "archive").length;
+      el.textContent = String(unread);
+      el.style.display = unread > 0 ? "inline-block" : "none";
+    }
+
+    function setMailFolder(folder) {
+      activeMailFolder = folder;
+      selectedMailId = null;
+      renderMailTab();
+    }
+
+    function toggleMailComposer(show) {
+      const box = document.getElementById("mailComposerBox");
+      if (box) box.style.display = show ? "block" : "none";
+    }
+
+    function insertMailFormat(prefix, suffix) {
+      const ta = document.getElementById("mailBodyInput");
+      if (!ta) return;
+      const start = ta.selectionStart || 0;
+      const end = ta.selectionEnd || 0;
+      const sel = ta.value.slice(start, end);
+      ta.value = ta.value.slice(0, start) + prefix + sel + suffix + ta.value.slice(end);
+      ta.focus();
+    }
+
+    async function sendMailMessage() {
+      if (!state) return;
+      const to = (document.getElementById("mailToInput")?.value || "").trim();
+      const subject = (document.getElementById("mailSubjectInput")?.value || "").trim() || "Sem assunto";
+      const body = (document.getElementById("mailBodyInput")?.value || "").trim();
+      if (!to || !body) return alert("Informe o destinatário e o conteúdo da mensagem.");
+      const isMechGodBroadcast = to.toUpperCase() === "MECH-GOD";
+      pushMailboxMessage({
+        folder: "sent",
+        category: isMechGodBroadcast ? "MECH-GOD" : "PILOTO",
+        from: state.username,
+        to,
+        subject,
+        body,
+        read: true
+      });
+      if (isMechGodBroadcast) {
+        pushMailboxMessage({
+          folder: "mechgod",
+          category: "MECH-GOD",
+          from: "MECH-GOD",
+          to: "TODOS",
+          subject,
+          body,
+          read: false
+        });
+      }
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        apiClient.request("/api/mail/send", {
+          method: "POST",
+          body: JSON.stringify({ from: state.username, to, subject, body, broadcastMechGod: isMechGodBroadcast })
+        }).catch(() => {});
+      }
+      document.getElementById("mailBodyInput").value = "";
+      toggleMailComposer(false);
+      renderMailTab();
+      alert("Mensagem enviada!");
+    }
+
+    function selectMailMessage(id) {
+      ensureMailboxState();
+      const m = state.mailbox.find(x => x.id === id);
+      if (!m) return;
+      m.read = true;
+      selectedMailId = id;
+      saveState();
+      updateMailUnreadBadge();
+      renderMailTab();
+    }
+
+    function archiveMailMessage(id) {
+      ensureMailboxState();
+      const m = state.mailbox.find(x => x.id === id);
+      if (!m) return;
+      m.folder = "archive";
+      saveState();
+      renderMailTab();
+    }
+
+    function deleteMailMessage(id) {
+      ensureMailboxState();
+      state.mailbox = state.mailbox.filter(x => x.id !== id);
+      if (selectedMailId === id) selectedMailId = null;
+      saveState();
+      updateMailUnreadBadge();
+      renderMailTab();
+    }
+
+    function renderMailTab() {
+      if (!state) return;
+      ensureMailboxState();
+      updateMailUnreadBadge();
+      const headings = { inbox: "Caixa de Entrada", combat: "Relatórios de Combate", mechgod: "Avisos Mech-god", sent: "Enviadas", archive: "Arquivadas" };
+      setTextById("mailFolderHeading", headings[activeMailFolder] || "Caixa de Entrada");
+      const items = state.mailbox.filter(m => activeMailFolder === "inbox" ? (m.folder === "inbox" || m.folder === "combat") : m.folder === activeMailFolder);
+      const listEl = document.getElementById("mailListBox");
+      if (listEl) {
+        listEl.innerHTML = items.length ? items.map(m => `
+          <div class="item-row" style="cursor:pointer; border-color:${m.id === selectedMailId ? "var(--accent)" : "var(--border)"};" onclick="selectMailMessage('${m.id}')">
+            <div>
+              <strong style="font-size:12px; color:${m.read ? "#cbd5e1" : "#ffd166"};">${m.read ? "" : "● "}${m.subject}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">[${m.category}] De: ${m.from} → Para: ${m.to} • ${m.createdAt}</div>
+            </div>
+          </div>
+        `).join("") : `<p style="font-size:12px; color:var(--text-muted);">Nenhuma mensagem nesta pasta.</p>`;
+      }
+      const readerEl = document.getElementById("mailReaderBox");
+      const cur = state.mailbox.find(x => x.id === selectedMailId);
+      if (readerEl) {
+        if (!cur) {
+          readerEl.innerHTML = "Selecione uma mensagem na lista para ler o conteúdo completo.";
+        } else {
+          readerEl.innerHTML = `
+            <div style="border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
+              <strong style="font-size:15px; color:#ffd166;">${cur.subject}</strong>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">De: <strong>${cur.from}</strong> • Para: <strong>${cur.to}</strong> • ${cur.createdAt}</div>
+            </div>
+            <div style="white-space:pre-wrap; color:#e6edf3; margin-bottom:14px;">${cur.body}</div>
+            <div style="display:flex; gap:8px;">
+              <button onclick="archiveMailMessage('${cur.id}')">🗄 Arquivar</button>
+              <button class="btn-danger" onclick="deleteMailMessage('${cur.id}')">🗑 Excluir</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function openDuelCooldownModal(msg) {
+      setTextById("duelCooldownModalMsg", msg || "Esse jogador já sofreu ataque na última hora e não pode ser atacado por enquanto.");
+      document.getElementById("duelCooldownModal")?.classList.add("open");
+    }
+
+    function closeDuelCooldownModal() {
+      document.getElementById("duelCooldownModal")?.classList.remove("open");
+    }
+
+    async function verifyTargetDuelEligibilityOnServer(targetPilot) {
+      const now = Date.now();
+      const oneHourMs = 3600 * 1000;
+      const twentyFourHoursMs = 24 * 3600 * 1000;
+      const lastSame = (state.lastChallengedSamePlayerMap && state.lastChallengedSamePlayerMap[targetPilot.name]) || 0;
+      if (lastSame && (now - lastSame) < twentyFourHoursMs) {
+        const remMin = Math.ceil((twentyFourHoursMs - (now - lastSame)) / 60000);
+        return { eligible: false, reason: `Limite de 24h atingido contra ${targetPilot.name}. Restam ~${remMin} min.` };
+      }
+      const localPassiveTs = Math.max(targetPilot.lastAttackedTs || 0, targetPilot.lastAnyCombatTs || 0);
+      if (localPassiveTs && (now - localPassiveTs) < oneHourMs) {
+        return { eligible: false, reason: "Esse jogador já sofreu ataque na última hora e não pode ser atacado por enquanto." };
+      }
+      if (typeof apiClient !== "undefined" && apiClient.request) {
+        try {
+          const resp = await apiClient.request("/api/arena/eligibility/" + encodeURIComponent(targetPilot.name));
+          if (!resp.offline && resp.data && resp.data.eligible === false) {
+            return { eligible: false, reason: resp.data.reason || "Esse jogador já sofreu ataque na última hora e não pode ser atacado por enquanto." };
+          }
+        } catch (_) {}
+      }
+      return { eligible: true, reason: "Elegível" };
+    }
+
     function openRecoverModal(mode = "email") { document.getElementById("recoverAccountModal").classList.add("open"); switchRecoverMode(mode); }
     function closeRecoverModal() { document.getElementById("recoverAccountModal").classList.remove("open"); }
     function switchRecoverMode(mode) {
@@ -6441,6 +6738,19 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       <div id="recoverSerialForm" style="display:none;"><div class="form-group"><label>Codinome do Piloto</label><input type="text" id="recSerialUser" placeholder="Seu codinome" /></div><div class="form-group"><label>Serial Key de Recuperação</label><input type="text" id="recSerialKey" placeholder="ACO-XXXX-XXXX-XXXX-XXXX" /></div><div class="form-group"><label>Nova Senha</label><input type="password" id="recSerialNewPass" placeholder="Mínimo 4 caracteres" /></div><button class="btn-primary" style="width:100%;" onclick="submitRecoverWithSerial()">Recuperar Conta &amp; Trocar Senha</button></div>
       <div id="recoverTokenForm" style="display:none;"><div class="form-group"><label>Nova Senha</label><input type="password" id="recTokenNewPass" placeholder="Mínimo 4 caracteres" /></div><button class="btn-primary" style="width:100%;" onclick="submitResetPasswordByToken()">Salvar Nova Senha</button></div>
       <div id="recoverStatusMsg" style="display:none; margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--accent); background:rgba(224,159,62,0.12); font-size:12px; color:#ffd166;"></div>
+    </div>
+  </div>
+
+  <div id="duelCooldownModal" class="modal-backdrop" style="z-index:1350;">
+    <div class="modal-box" style="max-width:440px; text-align:center; border:2px solid #e04848;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
+        <h3 style="color:#ff8585; font-size:16px;">🛡 Alvo Indisponível para Duelo</h3>
+        <button onclick="closeDuelCooldownModal()">✕</button>
+      </div>
+      <p id="duelCooldownModalMsg" style="font-size:13px; color:#e6edf3; line-height:1.5; margin-bottom:14px;">
+        Esse jogador já sofreu ataque na última hora e não pode ser atacado por enquanto.
+      </p>
+      <button class="btn-primary" style="width:100%;" onclick="closeDuelCooldownModal()">Entendi</button>
     </div>
   </div>
 
