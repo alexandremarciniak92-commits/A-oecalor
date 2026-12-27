@@ -1,0 +1,7 @@
+{
+  "appId": "br.com.acoecalor.app",
+  "appName": "Aço & Calor",
+  "webDir": "www",
+  "backgroundColor": "#0b0f14",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
