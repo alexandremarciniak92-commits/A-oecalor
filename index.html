@@ -708,6 +708,7 @@
 
   </style>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <meta name="ddg-spec" content="4.0-hardened" />
 </head>
 <body>
 
@@ -811,9 +812,6 @@
         <div class="pill" id="syncStatusPill"><span id="syncStatusBadge" style="color:#93a1b3;">☁ Aguardando</span></div>
       </div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <button class="btn-test" onclick="forceSyncWithServer()" title="Buscar estado mais recente ou salvar no servidor">🔄 Sincronizar</button>
-        <button class="btn-test" onclick="testLevelUp()">[Teste] +1 Nível</button>
-        <button class="btn-test" onclick="testAddResources()">[Teste] +Recursos</button>
         <button class="btn-danger" onclick="logoutPilot()">Encerrar Sessão</button>
       </div>
     </div>
@@ -878,8 +876,7 @@
             <select id="hangarMechSelect" onchange="selectHangarMech(this.value)" style="width:auto; min-width:170px; padding:5px 8px; font-size:12px;" title="Selecionar mech ativo no hangar"></select>
             <button id="toggleMechPaintBtn" onclick="toggleMechPaintMode()" disabled title="Disponível após escolher uma facção">🎨 Pintura: Original</button>
             <span class="badge" id="regenStatusBadge">Regeneração Passiva: +10%/h no Hangar</span>
-            <button class="btn-test" onclick="simulateOneHourPass()">[Teste] Simular +1h (Regen 10%)</button>
-          </div>
+            </div>
         </div>
 
         <!-- REQ 16 + REQ 9: Extended Hangar Image + Side Technical Specs -->
@@ -998,9 +995,7 @@
         <div class="panel-title">
          <span>Operações Diárias (<span id="missionsUsedCount">0</span>/<span id="missionsMaxCount">6</span> concluídas hoje) • Reset 12:30 BR em <strong id="missionResetCountdown">--:--:--</strong></span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button class="btn-test" onclick="resetDailyMissionsTest()">[Teste] Resetar Missões Diárias</button>
-            <button class="btn-test" onclick="skipActiveMissionTimerTest()">[Teste] Pular Timer</button>
-          </div>
+            </div>
         </div>
 
         <div id="activeMissionBox" style="display:none; background:var(--bg-card); border:1px solid var(--accent); border-radius:8px; padding:12px; margin-bottom:14px;"></div>
@@ -1046,8 +1041,7 @@
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button class="btn-primary" onclick="openArenaRankingModal()">🏆 Rank dos Melhores da Arena</button>
             <button onclick="rerollArenaOpponents(false, 'gte')">🔄 Nível ≥ Atual (10 cr)</button>
-            <button class="btn-test" onclick="testRefillArenaAp()">[Teste] Recarregar 10 PA</button>
-          </div>
+            </div>
         </div>
 
         <!-- REQ 21: Player Pulsarium Defense Bet Config -->
@@ -1137,8 +1131,7 @@
       <div class="panel">
         <div class="panel-title">
           <span>Turnos de Trabalho Industrial</span>
-          <button class="btn-test" onclick="skipWorkTimerTest()">[Teste] Concluir Turno Agora</button>
-        </div>
+          </div>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
           Enquanto trabalha nas docas ou refinarias, seu mech descansa e regenera <strong>10% por hora</strong> de integridade, blindagem, energia e calor. Ao final do turno, você recebe o pagamento e um relatório de ocorrências com chance de bônus!
         </p>
@@ -3070,7 +3063,7 @@ Deseja enviar este progresso para o servidor central agora?`);
       state.mechCondition.heatCurrent = Math.max(0, Math.round(state.mechCondition.heatCurrent - st.maxHeat * pct));
     }
 
-    function simulateOneHourPass() {
+    function simulateOneHourPass() { return;
       if (state.activeMission) return alert("Em missão ativa o mech não regenera passivamente!");
       runActionLoader({
         title: "Aguardando 1 hora no Hangar...",
@@ -3199,7 +3192,7 @@ Deseja enviar este progresso para o servidor central agora?`);
     /* =========================================================================
        REQ 1, 2, 3, 5, 14, 18, 19: DAILY MISSIONS & AMBUSH COMPARISON
     ========================================================================= */
-    function resetDailyMissionsTest() {
+    function resetDailyMissionsTest() { return;
       state.missionsToday = 0;
       state.activeMission = null;
       pendingAmbush = null;
@@ -3234,7 +3227,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       });
     }
 
-    function skipActiveMissionTimerTest() {
+    function skipActiveMissionTimerTest() { return;
       if (!state.activeMission) return alert("Nenhuma missão em andamento.");
       state.activeMission.endTs = Date.now() - 1000;
       saveState();
@@ -3312,6 +3305,13 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
        DYNAMIC TURN-BY-TURN COMBAT ENGINE (3s PER HIT + VISUAL FX + SUMMARY)
     ========================================================================= */
     let activeCombatSession = null;
+
+    const DDG_POSTURAS_V4 = ["equilibrada", "agressiva", "precisao", "defensiva"];
+    function getSelectedCombatPosture() {
+      const sel = document.getElementById("combatPostureSelect");
+      return (sel && DDG_POSTURAS_V4.includes(sel.value)) ? sel.value : "equilibrada";
+    }
+
 
     function getPlayerEquippedWeaponsList() {
       const list = [];
@@ -4322,7 +4322,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       saveState();
     }
 
-    function testRefillArenaAp() {
+    function testRefillArenaAp() { return;
       state.arenaAp = getMaxArenaAp();
       saveState();
       renderAll();
@@ -4820,7 +4820,7 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       });
     }
 
-    function skipWorkTimerTest() {
+    function skipWorkTimerTest() { return;
       if (!state.activeWork) return alert("Nenhum turno de trabalho ativo.");
       state.activeWork.endTs = Date.now() - 1000;
       saveState();
@@ -4929,13 +4929,13 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
       }
     }
 
-    function testLevelUp() {
+    function testLevelUp() { return;
       state.level += 1;
       saveState();
       renderAll();
     }
 
-    function testAddResources() {
+    function testAddResources() { return;
       const modal = document.getElementById("testResourcesModal");
       if (modal) {
         modal.classList.add("open");
@@ -6213,7 +6213,8 @@ if (state.missionsToday >= maxMissions) return alert(`Você já completou as ${m
         const resp = await apiClient.request("/api/payments/mercadopago/checkout", { method: "POST", body: JSON.stringify({ username: state.username, amount, chestName, priceBrl }) });
         if (!resp.offline && resp.data?.init_point) { window.open(resp.data.init_point, "_blank", "noopener,noreferrer"); return; }
       } catch (err) { alert("Erro no checkout do servidor: " + err.message); return; }
-      state.pulsariumBlue += amount;
+      return;
+      // state.pulsariumBlue += amount;
       state.pulsarium = state.pulsariumPurple + state.pulsariumBlue;
       saveState(); apiClient.syncPilotState(state); renderAll();
     }
@@ -6811,7 +6812,7 @@ ${turnsText}${metaText}`,
       document.getElementById("duelCooldownModal")?.classList.remove("open");
     }
 
-    async function verifyTargetDuelEligibilityOnServer(targetPilot) {
+    async function verifyTargetDuelEligibilityOnServer(targetPilot) { if (typeof apiClient === "undefined" || !apiClient.getToken || !apiClient.getToken()) return { eligible: false, reason: "Conexão autenticada com o servidor obrigatória para duelos PVP." };
       const now = Date.now();
       const oneHourMs = 3600 * 1000;
       const twentyFourHoursMs = 24 * 3600 * 1000;
